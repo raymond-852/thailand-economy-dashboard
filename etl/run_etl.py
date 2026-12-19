@@ -494,6 +494,7 @@ def main() -> int:
                     "freshness": compute_freshness(latest["date"], spec["frequency"]),
                     "updatedAt": now_iso,
                     "constituents": [],
+                    "hidden": bool(spec.get("hidden", False)),
                     "observations": enriched,
                 }
             )
@@ -537,7 +538,91 @@ def main() -> int:
             )
             print(f"  [BOT]  {'bot_credit_card_delinq_rate_m':28s} | {len(rate_enriched):3d} pts | latest={latest['date']} ({latest['value']}%)")
 
-    all_series_output = bot_series_output + all_series_output
+    # Derive 3 high-signal Population & Labor ratios from monthly BOT NSO Labour Force Survey
+    def _derive_ratio(
+        new_id: str,
+        num_id: str,
+        den_id: str,
+        title: str,
+        subtitle: str,
+        polarity: str,
+        weight: float,
+        chart_type: str,
+    ) -> None:
+        if num_id not in bot_by_id or den_id not in bot_by_id:
+            return
+        num_map = {o["date"]: o["value"] for o in bot_by_id[num_id]["observations"]}
+        den_map = {o["date"]: o["value"] for o in bot_by_id[den_id]["observations"]}
+        common = sorted(d for d in (set(num_map.keys()) & set(den_map.keys())) if den_map[d] > 0)
+        if not common:
+            return
+        raw_pts = [{"date": d, "value": (num_map[d] / den_map[d]) * 100.0} for d in common]
+        enr = enrich_observations(raw_pts, scale=1.0, frequency="monthly", is_rate=True)
+        lat = enr[-1]
+        bot_series_output.append(
+            {
+                "id": new_id,
+                "industry": "population_labor",
+                "title": title,
+                "subtitle": subtitle,
+                "unit": "%",
+                "frequency": "monthly",
+                "sourceName": "Derived from Bank of Thailand / NSO",
+                "origin": "BOT Open API",
+                "polarity": polarity,
+                "weight": weight,
+                "chartType": chart_type,
+                "isRate": True,
+                "latestDate": lat["date"],
+                "latestValue": lat["value"],
+                "latestYoy": lat["yoy"],
+                "latestPop": lat["pop"],
+                "freshness": compute_freshness(lat["date"], "monthly"),
+                "updatedAt": now_iso,
+                "constituents": [],
+                "hidden": False,
+                "observations": enr,
+            }
+        )
+        print(f"  [BOT]  {new_id:28s} | {len(enr):3d} pts | latest={lat['date']} ({lat['value']}%)")
+
+    _derive_ratio(
+        "bot_lfpr_m",
+        "bot_labor_force_m",
+        "bot_pop_15plus_m",
+        "Labour Force Participation Rate",
+        "Share of population aged 15+ actively working or seeking work (higher = stronger supply)",
+        "higher_better",
+        1.7,
+        "area",
+    )
+    _derive_ratio(
+        "bot_aging_share_m",
+        "_bot_aging_inactive_m",
+        "bot_pop_15plus_m",
+        "Aging / Out-of-Workforce Share",
+        "Share of Pop 15+ outside labor force due to old age/incapacity (monthly aging-society pressure)",
+        "lower_better",
+        1.5,
+        "line",
+    )
+    _derive_ratio(
+        "bot_non_agri_share_m",
+        "_bot_non_agri_emp_m",
+        "bot_employment_m",
+        "Non-Agriculture Employment Share",
+        "Share of Thai workforce in corporate, industrial & service sectors vs. farming",
+        "higher_better",
+        1.3,
+        "line",
+    )
+
+    visible_bot_series = [
+        {k: v for k, v in s.items() if k != "hidden"}
+        for s in bot_series_output
+        if not s.get("hidden")
+    ]
+    all_series_output = visible_bot_series + all_series_output
 
     # 4. Local MacBook ETL / Bot-Blocked Thai Ministry CSV Drops
     # Map BOT equivalents so we don't duplicate or nag when BOT API already supplied it
@@ -577,6 +662,7 @@ def main() -> int:
                     "freshness": compute_freshness(latest["date"], spec["frequency"]),
                     "updatedAt": now_iso,
                     "constituents": [],
+                    "hidden": bool(spec.get("hidden", False)),
                     "observations": enriched,
                 }
             )

@@ -1,17 +1,12 @@
 {
-  "generatedAt": "2026-12-19T16:58:52Z",
+  "generatedAt": "2026-12-19T17:12:00Z",
   "runMode": "local",
   "botApiEnabled": true,
-  "seriesCount": 54,
+  "seriesCount": 66,
   "newDataUpdates": [
-    "Household Debt to Disposable Income -> 2026-Q2",
-    "Credit Card Delinquencies (Overdue > 3 Months) -> 2026-09",
-    "Commercial Bank Credit Card Loans Outstanding -> 2026-10",
-    "Personal Consumption Loans (Commercial Banks) -> 2026-10",
-    "Personal Loans Under Supervision (Unsecured) -> 2026-10",
-    "Personal Housing / Mortgage Loans -> 2026-10",
-    "Auto & Motorcycle Hire-Purchase Loans -> 2026-10",
-    "Nano Finance Loans Outstanding -> 2026-10"
+    "Total Unemployed Persons Nationwide -> 2026-10",
+    "Non-Agriculture Employment (Helper) -> 2026-10",
+    "Too Old / Incapable Out of Workforce (Helper) -> 2026-10"
   ],
   "failedSources": [],
   "localActionItems": [

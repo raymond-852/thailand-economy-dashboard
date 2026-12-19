@@ -8,6 +8,7 @@ import {
   Plane,
   ShoppingBag,
   TrendingUp,
+  Users,
   Utensils,
 } from 'lucide-react';
 
@@ -34,6 +35,8 @@ export const IndustryIcon: React.FC<IndustryIconProps> = ({ name, className = 'h
       return <Landmark className={className} />;
     case 'CreditCard':
       return <CreditCard className={className} />;
+    case 'Users':
+      return <Users className={className} />;
     default:
       return <LayoutGrid className={className} />;
   }
