@@ -321,9 +321,21 @@ def main() -> int:
     print(f"[ETL] Starting Thailand Economy ETL (mode={args.mode}, bot_api={'ON' if bot_api_key else 'OFF'})")
 
     # 1. Fetch Cloud-Friendly Series concurrently
+    # When BOT_API_KEY is active, skip legacy DBnomics IMF/IFS, IMF/CPI, and IMF/BOP mirror series
+    # (which stalled in mid-2025 on DBnomics) because live 2026 BOT Open API series supersede them.
+    active_cloud_specs = [
+        spec
+        for spec in CLOUD_SERIES
+        if not (
+            bot_api_key
+            and spec.get("provider") == "dbnomics"
+            and not str(spec.get("source_code", "")).startswith("IMF/WEO")
+        )
+    ]
+
     fetched_cloud: dict[str, dict[str, Any]] = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
-        results = list(executor.map(fetch_one_cloud_series, CLOUD_SERIES))
+        results = list(executor.map(fetch_one_cloud_series, active_cloud_specs))
 
     for spec, raw_pts, extra, err in results:
         sid = spec["id"]
@@ -419,74 +431,74 @@ def main() -> int:
 
     all_series_output.extend(fetched_cloud.values())
 
-    # 3. Optional Bank of Thailand (BOT) Open API Series (auto-enabled when BOT_API_KEY is configured)
+    # 3. Official Bank of Thailand (BOT) Open API Series (auto-enabled when BOT_API_KEY is configured)
     bot_fetched_ids: set[str] = set()
     bot_series_output: list[dict[str, Any]] = []
     if bot_api_key:
         print(f"[ETL] BOT_API_KEY detected — fetching {len(BOT_API_SERIES)} Bank of Thailand Open API series...")
-        for spec in BOT_API_SERIES:
+
+        def _fetch_bot_one(spec: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]], str | None]:
             try:
-                pts = fetch_bot_api_series(spec, bot_api_key)
-                if pts:
-                    is_rate = bool(spec.get("is_rate", False))
-                    enriched = enrich_observations(
-                        pts, scale=1.0, frequency=spec["frequency"], is_rate=is_rate
-                    )
-                    latest = enriched[-1]
-                    prev_latest = (
-                        previous_map[spec["id"]]["observations"][-1]["date"]
-                        if spec["id"] in previous_map and previous_map[spec["id"]].get("observations")
-                        else None
-                    )
-                    if latest["date"] != prev_latest:
-                        new_data_updates.append(f"{spec['title']} -> {latest['date']}")
-                    bot_series_output.append(
-                        {
-                            "id": spec["id"],
-                            "industry": spec["industry"],
-                            "title": spec["title"],
-                            "subtitle": spec["subtitle"],
-                            "unit": spec["unit"],
-                            "frequency": spec["frequency"],
-                            "sourceName": spec["source_name"],
-                            "origin": "BOT Open API",
-                            "polarity": spec.get("polarity", "neutral"),
-                            "weight": spec.get("weight", 1.5),
-                            "chartType": spec.get("chart_type", "line"),
-                            "isRate": is_rate,
-                            "latestDate": latest["date"],
-                            "latestValue": latest["value"],
-                            "latestYoy": latest["yoy"],
-                            "latestPop": latest["pop"],
-                            "freshness": compute_freshness(latest["date"], spec["frequency"]),
-                            "updatedAt": now_iso,
-                            "constituents": [],
-                            "observations": enriched,
-                        }
-                    )
-                    bot_fetched_ids.add(spec["id"])
-                    print(f"  [BOT]  {spec['id']:28s} | {len(enriched):3d} pts | latest={latest['date']} ({latest['value']})")
-                else:
-                    failed_sources.append(
-                        {
-                            "id": spec["id"],
-                            "title": spec["title"],
-                            "industry": spec["industry"],
-                            "provider": "bot_api",
-                            "error": "No observations returned from BOT API",
-                        }
-                    )
+                return spec, fetch_bot_api_series(spec, bot_api_key), None
             except Exception as exc:
-                print(f"  [WARN] {spec['id']}: {exc}")
+                return spec, [], str(exc)
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=6) as bot_exec:
+            bot_results = list(bot_exec.map(_fetch_bot_one, BOT_API_SERIES))
+
+        for spec, pts, err in bot_results:
+            if err or not pts:
+                print(f"  [WARN] {spec['id']}: {err or 'No observations returned from BOT API'}")
                 failed_sources.append(
                     {
                         "id": spec["id"],
                         "title": spec["title"],
                         "industry": spec["industry"],
                         "provider": "bot_api",
-                        "error": str(exc),
+                        "error": err or "No observations returned from BOT API",
                     }
                 )
+                continue
+
+            is_rate = bool(spec.get("is_rate", False))
+            scale = float(spec.get("scale", 1.0))
+            enriched = enrich_observations(
+                pts, scale=scale, frequency=spec["frequency"], is_rate=is_rate
+            )
+            latest = enriched[-1]
+            prev_latest = (
+                previous_map[spec["id"]]["observations"][-1]["date"]
+                if spec["id"] in previous_map and previous_map[spec["id"]].get("observations")
+                else None
+            )
+            if latest["date"] != prev_latest:
+                new_data_updates.append(f"{spec['title']} -> {latest['date']}")
+            bot_series_output.append(
+                {
+                    "id": spec["id"],
+                    "industry": spec["industry"],
+                    "title": spec["title"],
+                    "subtitle": spec["subtitle"],
+                    "unit": spec["unit"],
+                    "frequency": spec["frequency"],
+                    "sourceName": spec["source_name"],
+                    "origin": "BOT Open API",
+                    "polarity": spec.get("polarity", "neutral"),
+                    "weight": spec.get("weight", 1.5),
+                    "chartType": spec.get("chart_type", "line"),
+                    "isRate": is_rate,
+                    "latestDate": latest["date"],
+                    "latestValue": latest["value"],
+                    "latestYoy": latest["yoy"],
+                    "latestPop": latest["pop"],
+                    "freshness": compute_freshness(latest["date"], spec["frequency"]),
+                    "updatedAt": now_iso,
+                    "constituents": [],
+                    "observations": enriched,
+                }
+            )
+            bot_fetched_ids.add(spec["id"])
+            print(f"  [BOT]  {spec['id']:28s} | {len(enriched):3d} pts | latest={latest['date']} ({latest['value']})")
 
     # Put official BOT Open API series first so they appear prominently at the top of each Industry tab
     all_series_output = bot_series_output + all_series_output

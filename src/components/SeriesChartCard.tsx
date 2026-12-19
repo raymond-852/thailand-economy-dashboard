@@ -80,12 +80,38 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
       : series.unit;
 
     const isBar = isChangeMode || series.chartType === 'bar';
+    const hasNeutral50 = !isChangeMode && series.unit.includes('50=Neutral');
+
+    const neutralMarkLine = hasNeutral50
+      ? {
+          silent: true,
+          symbol: ['none', 'none'],
+          lineStyle: {
+            color: '#64748b',
+            width: 1.75,
+            type: 'dotted' as const,
+          },
+          label: {
+            show: true,
+            position: 'insideEndTop' as const,
+            formatter: '50 Neutral',
+            color: '#475569',
+            fontSize: isCompact ? 10 : 11,
+            fontWeight: 600,
+            backgroundColor: 'rgba(255,255,255,0.88)',
+            padding: [2, 5],
+            borderRadius: 4,
+          },
+          data: [{ yAxis: 50 }],
+        }
+      : undefined;
 
     const seriesConfig: echarts.SeriesOption = isBar
       ? {
           name: viewMode === 'value' ? series.title : viewMode === 'yoy' ? 'YoY Change' : `${popLabel} Change`,
           type: 'bar',
           barMaxWidth: isCompact ? 12 : 20,
+          markLine: neutralMarkLine,
           data: values.map((v) => ({
             value: v,
             itemStyle: {
@@ -126,6 +152,7 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
                   ]),
                 }
               : undefined,
+          markLine: neutralMarkLine,
           data: values,
         };
 
@@ -180,6 +207,8 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
       yAxis: {
         type: 'value',
         scale: !isBar,
+        min: hasNeutral50 ? (v) => Math.floor(Math.min(v.min, 48)) : undefined,
+        max: hasNeutral50 ? (v) => Math.ceil(Math.max(v.max, 52)) : undefined,
         splitNumber: isCompact ? 4 : 5,
         splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } },
         axisLabel: {
