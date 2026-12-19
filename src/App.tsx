@@ -140,7 +140,7 @@ export default function App() {
                   Thailand Economy Pulse
                 </h1>
                 <p className="hidden text-xs text-slate-500 sm:block">
-                  Corporate Business Prospects across 7 Major Thai Industries
+                  Corporate Business Prospects across {data.meta.totalIndustries} Major Thai Sectors
                 </p>
               </div>
             </button>
@@ -239,7 +239,7 @@ export default function App() {
                   </h2>
                   <p className="mt-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
                     Tracking {data.meta.totalSeries} live official macro indicators (BIS, IMF, Bank of Thailand) and
-                    SET corporate sector baskets grouped across 7 core industries. Automatically refreshed via GitHub Actions
+                    SET corporate sector baskets grouped across {data.meta.totalIndustries} core sectors. Automatically refreshed via GitHub Actions
                     with local MacBook ETL support for bot-protected Thai portals.
                   </p>
                 </div>

@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Building2,
+  CreditCard,
   Factory,
   Landmark,
   LayoutGrid,
@@ -31,6 +32,8 @@ export const IndustryIcon: React.FC<IndustryIconProps> = ({ name, className = 'h
       return <Building2 className={className} />;
     case 'Landmark':
       return <Landmark className={className} />;
+    case 'CreditCard':
+      return <CreditCard className={className} />;
     default:
       return <LayoutGrid className={className} />;
   }

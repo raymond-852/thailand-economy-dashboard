@@ -1,17 +1,17 @@
 {
   "meta": {
     "title": "Thailand Economy & Industry Business Prospects",
-    "generatedAt": "2026-12-19T16:44:12Z",
+    "generatedAt": "2026-12-19T16:58:52Z",
     "runMode": "local",
     "botApiEnabled": true,
-    "totalSeries": 45,
-    "totalIndustries": 7,
-    "overallScore": 2.5,
-    "overallStatus": "Expanding",
+    "totalSeries": 54,
+    "totalIndustries": 8,
+    "overallScore": 1.54,
+    "overallStatus": "Stable",
     "statusCounts": {
       "expanding": 4,
       "stable": 1,
-      "contracting": 2
+      "contracting": 3
     },
     "failedSourcesCount": 0,
     "localPendingCount": 1
@@ -72,6 +72,14 @@
       "icon": "Landmark",
       "description": "BOT policy rate, commercial lending rates, corporate/bank credit growth, debt service stress, and Thai banks.",
       "accent": "#4f46e5"
+    },
+    {
+      "id": "personal_debt",
+      "name": "Household & Personal Debt",
+      "shortName": "Personal Debt",
+      "icon": "CreditCard",
+      "description": "Household debt burden, personal consumption loans, credit card delinquencies, auto hire-purchase, mortgages, and nano finance.",
+      "accent": "#be123c"
     }
   ],
   "scorecards": [
@@ -243,8 +251,8 @@
       "accent": "#7c3aed",
       "description": "Household real spending, consumer credit capacity, apparel pricing, and major retail/mall operators.",
       "status": "Contracting",
-      "prospectScore": -5.72,
-      "seriesCount": 6,
+      "prospectScore": -6.87,
+      "seriesCount": 4,
       "primaryKpi": {
         "seriesId": "bot_pci_m",
         "label": "Private Consumption Index (Seasonally Adjusted)",
@@ -634,6 +642,86 @@
         }
       ],
       "takeaway": "Positive corporate momentum led by Thai Commercial Banks Prospect Index (+26.4% YoY)."
+    },
+    {
+      "industryId": "personal_debt",
+      "name": "Household & Personal Debt",
+      "shortName": "Personal Debt",
+      "icon": "CreditCard",
+      "accent": "#be123c",
+      "description": "Household debt burden, personal consumption loans, credit card delinquencies, auto hire-purchase, mortgages, and nano finance.",
+      "status": "Contracting",
+      "prospectScore": -3.99,
+      "seriesCount": 11,
+      "primaryKpi": {
+        "seriesId": "bot_hh_debt_gdp_q",
+        "label": "Household Debt to GDP Ratio",
+        "value": 85.2,
+        "unit": "%",
+        "date": "2026-Q2",
+        "yoy": -1.3,
+        "pop": -0.8,
+        "isRate": false
+      },
+      "sparkline": [
+        {
+          "date": "2023-Q1",
+          "value": 90.7
+        },
+        {
+          "date": "2023-Q2",
+          "value": 90.7
+        },
+        {
+          "date": "2023-Q3",
+          "value": 90.7
+        },
+        {
+          "date": "2023-Q4",
+          "value": 91.1
+        },
+        {
+          "date": "2024-Q1",
+          "value": 90.4
+        },
+        {
+          "date": "2024-Q2",
+          "value": 89.4
+        },
+        {
+          "date": "2024-Q3",
+          "value": 88.5
+        },
+        {
+          "date": "2024-Q4",
+          "value": 88.1
+        },
+        {
+          "date": "2025-Q1",
+          "value": 86.8
+        },
+        {
+          "date": "2025-Q2",
+          "value": 86.5
+        },
+        {
+          "date": "2025-Q3",
+          "value": 86.5
+        },
+        {
+          "date": "2025-Q4",
+          "value": 86.8
+        },
+        {
+          "date": "2026-Q1",
+          "value": 86.0
+        },
+        {
+          "date": "2026-Q2",
+          "value": 85.2
+        }
+      ],
+      "takeaway": "Business headwinds visible; dragged down by Nano Finance Loans Outstanding (+41.0% YoY)."
     }
   ],
   "series": [
@@ -655,7 +743,7 @@
       "latestYoy": -4.78,
       "latestPop": 5.18,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -1536,7 +1624,7 @@
       "latestYoy": -4.45,
       "latestPop": 3.53,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -2417,7 +2505,7 @@
       "latestYoy": -0.01,
       "latestPop": -0.31,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -3292,7 +3380,7 @@
       "latestYoy": -13.8,
       "latestPop": -0.69,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -4095,7 +4183,7 @@
       "latestYoy": -12.0,
       "latestPop": 13.23,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -4970,7 +5058,7 @@
       "latestYoy": -0.44,
       "latestPop": 4.23,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -5845,7 +5933,7 @@
       "latestYoy": 13.7,
       "latestPop": -32.4,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -6144,7 +6232,7 @@
       "latestYoy": 11.87,
       "latestPop": -4.87,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -6443,7 +6531,7 @@
       "latestYoy": 10.76,
       "latestPop": 1.08,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -7318,7 +7406,7 @@
       "latestYoy": 0.34,
       "latestPop": -0.74,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -8193,7 +8281,7 @@
       "latestYoy": -28.18,
       "latestPop": -7.53,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -9062,7 +9150,7 @@
       "latestYoy": -41.16,
       "latestPop": -5.49,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -9848,257 +9936,6 @@
       ]
     },
     {
-      "id": "bot_hh_debt_gdp_q",
-      "industry": "retail",
-      "title": "Household Debt to GDP Ratio",
-      "subtitle": "Key consumer purchasing-power constraint (lower = healthier headroom)",
-      "unit": "%",
-      "frequency": "quarterly",
-      "sourceName": "Bank of Thailand Open API",
-      "origin": "BOT Open API",
-      "polarity": "lower_better",
-      "weight": 1.0,
-      "chartType": "line",
-      "isRate": true,
-      "latestDate": "2026-Q2",
-      "latestValue": 85.2,
-      "latestYoy": -1.3,
-      "latestPop": -0.8,
-      "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
-      "constituents": [],
-      "observations": [
-        {
-          "date": "2017-Q1",
-          "value": 82.8,
-          "yoy": null,
-          "pop": null
-        },
-        {
-          "date": "2017-Q2",
-          "value": 82.4,
-          "yoy": null,
-          "pop": -0.4
-        },
-        {
-          "date": "2017-Q3",
-          "value": 82.2,
-          "yoy": null,
-          "pop": -0.2
-        },
-        {
-          "date": "2017-Q4",
-          "value": 82.5,
-          "yoy": null,
-          "pop": 0.3
-        },
-        {
-          "date": "2018-Q1",
-          "value": 82.0,
-          "yoy": -0.8,
-          "pop": -0.5
-        },
-        {
-          "date": "2018-Q2",
-          "value": 81.8,
-          "yoy": -0.6,
-          "pop": -0.2
-        },
-        {
-          "date": "2018-Q3",
-          "value": 81.9,
-          "yoy": -0.3,
-          "pop": 0.1
-        },
-        {
-          "date": "2018-Q4",
-          "value": 82.7,
-          "yoy": 0.2,
-          "pop": 0.8
-        },
-        {
-          "date": "2019-Q1",
-          "value": 82.7,
-          "yoy": 0.7,
-          "pop": 0.0
-        },
-        {
-          "date": "2019-Q2",
-          "value": 82.6,
-          "yoy": 0.8,
-          "pop": -0.1
-        },
-        {
-          "date": "2019-Q3",
-          "value": 83.0,
-          "yoy": 1.1,
-          "pop": 0.4
-        },
-        {
-          "date": "2019-Q4",
-          "value": 84.1,
-          "yoy": 1.4,
-          "pop": 1.1
-        },
-        {
-          "date": "2020-Q1",
-          "value": 84.6,
-          "yoy": 1.9,
-          "pop": 0.5
-        },
-        {
-          "date": "2020-Q2",
-          "value": 88.3,
-          "yoy": 5.7,
-          "pop": 3.7
-        },
-        {
-          "date": "2020-Q3",
-          "value": 91.2,
-          "yoy": 8.2,
-          "pop": 2.9
-        },
-        {
-          "date": "2020-Q4",
-          "value": 94.2,
-          "yoy": 10.1,
-          "pop": 3.0
-        },
-        {
-          "date": "2021-Q1",
-          "value": 95.5,
-          "yoy": 10.9,
-          "pop": 1.3
-        },
-        {
-          "date": "2021-Q2",
-          "value": 94.2,
-          "yoy": 5.9,
-          "pop": -1.3
-        },
-        {
-          "date": "2021-Q3",
-          "value": 94.2,
-          "yoy": 3.0,
-          "pop": 0.0
-        },
-        {
-          "date": "2021-Q4",
-          "value": 94.6,
-          "yoy": 0.4,
-          "pop": 0.4
-        },
-        {
-          "date": "2022-Q1",
-          "value": 93.8,
-          "yoy": -1.7,
-          "pop": -0.8
-        },
-        {
-          "date": "2022-Q2",
-          "value": 92.8,
-          "yoy": -1.4,
-          "pop": -1.0
-        },
-        {
-          "date": "2022-Q3",
-          "value": 91.7,
-          "yoy": -2.5,
-          "pop": -1.1
-        },
-        {
-          "date": "2022-Q4",
-          "value": 91.6,
-          "yoy": -3.0,
-          "pop": -0.1
-        },
-        {
-          "date": "2023-Q1",
-          "value": 90.7,
-          "yoy": -3.1,
-          "pop": -0.9
-        },
-        {
-          "date": "2023-Q2",
-          "value": 90.7,
-          "yoy": -2.1,
-          "pop": 0.0
-        },
-        {
-          "date": "2023-Q3",
-          "value": 90.7,
-          "yoy": -1.0,
-          "pop": 0.0
-        },
-        {
-          "date": "2023-Q4",
-          "value": 91.1,
-          "yoy": -0.5,
-          "pop": 0.4
-        },
-        {
-          "date": "2024-Q1",
-          "value": 90.4,
-          "yoy": -0.3,
-          "pop": -0.7
-        },
-        {
-          "date": "2024-Q2",
-          "value": 89.4,
-          "yoy": -1.3,
-          "pop": -1.0
-        },
-        {
-          "date": "2024-Q3",
-          "value": 88.5,
-          "yoy": -2.2,
-          "pop": -0.9
-        },
-        {
-          "date": "2024-Q4",
-          "value": 88.1,
-          "yoy": -3.0,
-          "pop": -0.4
-        },
-        {
-          "date": "2025-Q1",
-          "value": 86.8,
-          "yoy": -3.6,
-          "pop": -1.3
-        },
-        {
-          "date": "2025-Q2",
-          "value": 86.5,
-          "yoy": -2.9,
-          "pop": -0.3
-        },
-        {
-          "date": "2025-Q3",
-          "value": 86.5,
-          "yoy": -2.0,
-          "pop": 0.0
-        },
-        {
-          "date": "2025-Q4",
-          "value": 86.8,
-          "yoy": -1.3,
-          "pop": 0.3
-        },
-        {
-          "date": "2026-Q1",
-          "value": 86.0,
-          "yoy": -0.8,
-          "pop": -0.8
-        },
-        {
-          "date": "2026-Q2",
-          "value": 85.2,
-          "yoy": -1.3,
-          "pop": -0.8
-        }
-      ]
-    },
-    {
       "id": "bot_restaurant_sales_m",
       "industry": "food_beverage",
       "title": "Hotel & Restaurant Sales Receipts Index (SA)",
@@ -10116,7 +9953,7 @@
       "latestYoy": 1.42,
       "latestPop": 1.79,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -10991,7 +10828,7 @@
       "latestYoy": 1.19,
       "latestPop": 11.27,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -11794,7 +11631,7 @@
       "latestYoy": 1.84,
       "latestPop": -4.97,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -12663,7 +12500,7 @@
       "latestYoy": 4.14,
       "latestPop": -1.47,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -13532,7 +13369,7 @@
       "latestYoy": 27.44,
       "latestPop": -4.86,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -14407,7 +14244,7 @@
       "latestYoy": 46.03,
       "latestPop": 12.11,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -15282,7 +15119,7 @@
       "latestYoy": -1422.42,
       "latestPop": -1162.79,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -16157,7 +15994,7 @@
       "latestYoy": 57.43,
       "latestPop": 2.15,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -16816,7 +16653,7 @@
       "latestYoy": 99.08,
       "latestPop": 3.52,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -17475,7 +17312,7 @@
       "latestYoy": -2.2,
       "latestPop": -1.41,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -18134,7 +17971,7 @@
       "latestYoy": 0.95,
       "latestPop": 5.31,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -18937,7 +18774,7 @@
       "latestYoy": -17.64,
       "latestPop": -40.93,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -19740,7 +19577,7 @@
       "latestYoy": -0.1,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -19991,7 +19828,7 @@
       "latestYoy": 7.15,
       "latestPop": -4.22,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -20777,6 +20614,1808 @@
       ]
     },
     {
+      "id": "bot_hh_debt_gdp_q",
+      "industry": "personal_debt",
+      "title": "Household Debt to GDP Ratio",
+      "subtitle": "Headline household leverage ratio (lower = healthier consumer balance sheet)",
+      "unit": "%",
+      "frequency": "quarterly",
+      "sourceName": "Bank of Thailand Open API",
+      "origin": "BOT Open API",
+      "polarity": "lower_better",
+      "weight": 1.8,
+      "chartType": "area",
+      "isRate": true,
+      "latestDate": "2026-Q2",
+      "latestValue": 85.2,
+      "latestYoy": -1.3,
+      "latestPop": -0.8,
+      "freshness": "fresh",
+      "updatedAt": "2026-12-19T16:58:52Z",
+      "constituents": [],
+      "observations": [
+        {
+          "date": "2017-Q1",
+          "value": 82.8,
+          "yoy": null,
+          "pop": null
+        },
+        {
+          "date": "2017-Q2",
+          "value": 82.4,
+          "yoy": null,
+          "pop": -0.4
+        },
+        {
+          "date": "2017-Q3",
+          "value": 82.2,
+          "yoy": null,
+          "pop": -0.2
+        },
+        {
+          "date": "2017-Q4",
+          "value": 82.5,
+          "yoy": null,
+          "pop": 0.3
+        },
+        {
+          "date": "2018-Q1",
+          "value": 82.0,
+          "yoy": -0.8,
+          "pop": -0.5
+        },
+        {
+          "date": "2018-Q2",
+          "value": 81.8,
+          "yoy": -0.6,
+          "pop": -0.2
+        },
+        {
+          "date": "2018-Q3",
+          "value": 81.9,
+          "yoy": -0.3,
+          "pop": 0.1
+        },
+        {
+          "date": "2018-Q4",
+          "value": 82.7,
+          "yoy": 0.2,
+          "pop": 0.8
+        },
+        {
+          "date": "2019-Q1",
+          "value": 82.7,
+          "yoy": 0.7,
+          "pop": 0.0
+        },
+        {
+          "date": "2019-Q2",
+          "value": 82.6,
+          "yoy": 0.8,
+          "pop": -0.1
+        },
+        {
+          "date": "2019-Q3",
+          "value": 83.0,
+          "yoy": 1.1,
+          "pop": 0.4
+        },
+        {
+          "date": "2019-Q4",
+          "value": 84.1,
+          "yoy": 1.4,
+          "pop": 1.1
+        },
+        {
+          "date": "2020-Q1",
+          "value": 84.6,
+          "yoy": 1.9,
+          "pop": 0.5
+        },
+        {
+          "date": "2020-Q2",
+          "value": 88.3,
+          "yoy": 5.7,
+          "pop": 3.7
+        },
+        {
+          "date": "2020-Q3",
+          "value": 91.2,
+          "yoy": 8.2,
+          "pop": 2.9
+        },
+        {
+          "date": "2020-Q4",
+          "value": 94.2,
+          "yoy": 10.1,
+          "pop": 3.0
+        },
+        {
+          "date": "2021-Q1",
+          "value": 95.5,
+          "yoy": 10.9,
+          "pop": 1.3
+        },
+        {
+          "date": "2021-Q2",
+          "value": 94.2,
+          "yoy": 5.9,
+          "pop": -1.3
+        },
+        {
+          "date": "2021-Q3",
+          "value": 94.2,
+          "yoy": 3.0,
+          "pop": 0.0
+        },
+        {
+          "date": "2021-Q4",
+          "value": 94.6,
+          "yoy": 0.4,
+          "pop": 0.4
+        },
+        {
+          "date": "2022-Q1",
+          "value": 93.8,
+          "yoy": -1.7,
+          "pop": -0.8
+        },
+        {
+          "date": "2022-Q2",
+          "value": 92.8,
+          "yoy": -1.4,
+          "pop": -1.0
+        },
+        {
+          "date": "2022-Q3",
+          "value": 91.7,
+          "yoy": -2.5,
+          "pop": -1.1
+        },
+        {
+          "date": "2022-Q4",
+          "value": 91.6,
+          "yoy": -3.0,
+          "pop": -0.1
+        },
+        {
+          "date": "2023-Q1",
+          "value": 90.7,
+          "yoy": -3.1,
+          "pop": -0.9
+        },
+        {
+          "date": "2023-Q2",
+          "value": 90.7,
+          "yoy": -2.1,
+          "pop": 0.0
+        },
+        {
+          "date": "2023-Q3",
+          "value": 90.7,
+          "yoy": -1.0,
+          "pop": 0.0
+        },
+        {
+          "date": "2023-Q4",
+          "value": 91.1,
+          "yoy": -0.5,
+          "pop": 0.4
+        },
+        {
+          "date": "2024-Q1",
+          "value": 90.4,
+          "yoy": -0.3,
+          "pop": -0.7
+        },
+        {
+          "date": "2024-Q2",
+          "value": 89.4,
+          "yoy": -1.3,
+          "pop": -1.0
+        },
+        {
+          "date": "2024-Q3",
+          "value": 88.5,
+          "yoy": -2.2,
+          "pop": -0.9
+        },
+        {
+          "date": "2024-Q4",
+          "value": 88.1,
+          "yoy": -3.0,
+          "pop": -0.4
+        },
+        {
+          "date": "2025-Q1",
+          "value": 86.8,
+          "yoy": -3.6,
+          "pop": -1.3
+        },
+        {
+          "date": "2025-Q2",
+          "value": 86.5,
+          "yoy": -2.9,
+          "pop": -0.3
+        },
+        {
+          "date": "2025-Q3",
+          "value": 86.5,
+          "yoy": -2.0,
+          "pop": 0.0
+        },
+        {
+          "date": "2025-Q4",
+          "value": 86.8,
+          "yoy": -1.3,
+          "pop": 0.3
+        },
+        {
+          "date": "2026-Q1",
+          "value": 86.0,
+          "yoy": -0.8,
+          "pop": -0.8
+        },
+        {
+          "date": "2026-Q2",
+          "value": 85.2,
+          "yoy": -1.3,
+          "pop": -0.8
+        }
+      ]
+    },
+    {
+      "id": "bot_hh_debt_income_q",
+      "industry": "personal_debt",
+      "title": "Household Debt to Disposable Income",
+      "subtitle": "Household debt as % of disposable income (lower = less income squeeze)",
+      "unit": "%",
+      "frequency": "quarterly",
+      "sourceName": "Bank of Thailand Open API",
+      "origin": "BOT Open API",
+      "polarity": "lower_better",
+      "weight": 1.6,
+      "chartType": "line",
+      "isRate": true,
+      "latestDate": "2026-Q2",
+      "latestValue": 148.1,
+      "latestYoy": 0.9,
+      "latestPop": -0.1,
+      "freshness": "fresh",
+      "updatedAt": "2026-12-19T16:58:52Z",
+      "constituents": [],
+      "observations": [
+        {
+          "date": "2017-Q1",
+          "value": 142.9,
+          "yoy": null,
+          "pop": null
+        },
+        {
+          "date": "2017-Q2",
+          "value": 144.1,
+          "yoy": null,
+          "pop": 1.2
+        },
+        {
+          "date": "2017-Q3",
+          "value": 146.1,
+          "yoy": null,
+          "pop": 2.0
+        },
+        {
+          "date": "2017-Q4",
+          "value": 141.7,
+          "yoy": null,
+          "pop": -4.4
+        },
+        {
+          "date": "2018-Q1",
+          "value": 142.9,
+          "yoy": 0.0,
+          "pop": 1.2
+        },
+        {
+          "date": "2018-Q2",
+          "value": 144.8,
+          "yoy": 0.7,
+          "pop": 1.9
+        },
+        {
+          "date": "2018-Q3",
+          "value": 147.0,
+          "yoy": 0.9,
+          "pop": 2.2
+        },
+        {
+          "date": "2018-Q4",
+          "value": 142.9,
+          "yoy": 1.2,
+          "pop": -4.1
+        },
+        {
+          "date": "2019-Q1",
+          "value": 144.5,
+          "yoy": 1.6,
+          "pop": 1.6
+        },
+        {
+          "date": "2019-Q2",
+          "value": 145.8,
+          "yoy": 1.0,
+          "pop": 1.3
+        },
+        {
+          "date": "2019-Q3",
+          "value": 147.6,
+          "yoy": 0.6,
+          "pop": 1.8
+        },
+        {
+          "date": "2019-Q4",
+          "value": 143.6,
+          "yoy": 0.7,
+          "pop": -4.0
+        },
+        {
+          "date": "2020-Q1",
+          "value": 151.3,
+          "yoy": 6.8,
+          "pop": 7.7
+        },
+        {
+          "date": "2020-Q2",
+          "value": 152.2,
+          "yoy": 6.4,
+          "pop": 0.9
+        },
+        {
+          "date": "2020-Q3",
+          "value": 154.1,
+          "yoy": 6.5,
+          "pop": 1.9
+        },
+        {
+          "date": "2020-Q4",
+          "value": 158.2,
+          "yoy": 14.6,
+          "pop": 4.1
+        },
+        {
+          "date": "2021-Q1",
+          "value": 159.3,
+          "yoy": 8.0,
+          "pop": 1.1
+        },
+        {
+          "date": "2021-Q2",
+          "value": 160.9,
+          "yoy": 8.7,
+          "pop": 1.6
+        },
+        {
+          "date": "2021-Q3",
+          "value": 161.5,
+          "yoy": 7.4,
+          "pop": 0.6
+        },
+        {
+          "date": "2021-Q4",
+          "value": 160.2,
+          "yoy": 2.0,
+          "pop": -1.3
+        },
+        {
+          "date": "2022-Q1",
+          "value": 160.9,
+          "yoy": 1.6,
+          "pop": 0.7
+        },
+        {
+          "date": "2022-Q2",
+          "value": 162.1,
+          "yoy": 1.2,
+          "pop": 1.2
+        },
+        {
+          "date": "2022-Q3",
+          "value": 164.0,
+          "yoy": 2.5,
+          "pop": 1.9
+        },
+        {
+          "date": "2022-Q4",
+          "value": 162.3,
+          "yoy": 2.1,
+          "pop": -1.7
+        },
+        {
+          "date": "2023-Q1",
+          "value": 163.0,
+          "yoy": 2.1,
+          "pop": 0.7
+        },
+        {
+          "date": "2023-Q2",
+          "value": 164.3,
+          "yoy": 2.2,
+          "pop": 1.3
+        },
+        {
+          "date": "2023-Q3",
+          "value": 165.4,
+          "yoy": 1.4,
+          "pop": 1.1
+        },
+        {
+          "date": "2023-Q4",
+          "value": 155.0,
+          "yoy": -7.3,
+          "pop": -10.4
+        },
+        {
+          "date": "2024-Q1",
+          "value": 154.8,
+          "yoy": -8.2,
+          "pop": -0.2
+        },
+        {
+          "date": "2024-Q2",
+          "value": 154.7,
+          "yoy": -9.6,
+          "pop": -0.1
+        },
+        {
+          "date": "2024-Q3",
+          "value": 154.8,
+          "yoy": -10.6,
+          "pop": 0.1
+        },
+        {
+          "date": "2024-Q4",
+          "value": 148.3,
+          "yoy": -6.7,
+          "pop": -6.5
+        },
+        {
+          "date": "2025-Q1",
+          "value": 147.3,
+          "yoy": -7.5,
+          "pop": -1.0
+        },
+        {
+          "date": "2025-Q2",
+          "value": 147.2,
+          "yoy": -7.5,
+          "pop": -0.1
+        },
+        {
+          "date": "2025-Q3",
+          "value": 147.3,
+          "yoy": -7.5,
+          "pop": 0.1
+        },
+        {
+          "date": "2025-Q4",
+          "value": 148.4,
+          "yoy": 0.1,
+          "pop": 1.1
+        },
+        {
+          "date": "2026-Q1",
+          "value": 148.2,
+          "yoy": 0.9,
+          "pop": -0.2
+        },
+        {
+          "date": "2026-Q2",
+          "value": 148.1,
+          "yoy": 0.9,
+          "pop": -0.1
+        }
+      ]
+    },
+    {
+      "id": "bot_credit_card_overdue_m",
+      "industry": "personal_debt",
+      "title": "Credit Card Delinquencies (Overdue > 3 Months)",
+      "subtitle": "Commercial bank credit card balances overdue > 90 days (lower = less stress)",
+      "unit": "THB Bn",
+      "frequency": "monthly",
+      "sourceName": "Bank of Thailand Open API",
+      "origin": "BOT Open API",
+      "polarity": "lower_better",
+      "weight": 1.6,
+      "chartType": "bar",
+      "isRate": false,
+      "latestDate": "2026-09",
+      "latestValue": 6.78,
+      "latestYoy": 3.94,
+      "latestPop": 11.16,
+      "freshness": "fresh",
+      "updatedAt": "2026-12-19T16:58:52Z",
+      "constituents": [],
+      "observations": [
+        {
+          "date": "2024-09",
+          "value": 8.06,
+          "yoy": null,
+          "pop": null
+        },
+        {
+          "date": "2024-12",
+          "value": 7.16,
+          "yoy": null,
+          "pop": -11.13
+        },
+        {
+          "date": "2025-03",
+          "value": 7.01,
+          "yoy": null,
+          "pop": -2.12
+        },
+        {
+          "date": "2025-06",
+          "value": 6.58,
+          "yoy": null,
+          "pop": -6.05
+        },
+        {
+          "date": "2025-09",
+          "value": 6.52,
+          "yoy": -19.07,
+          "pop": -0.96
+        },
+        {
+          "date": "2025-12",
+          "value": 6.13,
+          "yoy": -14.32,
+          "pop": -5.92
+        },
+        {
+          "date": "2026-03",
+          "value": 5.8,
+          "yoy": -17.28,
+          "pop": -5.51
+        },
+        {
+          "date": "2026-06",
+          "value": 6.1,
+          "yoy": -7.39,
+          "pop": 5.18
+        },
+        {
+          "date": "2026-09",
+          "value": 6.78,
+          "yoy": 3.94,
+          "pop": 11.16
+        }
+      ]
+    },
+    {
+      "id": "bot_credit_card_out_m",
+      "industry": "personal_debt",
+      "title": "Commercial Bank Credit Card Loans Outstanding",
+      "subtitle": "Total revolving commercial bank credit card balances",
+      "unit": "THB Bn",
+      "frequency": "monthly",
+      "sourceName": "Bank of Thailand Open API",
+      "origin": "BOT Open API",
+      "polarity": "neutral",
+      "weight": 0.6,
+      "chartType": "line",
+      "isRate": false,
+      "latestDate": "2026-10",
+      "latestValue": 239.1,
+      "latestYoy": -2.29,
+      "latestPop": 1.55,
+      "freshness": "fresh",
+      "updatedAt": "2026-12-19T16:58:52Z",
+      "constituents": [],
+      "observations": [
+        {
+          "date": "2024-07",
+          "value": 244.78,
+          "yoy": null,
+          "pop": null
+        },
+        {
+          "date": "2024-08",
+          "value": 242.54,
+          "yoy": null,
+          "pop": -0.92
+        },
+        {
+          "date": "2024-09",
+          "value": 244.28,
+          "yoy": null,
+          "pop": 0.72
+        },
+        {
+          "date": "2024-10",
+          "value": 244.17,
+          "yoy": null,
+          "pop": -0.04
+        },
+        {
+          "date": "2024-11",
+          "value": 248.0,
+          "yoy": null,
+          "pop": 1.57
+        },
+        {
+          "date": "2024-12",
+          "value": 264.55,
+          "yoy": null,
+          "pop": 6.67
+        },
+        {
+          "date": "2025-01",
+          "value": 252.32,
+          "yoy": null,
+          "pop": -4.62
+        },
+        {
+          "date": "2025-02",
+          "value": 245.98,
+          "yoy": null,
+          "pop": -2.51
+        },
+        {
+          "date": "2025-03",
+          "value": 243.92,
+          "yoy": null,
+          "pop": -0.84
+        },
+        {
+          "date": "2025-04",
+          "value": 241.69,
+          "yoy": null,
+          "pop": -0.91
+        },
+        {
+          "date": "2025-05",
+          "value": 240.05,
+          "yoy": null,
+          "pop": -0.68
+        },
+        {
+          "date": "2025-06",
+          "value": 244.4,
+          "yoy": null,
+          "pop": 1.81
+        },
+        {
+          "date": "2025-07",
+          "value": 241.61,
+          "yoy": -1.3,
+          "pop": -1.14
+        },
+        {
+          "date": "2025-08",
+          "value": 241.09,
+          "yoy": -0.6,
+          "pop": -0.21
+        },
+        {
+          "date": "2025-09",
+          "value": 243.08,
+          "yoy": -0.49,
+          "pop": 0.82
+        },
+        {
+          "date": "2025-10",
+          "value": 244.71,
+          "yoy": 0.22,
+          "pop": 0.67
+        },
+        {
+          "date": "2025-11",
+          "value": 248.52,
+          "yoy": 0.21,
+          "pop": 1.56
+        },
+        {
+          "date": "2025-12",
+          "value": 262.97,
+          "yoy": -0.6,
+          "pop": 5.81
+        },
+        {
+          "date": "2026-01",
+          "value": 252.65,
+          "yoy": 0.13,
+          "pop": -3.93
+        },
+        {
+          "date": "2026-02",
+          "value": 230.38,
+          "yoy": -6.34,
+          "pop": -8.81
+        },
+        {
+          "date": "2026-03",
+          "value": 234.28,
+          "yoy": -3.95,
+          "pop": 1.69
+        },
+        {
+          "date": "2026-04",
+          "value": 231.83,
+          "yoy": -4.08,
+          "pop": -1.04
+        },
+        {
+          "date": "2026-05",
+          "value": 230.4,
+          "yoy": -4.02,
+          "pop": -0.62
+        },
+        {
+          "date": "2026-06",
+          "value": 234.75,
+          "yoy": -3.95,
+          "pop": 1.89
+        },
+        {
+          "date": "2026-07",
+          "value": 233.09,
+          "yoy": -3.52,
+          "pop": -0.71
+        },
+        {
+          "date": "2026-08",
+          "value": 232.54,
+          "yoy": -3.55,
+          "pop": -0.24
+        },
+        {
+          "date": "2026-09",
+          "value": 235.44,
+          "yoy": -3.14,
+          "pop": 1.25
+        },
+        {
+          "date": "2026-10",
+          "value": 239.1,
+          "yoy": -2.29,
+          "pop": 1.55
+        }
+      ]
+    },
+    {
+      "id": "bot_personal_loans_m",
+      "industry": "personal_debt",
+      "title": "Personal Consumption Loans (Commercial Banks)",
+      "subtitle": "Total commercial bank loans for personal consumption",
+      "unit": "THB Bn",
+      "frequency": "monthly",
+      "sourceName": "Bank of Thailand Open API",
+      "origin": "BOT Open API",
+      "polarity": "neutral",
+      "weight": 0.6,
+      "chartType": "area",
+      "isRate": false,
+      "latestDate": "2026-10",
+      "latestValue": 5223.42,
+      "latestYoy": -0.71,
+      "latestPop": -0.01,
+      "freshness": "fresh",
+      "updatedAt": "2026-12-19T16:58:52Z",
+      "constituents": [],
+      "observations": [
+        {
+          "date": "2024-07",
+          "value": 5372.96,
+          "yoy": null,
+          "pop": null
+        },
+        {
+          "date": "2024-08",
+          "value": 5360.79,
+          "yoy": null,
+          "pop": -0.23
+        },
+        {
+          "date": "2024-09",
+          "value": 5351.68,
+          "yoy": null,
+          "pop": -0.17
+        },
+        {
+          "date": "2024-10",
+          "value": 5335.74,
+          "yoy": null,
+          "pop": -0.3
+        },
+        {
+          "date": "2024-11",
+          "value": 5334.45,
+          "yoy": null,
+          "pop": -0.02
+        },
+        {
+          "date": "2024-12",
+          "value": 5341.12,
+          "yoy": null,
+          "pop": 0.13
+        },
+        {
+          "date": "2025-01",
+          "value": 5311.36,
+          "yoy": null,
+          "pop": -0.56
+        },
+        {
+          "date": "2025-02",
+          "value": 5296.06,
+          "yoy": null,
+          "pop": -0.29
+        },
+        {
+          "date": "2025-03",
+          "value": 5282.41,
+          "yoy": null,
+          "pop": -0.26
+        },
+        {
+          "date": "2025-04",
+          "value": 5272.26,
+          "yoy": null,
+          "pop": -0.19
+        },
+        {
+          "date": "2025-05",
+          "value": 5268.54,
+          "yoy": null,
+          "pop": -0.07
+        },
+        {
+          "date": "2025-06",
+          "value": 5272.65,
+          "yoy": null,
+          "pop": 0.08
+        },
+        {
+          "date": "2025-07",
+          "value": 5264.8,
+          "yoy": -2.01,
+          "pop": -0.15
+        },
+        {
+          "date": "2025-08",
+          "value": 5259.33,
+          "yoy": -1.89,
+          "pop": -0.1
+        },
+        {
+          "date": "2025-09",
+          "value": 5264.27,
+          "yoy": -1.63,
+          "pop": 0.09
+        },
+        {
+          "date": "2025-10",
+          "value": 5260.69,
+          "yoy": -1.41,
+          "pop": -0.07
+        },
+        {
+          "date": "2025-11",
+          "value": 5265.93,
+          "yoy": -1.28,
+          "pop": 0.1
+        },
+        {
+          "date": "2025-12",
+          "value": 5287.18,
+          "yoy": -1.01,
+          "pop": 0.4
+        },
+        {
+          "date": "2026-01",
+          "value": 5261.99,
+          "yoy": -0.93,
+          "pop": -0.48
+        },
+        {
+          "date": "2026-02",
+          "value": 5232.25,
+          "yoy": -1.2,
+          "pop": -0.57
+        },
+        {
+          "date": "2026-03",
+          "value": 5237.2,
+          "yoy": -0.86,
+          "pop": 0.09
+        },
+        {
+          "date": "2026-04",
+          "value": 5225.19,
+          "yoy": -0.89,
+          "pop": -0.23
+        },
+        {
+          "date": "2026-05",
+          "value": 5221.6,
+          "yoy": -0.89,
+          "pop": -0.07
+        },
+        {
+          "date": "2026-06",
+          "value": 5229.53,
+          "yoy": -0.82,
+          "pop": 0.15
+        },
+        {
+          "date": "2026-07",
+          "value": 5219.31,
+          "yoy": -0.86,
+          "pop": -0.2
+        },
+        {
+          "date": "2026-08",
+          "value": 5217.0,
+          "yoy": -0.8,
+          "pop": -0.04
+        },
+        {
+          "date": "2026-09",
+          "value": 5223.81,
+          "yoy": -0.77,
+          "pop": 0.13
+        },
+        {
+          "date": "2026-10",
+          "value": 5223.42,
+          "yoy": -0.71,
+          "pop": -0.01
+        }
+      ]
+    },
+    {
+      "id": "bot_supervised_personal_m",
+      "industry": "personal_debt",
+      "title": "Personal Loans Under Supervision (Unsecured)",
+      "subtitle": "Commercial bank personal loans under supervision (excl. auto/moto HP)",
+      "unit": "THB Bn",
+      "frequency": "monthly",
+      "sourceName": "Bank of Thailand Open API",
+      "origin": "BOT Open API",
+      "polarity": "neutral",
+      "weight": 0.6,
+      "chartType": "line",
+      "isRate": false,
+      "latestDate": "2026-10",
+      "latestValue": 178.61,
+      "latestYoy": 2.87,
+      "latestPop": 0.72,
+      "freshness": "fresh",
+      "updatedAt": "2026-12-19T16:58:52Z",
+      "constituents": [],
+      "observations": [
+        {
+          "date": "2024-07",
+          "value": 183.0,
+          "yoy": null,
+          "pop": null
+        },
+        {
+          "date": "2024-08",
+          "value": 182.31,
+          "yoy": null,
+          "pop": -0.38
+        },
+        {
+          "date": "2024-09",
+          "value": 181.22,
+          "yoy": null,
+          "pop": -0.59
+        },
+        {
+          "date": "2024-10",
+          "value": 180.7,
+          "yoy": null,
+          "pop": -0.29
+        },
+        {
+          "date": "2024-11",
+          "value": 180.44,
+          "yoy": null,
+          "pop": -0.14
+        },
+        {
+          "date": "2024-12",
+          "value": 178.29,
+          "yoy": null,
+          "pop": -1.19
+        },
+        {
+          "date": "2025-01",
+          "value": 176.76,
+          "yoy": null,
+          "pop": -0.86
+        },
+        {
+          "date": "2025-02",
+          "value": 176.1,
+          "yoy": null,
+          "pop": -0.37
+        },
+        {
+          "date": "2025-03",
+          "value": 174.14,
+          "yoy": null,
+          "pop": -1.11
+        },
+        {
+          "date": "2025-04",
+          "value": 174.16,
+          "yoy": null,
+          "pop": 0.01
+        },
+        {
+          "date": "2025-05",
+          "value": 173.69,
+          "yoy": null,
+          "pop": -0.27
+        },
+        {
+          "date": "2025-06",
+          "value": 172.02,
+          "yoy": null,
+          "pop": -0.96
+        },
+        {
+          "date": "2025-07",
+          "value": 172.2,
+          "yoy": -5.91,
+          "pop": 0.1
+        },
+        {
+          "date": "2025-08",
+          "value": 172.26,
+          "yoy": -5.51,
+          "pop": 0.03
+        },
+        {
+          "date": "2025-09",
+          "value": 172.78,
+          "yoy": -4.66,
+          "pop": 0.3
+        },
+        {
+          "date": "2025-10",
+          "value": 173.62,
+          "yoy": -3.92,
+          "pop": 0.49
+        },
+        {
+          "date": "2025-11",
+          "value": 173.16,
+          "yoy": -4.03,
+          "pop": -0.27
+        },
+        {
+          "date": "2025-12",
+          "value": 172.61,
+          "yoy": -3.19,
+          "pop": -0.32
+        },
+        {
+          "date": "2026-01",
+          "value": 172.16,
+          "yoy": -2.6,
+          "pop": -0.26
+        },
+        {
+          "date": "2026-02",
+          "value": 171.42,
+          "yoy": -2.66,
+          "pop": -0.43
+        },
+        {
+          "date": "2026-03",
+          "value": 171.71,
+          "yoy": -1.4,
+          "pop": 0.17
+        },
+        {
+          "date": "2026-04",
+          "value": 171.94,
+          "yoy": -1.28,
+          "pop": 0.14
+        },
+        {
+          "date": "2026-05",
+          "value": 172.84,
+          "yoy": -0.49,
+          "pop": 0.52
+        },
+        {
+          "date": "2026-06",
+          "value": 174.18,
+          "yoy": 1.26,
+          "pop": 0.78
+        },
+        {
+          "date": "2026-07",
+          "value": 174.9,
+          "yoy": 1.57,
+          "pop": 0.42
+        },
+        {
+          "date": "2026-08",
+          "value": 176.12,
+          "yoy": 2.24,
+          "pop": 0.69
+        },
+        {
+          "date": "2026-09",
+          "value": 177.32,
+          "yoy": 2.63,
+          "pop": 0.69
+        },
+        {
+          "date": "2026-10",
+          "value": 178.61,
+          "yoy": 2.87,
+          "pop": 0.72
+        }
+      ]
+    },
+    {
+      "id": "bot_housing_loans_m",
+      "industry": "personal_debt",
+      "title": "Personal Housing / Mortgage Loans",
+      "subtitle": "Commercial bank residential housing loans to individuals",
+      "unit": "THB Bn",
+      "frequency": "monthly",
+      "sourceName": "Bank of Thailand Open API",
+      "origin": "BOT Open API",
+      "polarity": "neutral",
+      "weight": 0.6,
+      "chartType": "area",
+      "isRate": false,
+      "latestDate": "2026-10",
+      "latestValue": 2715.2,
+      "latestYoy": 0.58,
+      "latestPop": -0.07,
+      "freshness": "fresh",
+      "updatedAt": "2026-12-19T16:58:52Z",
+      "constituents": [],
+      "observations": [
+        {
+          "date": "2024-07",
+          "value": 2681.55,
+          "yoy": null,
+          "pop": null
+        },
+        {
+          "date": "2024-08",
+          "value": 2682.43,
+          "yoy": null,
+          "pop": 0.03
+        },
+        {
+          "date": "2024-09",
+          "value": 2688.46,
+          "yoy": null,
+          "pop": 0.22
+        },
+        {
+          "date": "2024-10",
+          "value": 2684.87,
+          "yoy": null,
+          "pop": -0.13
+        },
+        {
+          "date": "2024-11",
+          "value": 2687.8,
+          "yoy": null,
+          "pop": 0.11
+        },
+        {
+          "date": "2024-12",
+          "value": 2691.32,
+          "yoy": null,
+          "pop": 0.13
+        },
+        {
+          "date": "2025-01",
+          "value": 2681.68,
+          "yoy": null,
+          "pop": -0.36
+        },
+        {
+          "date": "2025-02",
+          "value": 2679.55,
+          "yoy": null,
+          "pop": -0.08
+        },
+        {
+          "date": "2025-03",
+          "value": 2680.13,
+          "yoy": null,
+          "pop": 0.02
+        },
+        {
+          "date": "2025-04",
+          "value": 2676.12,
+          "yoy": null,
+          "pop": -0.15
+        },
+        {
+          "date": "2025-05",
+          "value": 2679.11,
+          "yoy": null,
+          "pop": 0.11
+        },
+        {
+          "date": "2025-06",
+          "value": 2686.41,
+          "yoy": null,
+          "pop": 0.27
+        },
+        {
+          "date": "2025-07",
+          "value": 2687.49,
+          "yoy": 0.22,
+          "pop": 0.04
+        },
+        {
+          "date": "2025-08",
+          "value": 2690.24,
+          "yoy": 0.29,
+          "pop": 0.1
+        },
+        {
+          "date": "2025-09",
+          "value": 2698.85,
+          "yoy": 0.39,
+          "pop": 0.32
+        },
+        {
+          "date": "2025-10",
+          "value": 2699.6,
+          "yoy": 0.55,
+          "pop": 0.03
+        },
+        {
+          "date": "2025-11",
+          "value": 2703.63,
+          "yoy": 0.59,
+          "pop": 0.15
+        },
+        {
+          "date": "2025-12",
+          "value": 2712.86,
+          "yoy": 0.8,
+          "pop": 0.34
+        },
+        {
+          "date": "2026-01",
+          "value": 2704.61,
+          "yoy": 0.86,
+          "pop": -0.3
+        },
+        {
+          "date": "2026-02",
+          "value": 2703.34,
+          "yoy": 0.89,
+          "pop": -0.05
+        },
+        {
+          "date": "2026-03",
+          "value": 2708.97,
+          "yoy": 1.08,
+          "pop": 0.21
+        },
+        {
+          "date": "2026-04",
+          "value": 2705.33,
+          "yoy": 1.09,
+          "pop": -0.13
+        },
+        {
+          "date": "2026-05",
+          "value": 2707.66,
+          "yoy": 1.07,
+          "pop": 0.09
+        },
+        {
+          "date": "2026-06",
+          "value": 2715.11,
+          "yoy": 1.07,
+          "pop": 0.28
+        },
+        {
+          "date": "2026-07",
+          "value": 2710.44,
+          "yoy": 0.85,
+          "pop": -0.17
+        },
+        {
+          "date": "2026-08",
+          "value": 2710.87,
+          "yoy": 0.77,
+          "pop": 0.02
+        },
+        {
+          "date": "2026-09",
+          "value": 2717.0,
+          "yoy": 0.67,
+          "pop": 0.23
+        },
+        {
+          "date": "2026-10",
+          "value": 2715.2,
+          "yoy": 0.58,
+          "pop": -0.07
+        }
+      ]
+    },
+    {
+      "id": "bot_auto_hp_loans_m",
+      "industry": "personal_debt",
+      "title": "Auto & Motorcycle Hire-Purchase Loans",
+      "subtitle": "Commercial bank personal vehicle & motorcycle hire-purchase balances",
+      "unit": "THB Bn",
+      "frequency": "monthly",
+      "sourceName": "Bank of Thailand Open API",
+      "origin": "BOT Open API",
+      "polarity": "neutral",
+      "weight": 0.6,
+      "chartType": "line",
+      "isRate": false,
+      "latestDate": "2026-10",
+      "latestValue": 720.68,
+      "latestYoy": -6.58,
+      "latestPop": -0.56,
+      "freshness": "fresh",
+      "updatedAt": "2026-12-19T16:58:52Z",
+      "constituents": [],
+      "observations": [
+        {
+          "date": "2024-07",
+          "value": 900.58,
+          "yoy": null,
+          "pop": null
+        },
+        {
+          "date": "2024-08",
+          "value": 889.18,
+          "yoy": null,
+          "pop": -1.27
+        },
+        {
+          "date": "2024-09",
+          "value": 878.23,
+          "yoy": null,
+          "pop": -1.23
+        },
+        {
+          "date": "2024-10",
+          "value": 867.56,
+          "yoy": null,
+          "pop": -1.21
+        },
+        {
+          "date": "2024-11",
+          "value": 855.73,
+          "yoy": null,
+          "pop": -1.36
+        },
+        {
+          "date": "2024-12",
+          "value": 849.98,
+          "yoy": null,
+          "pop": -0.67
+        },
+        {
+          "date": "2025-01",
+          "value": 842.93,
+          "yoy": null,
+          "pop": -0.83
+        },
+        {
+          "date": "2025-02",
+          "value": 835.87,
+          "yoy": null,
+          "pop": -0.84
+        },
+        {
+          "date": "2025-03",
+          "value": 828.25,
+          "yoy": null,
+          "pop": -0.91
+        },
+        {
+          "date": "2025-04",
+          "value": 814.15,
+          "yoy": null,
+          "pop": -1.7
+        },
+        {
+          "date": "2025-05",
+          "value": 808.76,
+          "yoy": null,
+          "pop": -0.66
+        },
+        {
+          "date": "2025-06",
+          "value": 801.91,
+          "yoy": null,
+          "pop": -0.85
+        },
+        {
+          "date": "2025-07",
+          "value": 795.38,
+          "yoy": -11.68,
+          "pop": -0.81
+        },
+        {
+          "date": "2025-08",
+          "value": 787.03,
+          "yoy": -11.49,
+          "pop": -1.05
+        },
+        {
+          "date": "2025-09",
+          "value": 779.4,
+          "yoy": -11.25,
+          "pop": -0.97
+        },
+        {
+          "date": "2025-10",
+          "value": 771.45,
+          "yoy": -11.08,
+          "pop": -1.02
+        },
+        {
+          "date": "2025-11",
+          "value": 763.73,
+          "yoy": -10.75,
+          "pop": -1.0
+        },
+        {
+          "date": "2025-12",
+          "value": 766.1,
+          "yoy": -9.87,
+          "pop": 0.31
+        },
+        {
+          "date": "2026-01",
+          "value": 762.36,
+          "yoy": -9.56,
+          "pop": -0.49
+        },
+        {
+          "date": "2026-02",
+          "value": 756.8,
+          "yoy": -9.46,
+          "pop": -0.73
+        },
+        {
+          "date": "2026-03",
+          "value": 751.74,
+          "yoy": -9.24,
+          "pop": -0.67
+        },
+        {
+          "date": "2026-04",
+          "value": 747.55,
+          "yoy": -8.18,
+          "pop": -0.56
+        },
+        {
+          "date": "2026-05",
+          "value": 742.45,
+          "yoy": -8.2,
+          "pop": -0.68
+        },
+        {
+          "date": "2026-06",
+          "value": 739.37,
+          "yoy": -7.8,
+          "pop": -0.41
+        },
+        {
+          "date": "2026-07",
+          "value": 734.97,
+          "yoy": -7.6,
+          "pop": -0.6
+        },
+        {
+          "date": "2026-08",
+          "value": 729.9,
+          "yoy": -7.26,
+          "pop": -0.69
+        },
+        {
+          "date": "2026-09",
+          "value": 724.72,
+          "yoy": -7.02,
+          "pop": -0.71
+        },
+        {
+          "date": "2026-10",
+          "value": 720.68,
+          "yoy": -6.58,
+          "pop": -0.56
+        }
+      ]
+    },
+    {
+      "id": "bot_nano_finance_m",
+      "industry": "personal_debt",
+      "title": "Nano Finance Loans Outstanding",
+      "subtitle": "High-yield micro-personal loans (lower = reduced grassroots debt stress)",
+      "unit": "THB Bn",
+      "frequency": "monthly",
+      "sourceName": "Bank of Thailand Open API",
+      "origin": "BOT Open API",
+      "polarity": "lower_better",
+      "weight": 1.0,
+      "chartType": "bar",
+      "isRate": false,
+      "latestDate": "2026-10",
+      "latestValue": 125.39,
+      "latestYoy": 40.96,
+      "latestPop": 2.09,
+      "freshness": "fresh",
+      "updatedAt": "2026-12-19T16:58:52Z",
+      "constituents": [],
+      "observations": [
+        {
+          "date": "2024-07",
+          "value": 50.88,
+          "yoy": null,
+          "pop": null
+        },
+        {
+          "date": "2024-08",
+          "value": 52.55,
+          "yoy": null,
+          "pop": 3.3
+        },
+        {
+          "date": "2024-09",
+          "value": 54.38,
+          "yoy": null,
+          "pop": 3.47
+        },
+        {
+          "date": "2024-10",
+          "value": 56.05,
+          "yoy": null,
+          "pop": 3.08
+        },
+        {
+          "date": "2024-11",
+          "value": 57.72,
+          "yoy": null,
+          "pop": 2.97
+        },
+        {
+          "date": "2024-12",
+          "value": 59.45,
+          "yoy": null,
+          "pop": 2.99
+        },
+        {
+          "date": "2025-01",
+          "value": 60.57,
+          "yoy": null,
+          "pop": 1.89
+        },
+        {
+          "date": "2025-02",
+          "value": 63.39,
+          "yoy": null,
+          "pop": 4.66
+        },
+        {
+          "date": "2025-03",
+          "value": 65.96,
+          "yoy": null,
+          "pop": 4.04
+        },
+        {
+          "date": "2025-04",
+          "value": 69.23,
+          "yoy": null,
+          "pop": 4.97
+        },
+        {
+          "date": "2025-05",
+          "value": 72.85,
+          "yoy": null,
+          "pop": 5.22
+        },
+        {
+          "date": "2025-06",
+          "value": 76.39,
+          "yoy": null,
+          "pop": 4.86
+        },
+        {
+          "date": "2025-07",
+          "value": 79.44,
+          "yoy": 56.15,
+          "pop": 4.0
+        },
+        {
+          "date": "2025-08",
+          "value": 82.91,
+          "yoy": 57.76,
+          "pop": 4.36
+        },
+        {
+          "date": "2025-09",
+          "value": 85.73,
+          "yoy": 57.66,
+          "pop": 3.41
+        },
+        {
+          "date": "2025-10",
+          "value": 88.95,
+          "yoy": 58.69,
+          "pop": 3.75
+        },
+        {
+          "date": "2025-11",
+          "value": 91.15,
+          "yoy": 57.92,
+          "pop": 2.48
+        },
+        {
+          "date": "2025-12",
+          "value": 92.94,
+          "yoy": 56.33,
+          "pop": 1.96
+        },
+        {
+          "date": "2026-01",
+          "value": 94.55,
+          "yoy": 56.1,
+          "pop": 1.73
+        },
+        {
+          "date": "2026-02",
+          "value": 96.04,
+          "yoy": 51.5,
+          "pop": 1.58
+        },
+        {
+          "date": "2026-03",
+          "value": 99.0,
+          "yoy": 50.09,
+          "pop": 3.08
+        },
+        {
+          "date": "2026-04",
+          "value": 102.69,
+          "yoy": 48.32,
+          "pop": 3.73
+        },
+        {
+          "date": "2026-05",
+          "value": 106.75,
+          "yoy": 46.54,
+          "pop": 3.96
+        },
+        {
+          "date": "2026-06",
+          "value": 111.98,
+          "yoy": 46.58,
+          "pop": 4.9
+        },
+        {
+          "date": "2026-07",
+          "value": 116.23,
+          "yoy": 46.3,
+          "pop": 3.8
+        },
+        {
+          "date": "2026-08",
+          "value": 120.48,
+          "yoy": 45.32,
+          "pop": 3.66
+        },
+        {
+          "date": "2026-09",
+          "value": 122.82,
+          "yoy": 43.26,
+          "pop": 1.94
+        },
+        {
+          "date": "2026-10",
+          "value": 125.39,
+          "yoy": 40.96,
+          "pop": 2.09
+        }
+      ]
+    },
+    {
+      "id": "bot_credit_card_delinq_rate_m",
+      "industry": "personal_debt",
+      "title": "Credit Card Delinquency Rate (>3 Months Overdue)",
+      "subtitle": "Derived share of commercial bank credit card loans overdue > 90 days (lower = healthier)",
+      "unit": "%",
+      "frequency": "monthly",
+      "sourceName": "Derived from Bank of Thailand Open API",
+      "origin": "BOT Open API",
+      "polarity": "lower_better",
+      "weight": 1.7,
+      "chartType": "line",
+      "isRate": true,
+      "latestDate": "2026-09",
+      "latestValue": 2.88,
+      "latestYoy": 0.2,
+      "latestPop": 0.28,
+      "freshness": "fresh",
+      "updatedAt": "2026-12-19T16:58:52Z",
+      "constituents": [],
+      "observations": [
+        {
+          "date": "2024-09",
+          "value": 3.3,
+          "yoy": null,
+          "pop": null
+        },
+        {
+          "date": "2024-12",
+          "value": 2.71,
+          "yoy": null,
+          "pop": -0.59
+        },
+        {
+          "date": "2025-03",
+          "value": 2.87,
+          "yoy": null,
+          "pop": 0.17
+        },
+        {
+          "date": "2025-06",
+          "value": 2.69,
+          "yoy": null,
+          "pop": -0.18
+        },
+        {
+          "date": "2025-09",
+          "value": 2.68,
+          "yoy": -0.62,
+          "pop": -0.01
+        },
+        {
+          "date": "2025-12",
+          "value": 2.33,
+          "yoy": -0.38,
+          "pop": -0.35
+        },
+        {
+          "date": "2026-03",
+          "value": 2.48,
+          "yoy": -0.4,
+          "pop": 0.14
+        },
+        {
+          "date": "2026-06",
+          "value": 2.6,
+          "yoy": -0.09,
+          "pop": 0.12
+        },
+        {
+          "date": "2026-09",
+          "value": 2.88,
+          "yoy": 0.2,
+          "pop": 0.28
+        }
+      ]
+    },
+    {
       "id": "macro_cpi_m",
       "industry": "macro",
       "title": "Headline Consumer Price Index (CPI)",
@@ -20794,7 +22433,7 @@
       "latestYoy": 3.9,
       "latestPop": 0.94,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -21669,7 +23308,7 @@
       "latestYoy": 4.41,
       "latestPop": 0.48,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -22550,7 +24189,7 @@
       "latestYoy": -4.13,
       "latestPop": -0.58,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -23431,7 +25070,7 @@
       "latestYoy": null,
       "latestPop": -6.01,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -23922,7 +25561,7 @@
       "latestYoy": 0.11,
       "latestPop": 0.11,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -24041,7 +25680,7 @@
       "latestYoy": 14.74,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [
         {
           "ticker": "AOT",
@@ -24812,7 +26451,7 @@
       "latestYoy": 32.21,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [
         {
           "ticker": "CPALL",
@@ -25567,15 +27206,15 @@
     },
     {
       "id": "retail_hh_credit_q",
-      "industry": "retail",
-      "title": "Household Credit Outstanding",
-      "subtitle": "Total credit to Thai households (spending power & leverage)",
+      "industry": "personal_debt",
+      "title": "Total Household Credit Outstanding",
+      "subtitle": "Total credit extended to Thai households across all lenders (BIS/BOT)",
       "unit": "THB Bn",
       "frequency": "quarterly",
       "sourceName": "BIS / BOT",
       "origin": "Cloud API",
       "polarity": "neutral",
-      "weight": 0.5,
+      "weight": 0.6,
       "chartType": "line",
       "isRate": false,
       "latestDate": "2026-Q2",
@@ -25583,7 +27222,7 @@
       "latestYoy": 0.63,
       "latestPop": 0.02,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -25882,7 +27521,7 @@
       "latestYoy": 8.53,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [
         {
           "ticker": "M",
@@ -26653,7 +28292,7 @@
       "latestYoy": 23.97,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [
         {
           "ticker": "CPF",
@@ -27424,7 +29063,7 @@
       "latestYoy": -11.12,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [
         {
           "ticker": "DELTA",
@@ -27895,8 +29534,8 @@
         },
         {
           "date": "2023-02",
-          "value": 650.84,
-          "yoy": 136.57,
+          "value": 650.83,
+          "yoy": 136.56,
           "pop": 19.52
         },
         {
@@ -28195,7 +29834,7 @@
       "latestYoy": -0.34,
       "latestPop": -2.34,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -28494,7 +30133,7 @@
       "latestYoy": 2.35,
       "latestPop": 0.79,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -28793,7 +30432,7 @@
       "latestYoy": 6.93,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [
         {
           "ticker": "LH",
@@ -29564,7 +31203,7 @@
       "latestYoy": -0.5,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -30445,7 +32084,7 @@
       "latestYoy": 9.47,
       "latestPop": 6.94,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -30744,7 +32383,7 @@
       "latestYoy": -0.1,
       "latestPop": 0.2,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [],
       "observations": [
         {
@@ -31043,7 +32682,7 @@
       "latestYoy": 26.39,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T16:44:12Z",
+      "updatedAt": "2026-12-19T16:58:52Z",
       "constituents": [
         {
           "ticker": "KBANK",

@@ -501,6 +501,42 @@ def main() -> int:
             print(f"  [BOT]  {spec['id']:28s} | {len(enriched):3d} pts | latest={latest['date']} ({latest['value']})")
 
     # Put official BOT Open API series first so they appear prominently at the top of each Industry tab
+    # Also derive Credit Card Delinquency Rate (%) when both credit card overdue & outstanding are present
+    bot_by_id = {s["id"]: s for s in bot_series_output}
+    if "bot_credit_card_overdue_m" in bot_by_id and "bot_credit_card_out_m" in bot_by_id:
+        over_map = {o["date"]: o["value"] for o in bot_by_id["bot_credit_card_overdue_m"]["observations"]}
+        out_map = {o["date"]: o["value"] for o in bot_by_id["bot_credit_card_out_m"]["observations"]}
+        common_dates = sorted(d for d in (set(over_map.keys()) & set(out_map.keys())) if out_map[d] > 0)
+        if common_dates:
+            rate_raw = [{"date": d, "value": (over_map[d] / out_map[d]) * 100.0} for d in common_dates]
+            rate_enriched = enrich_observations(rate_raw, scale=1.0, frequency="monthly", is_rate=True)
+            latest = rate_enriched[-1]
+            bot_series_output.append(
+                {
+                    "id": "bot_credit_card_delinq_rate_m",
+                    "industry": "personal_debt",
+                    "title": "Credit Card Delinquency Rate (>3 Months Overdue)",
+                    "subtitle": "Derived share of commercial bank credit card loans overdue > 90 days (lower = healthier)",
+                    "unit": "%",
+                    "frequency": "monthly",
+                    "sourceName": "Derived from Bank of Thailand Open API",
+                    "origin": "BOT Open API",
+                    "polarity": "lower_better",
+                    "weight": 1.7,
+                    "chartType": "line",
+                    "isRate": True,
+                    "latestDate": latest["date"],
+                    "latestValue": latest["value"],
+                    "latestYoy": latest["yoy"],
+                    "latestPop": latest["pop"],
+                    "freshness": compute_freshness(latest["date"], "monthly"),
+                    "updatedAt": now_iso,
+                    "constituents": [],
+                    "observations": rate_enriched,
+                }
+            )
+            print(f"  [BOT]  {'bot_credit_card_delinq_rate_m':28s} | {len(rate_enriched):3d} pts | latest={latest['date']} ({latest['value']}%)")
+
     all_series_output = bot_series_output + all_series_output
 
     # 4. Local MacBook ETL / Bot-Blocked Thai Ministry CSV Drops

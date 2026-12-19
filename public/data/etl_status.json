@@ -1,20 +1,17 @@
 {
-  "generatedAt": "2026-12-19T16:44:12Z",
+  "generatedAt": "2026-12-19T16:58:52Z",
   "runMode": "local",
   "botApiEnabled": true,
-  "seriesCount": 45,
+  "seriesCount": 54,
   "newDataUpdates": [
-    "Leading Economic Index (LEI) -> 2026-10",
-    "Overall Service Production Index -> 2026-10",
-    "International Travel & Tourism Receipts -> 2026-Q2",
-    "International Transport Services Receipts -> 2026-Q2",
-    "Passenger Transportation Sales Index (SA) -> 2026-10",
-    "Household Debt to GDP Ratio -> 2026-Q2",
-    "Specialized Beverage Stores Retail Sales Index -> 2026-09",
-    "Merchandise Exports (FOB, Monthly) -> 2026-10",
-    "Merchandise Imports (FOB, Monthly) -> 2026-10",
-    "Merchandise Trade Balance (Monthly) -> 2026-10",
-    "Service Production Index \u2014 Construction -> 2026-10"
+    "Household Debt to Disposable Income -> 2026-Q2",
+    "Credit Card Delinquencies (Overdue > 3 Months) -> 2026-09",
+    "Commercial Bank Credit Card Loans Outstanding -> 2026-10",
+    "Personal Consumption Loans (Commercial Banks) -> 2026-10",
+    "Personal Loans Under Supervision (Unsecured) -> 2026-10",
+    "Personal Housing / Mortgage Loans -> 2026-10",
+    "Auto & Motorcycle Hire-Purchase Loans -> 2026-10",
+    "Nano Finance Loans Outstanding -> 2026-10"
   ],
   "failedSources": [],
   "localActionItems": [
