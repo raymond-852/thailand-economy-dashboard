@@ -1,0 +1,92 @@
+import type { Observation, ProspectStatus, Timeframe } from '../types';
+
+export function formatValue(value: number | null | undefined, unit: string): string {
+  if (value === null || value === undefined || Number.isNaN(value)) return '—';
+  if (unit === '%') return `${value.toFixed(2)}%`;
+  if (Math.abs(value) >= 10000) {
+    return `${value.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+  }
+  if (Math.abs(value) >= 100) {
+    return `${value.toLocaleString('en-US', { maximumFractionDigits: 1 })}`;
+  }
+  return `${value.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
+}
+
+export function formatDelta(delta: number | null | undefined, isRate = false): string {
+  if (delta === null || delta === undefined || Number.isNaN(delta)) return 'N/A';
+  const sign = delta > 0 ? '+' : '';
+  const suffix = isRate ? ' pp' : '%';
+  return `${sign}${delta.toFixed(1)}${suffix}`;
+}
+
+export function filterByTimeframe(
+  observations: Observation[],
+  timeframe: Timeframe,
+  frequency: 'monthly' | 'quarterly' | 'annual'
+): Observation[] {
+  if (timeframe === 'ALL' || observations.length === 0) return observations;
+
+  const yearsMap: Record<Exclude<Timeframe, 'ALL'>, number> = {
+    '1Y': 1,
+    '3Y': 3,
+    '5Y': 5,
+  };
+  const years = yearsMap[timeframe];
+
+  // Count observations from latest point (keeps forecast years if present cleanly)
+  const pointsPerYear = frequency === 'monthly' ? 12 : frequency === 'quarterly' ? 4 : 1;
+  const maxPoints = Math.max(4, years * pointsPerYear + 1);
+  if (observations.length <= maxPoints) return observations;
+  return observations.slice(observations.length - maxPoints);
+}
+
+export function getStatusBadgeClasses(status: ProspectStatus): string {
+  switch (status) {
+    case 'Expanding':
+      return 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20';
+    case 'Contracting':
+      return 'bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-600/20';
+    default:
+      return 'bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-600/20';
+  }
+}
+
+export function getStatusDotColor(status: ProspectStatus): string {
+  switch (status) {
+    case 'Expanding':
+      return 'bg-emerald-500';
+    case 'Contracting':
+      return 'bg-rose-500';
+    default:
+      return 'bg-amber-500';
+  }
+}
+
+export function getFreshnessStyle(freshness: string): { label: string; dot: string; text: string } {
+  switch (freshness) {
+    case 'fresh':
+      return { label: 'Fresh', dot: 'bg-emerald-500', text: 'text-emerald-700' };
+    case 'aging':
+      return { label: 'Lagging', dot: 'bg-amber-500', text: 'text-amber-700' };
+    case 'stale':
+      return { label: 'Needs Refresh', dot: 'bg-rose-500', text: 'text-rose-700' };
+    default:
+      return { label: 'Pending', dot: 'bg-slate-400', text: 'text-slate-600' };
+  }
+}
+
+export function formatUtcTimestamp(iso: string): string {
+  try {
+    const dt = new Date(iso);
+    return dt.toLocaleString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZoneName: 'short',
+    });
+  } catch {
+    return iso;
+  }
+}

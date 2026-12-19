@@ -1,0 +1,4 @@
+# Restaurant & Food Service Receipts Index — BOT / NSO Thailand (Local ETL)
+# Portal: https://app.bot.or.th/BTWS_STAT/statistics/BOTWEBSTAT.aspx?reportID=946&language=ENG
+# Format: YYYY-MM,value  (uncomment or append real observations below)
+date,value

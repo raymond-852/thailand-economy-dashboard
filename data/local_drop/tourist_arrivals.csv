@@ -1,0 +1,4 @@
+# Foreign Tourist Arrivals (MOTS Monthly) — MOTS Thailand (Local ETL)
+# Portal: https://www.mots.go.th/news/category/411
+# Format: YYYY-MM,value  (uncomment or append real observations below)
+date,value

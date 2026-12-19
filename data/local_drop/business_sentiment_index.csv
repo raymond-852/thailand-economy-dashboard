@@ -1,0 +1,4 @@
+# Business Sentiment Index (BOT Monthly) — Bank of Thailand (Local ETL)
+# Portal: https://www.bot.or.th/en/thai-economy/economic-outlook/business-sentiment-index.html
+# Format: YYYY-MM,value  (uncomment or append real observations below)
+date,value

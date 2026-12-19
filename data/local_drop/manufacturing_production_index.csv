@@ -1,0 +1,4 @@
+# Manufacturing Production Index (OIE Monthly) — OIE Thailand (Local ETL)
+# Portal: https://index.oie.go.th/
+# Format: YYYY-MM,value  (uncomment or append real observations below)
+date,value

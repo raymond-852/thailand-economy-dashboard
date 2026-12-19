@@ -1,0 +1,642 @@
+"""
+Thailand Economy & Business Prospects — Main ETL Pipeline.
+Usage:
+    python3 etl/run_etl.py --mode cloud   # Run in GitHub Actions (cloud-friendly APIs + preserve local drops)
+    python3 etl/run_etl.py --mode local   # Run on local MacBook (cloud APIs + BOT API + local CSV drops)
+"""
+
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import json
+import os
+import re
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from etl.config import BOT_API_SERIES, CLOUD_SERIES, INDUSTRIES, LOCAL_DROP_SERIES
+from etl.fetchers import (
+    fetch_bis_series,
+    fetch_bot_api_series,
+    fetch_dbnomics_series,
+    fetch_yahoo_basket,
+    fetch_yahoo_single,
+    load_local_drop_series,
+)
+
+OUTPUT_DIR = ROOT_DIR / "public" / "data"
+LOCAL_DROP_DIR = ROOT_DIR / "data" / "local_drop"
+DASHBOARD_JSON = OUTPUT_DIR / "dashboard.json"
+STATUS_JSON = OUTPUT_DIR / "etl_status.json"
+
+
+def load_dotenv(env_path: Path) -> None:
+    if not env_path.exists():
+        return
+    for line in env_path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        k = k.strip()
+        v = v.strip().strip('"').strip("'")
+        if k and k not in os.environ:
+            os.environ[k] = v
+
+
+def ensure_local_drop_templates() -> None:
+    LOCAL_DROP_DIR.mkdir(parents=True, exist_ok=True)
+    for spec in LOCAL_DROP_SERIES:
+        fpath = LOCAL_DROP_DIR / spec["filename"]
+        if not fpath.exists():
+            template = (
+                f"# {spec['title']} — {spec['source_name']}\n"
+                f"# Portal: {spec['portal_url']}\n"
+                f"# Format: YYYY-MM,value  (uncomment or append real observations below)\n"
+                f"date,value\n"
+            )
+            fpath.write_text(template, encoding="utf-8")
+
+
+def prev_year_period(period: str, frequency: str) -> str | None:
+    if frequency == "monthly" and re.match(r"^\d{4}-\d{2}$", period):
+        yr, mo = period.split("-")
+        return f"{int(yr) - 1}-{mo}"
+    if frequency == "quarterly" and re.match(r"^\d{4}-Q[1-4]$", period):
+        yr, q = period.split("-")
+        return f"{int(yr) - 1}-{q}"
+    if frequency == "annual" and re.match(r"^\d{4}$", period):
+        return str(int(period) - 1)
+    return None
+
+
+def period_to_approx_date(period: str) -> datetime | None:
+    try:
+        if re.match(r"^\d{4}-\d{2}$", period):
+            yr, mo = map(int, period.split("-"))
+            return datetime(yr, mo, 28, tzinfo=timezone.utc)
+        if re.match(r"^\d{4}-Q([1-4])$", period):
+            yr = int(period[:4])
+            q = int(period[-1])
+            return datetime(yr, q * 3, 28, tzinfo=timezone.utc)
+        if re.match(r"^\d{4}$", period):
+            return datetime(int(period), 12, 31, tzinfo=timezone.utc)
+    except Exception:
+        return None
+    return None
+
+
+def enrich_observations(
+    raw_points: list[dict[str, Any]],
+    scale: float,
+    frequency: str,
+    is_rate: bool = False,
+) -> list[dict[str, Any]]:
+    """Scale values and calculate YoY and period-over-period changes."""
+    # Sort and deduplicate
+    by_date: dict[str, float] = {}
+    for pt in raw_points:
+        d = str(pt["date"]).strip()
+        v = float(pt["value"]) * scale
+        by_date[d] = round(v, 4)
+
+    ordered_dates = sorted(by_date.keys())
+    enriched: list[dict[str, Any]] = []
+    for idx, d in enumerate(ordered_dates):
+        val = by_date[d]
+        prev_y_key = prev_year_period(d, frequency)
+        yoy = None
+        if prev_y_key and prev_y_key in by_date:
+            base = by_date[prev_y_key]
+            if is_rate:
+                yoy = round(val - base, 2)
+            elif abs(base) > 1e-9:
+                yoy = round(((val - base) / abs(base)) * 100.0, 2)
+
+        pop = None
+        if idx > 0:
+            prev_val = by_date[ordered_dates[idx - 1]]
+            if is_rate:
+                pop = round(val - prev_val, 2)
+            elif abs(prev_val) > 1e-9:
+                pop = round(((val - prev_val) / abs(prev_val)) * 100.0, 2)
+
+        enriched.append(
+            {
+                "date": d,
+                "value": round(val, 2),
+                "yoy": yoy,
+                "pop": pop,
+            }
+        )
+    return enriched
+
+
+def compute_freshness(latest_date: str | None, frequency: str) -> str:
+    if not latest_date:
+        return "missing"
+    dt = period_to_approx_date(latest_date)
+    if not dt:
+        return "fresh"
+    now = datetime.now(timezone.utc)
+    age_days = (now - dt).days
+    if age_days <= 0:
+        return "fresh"
+    if frequency == "monthly":
+        return "fresh" if age_days <= 95 else ("aging" if age_days <= 210 else "stale")
+    if frequency == "quarterly":
+        return "fresh" if age_days <= 190 else ("aging" if age_days <= 370 else "stale")
+    return "fresh" if age_days <= 450 else "aging"
+
+
+def fetch_one_cloud_series(spec: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any], str | None]:
+    provider = spec["provider"]
+    extra: dict[str, Any] = {}
+    try:
+        if provider == "bis":
+            pts = fetch_bis_series(spec["source_code"])
+        elif provider == "dbnomics":
+            pts = fetch_dbnomics_series(spec["source_code"])
+        elif provider == "yahoo_single":
+            pts, extra = fetch_yahoo_single(spec["source_code"])
+        elif provider == "yahoo_basket":
+            pts, extra = fetch_yahoo_basket(spec["tickers"])
+        else:
+            raise ValueError(f"Unknown provider: {provider}")
+        return spec, pts, extra, None
+    except Exception as exc:
+        return spec, [], extra, str(exc)
+
+
+def compute_industry_scorecard(
+    industry: dict[str, Any],
+    series_list: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """
+    Evaluate company business prospects for an industry based on weighted YoY% momentum
+    and recent direction of its active indicators.
+    """
+    weighted_sum = 0.0
+    total_weight = 0.0
+    signals: list[tuple[float, str]] = []
+
+    current_year = datetime.now(timezone.utc).year
+
+    for s in series_list:
+        obs = s.get("observations", [])
+        if not obs:
+            continue
+        # For annual forecast series (like IMF WEO), pick the current/latest actual year <= current_year
+        actual_obs = [o for o in obs if int(o["date"][:4]) <= current_year]
+        latest = actual_obs[-1] if actual_obs else obs[-1]
+        yoy = latest.get("yoy")
+        val = latest.get("value")
+        polarity = s.get("polarity", "neutral")
+        weight = float(s.get("weight", 1.0))
+
+        if polarity == "neutral":
+            continue
+
+        # If it's a growth rate series (e.g., GDP growth %), use value directly
+        if s.get("is_rate") and s.get("unit") == "%" and "GDP Growth" in s.get("title", ""):
+            metric = val
+        elif yoy is not None:
+            metric = yoy
+        else:
+            continue
+
+        # Normalize directional signal: positive = favorable business prospect
+        directional = metric if polarity == "higher_better" else -metric
+        # Clamp extreme outliers so one noisy print doesn't dominate
+        clamped = max(-25.0, min(25.0, directional))
+        weighted_sum += clamped * weight
+        total_weight += weight
+
+        sign = "+" if metric >= 0 else ""
+        unit_suffix = "pp" if s.get("is_rate") and "GDP Growth" not in s.get("title", "") else "%"
+        signals.append((directional, f"{s['title']} ({sign}{metric:.1f}{unit_suffix} YoY)"))
+
+    score = round(weighted_sum / total_weight, 2) if total_weight > 0 else 0.0
+
+    if score >= 2.0:
+        status = "Expanding"
+    elif score <= -2.0:
+        status = "Contracting"
+    else:
+        status = "Stable"
+
+    # Build primary KPI (highest-weight series with observations)
+    sorted_by_weight = sorted(
+        [s for s in series_list if s.get("observations")],
+        key=lambda x: (-float(x.get("weight", 0)), x["id"]),
+    )
+    primary = sorted_by_weight[0] if sorted_by_weight else None
+    primary_kpi = None
+    sparkline = []
+    if primary:
+        obs = primary["observations"]
+        actual_obs = [o for o in obs if int(o["date"][:4]) <= current_year]
+        latest = actual_obs[-1] if actual_obs else obs[-1]
+        primary_kpi = {
+            "seriesId": primary["id"],
+            "label": primary["title"],
+            "value": latest["value"],
+            "unit": primary["unit"],
+            "date": latest["date"],
+            "yoy": latest.get("yoy"),
+            "pop": latest.get("pop"),
+            "isRate": bool(primary.get("is_rate", False)),
+        }
+        spark_pts = (actual_obs if actual_obs else obs)[-14:]
+        sparkline = [{"date": p["date"], "value": p["value"]} for p in spark_pts]
+
+    # Auto-generate concise plain-English business prospect summary
+    signals.sort(key=lambda x: x[0], reverse=True)
+    if signals:
+        best = signals[0][1]
+        worst = signals[-1][1]
+        if status == "Expanding":
+            takeaway = f"Positive corporate momentum led by {best}."
+        elif status == "Contracting":
+            takeaway = f"Business headwinds visible; dragged down by {worst}."
+        else:
+            if len(signals) > 1 and signals[0][0] > 0 and signals[-1][0] < 0:
+                takeaway = f"Mixed outlook: strength in {best}, offset by softness in {worst}."
+            else:
+                takeaway = f"Steady operating conditions anchored by {best}."
+    else:
+        takeaway = "Monitoring latest official macro and corporate indicators."
+
+    return {
+        "industryId": industry["id"],
+        "name": industry["name"],
+        "shortName": industry["shortName"],
+        "icon": industry["icon"],
+        "accent": industry["accent"],
+        "description": industry["description"],
+        "status": status,
+        "prospectScore": score,
+        "seriesCount": len(series_list),
+        "primaryKpi": primary_kpi,
+        "sparkline": sparkline,
+        "takeaway": takeaway,
+    }
+
+
+def load_previous_series_map() -> dict[str, dict[str, Any]]:
+    if not DASHBOARD_JSON.exists():
+        return {}
+    try:
+        prev = json.loads(DASHBOARD_JSON.read_text(encoding="utf-8"))
+        return {s["id"]: s for s in prev.get("series", [])}
+    except Exception:
+        return {}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Run Thailand Economy ETL pipeline")
+    parser.add_argument("--mode", choices=["cloud", "local"], default="local")
+    args = parser.parse_args()
+
+    load_dotenv(ROOT_DIR / ".env")
+    ensure_local_drop_templates()
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
+    previous_map = load_previous_series_map()
+    now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    bot_api_key = os.environ.get("BOT_API_KEY", "").strip()
+
+    all_series_output: list[dict[str, Any]] = []
+    failed_sources: list[dict[str, Any]] = []
+    local_action_items: list[dict[str, Any]] = []
+    new_data_updates: list[str] = []
+
+    print(f"[ETL] Starting Thailand Economy ETL (mode={args.mode}, bot_api={'ON' if bot_api_key else 'OFF'})")
+
+    # 1. Fetch Cloud-Friendly Series concurrently
+    fetched_cloud: dict[str, dict[str, Any]] = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
+        results = list(executor.map(fetch_one_cloud_series, CLOUD_SERIES))
+
+    for spec, raw_pts, extra, err in results:
+        sid = spec["id"]
+        if err or not raw_pts:
+            print(f"  [WARN] {sid}: {err or 'empty response'}")
+            failed_sources.append(
+                {
+                    "id": sid,
+                    "title": spec["title"],
+                    "industry": spec["industry"],
+                    "provider": spec["provider"],
+                    "error": err or "No observations returned",
+                }
+            )
+            if sid in previous_map:
+                # Preserve last good dataset
+                preserved = dict(previous_map[sid])
+                preserved["lastError"] = err or "Empty response on last run"
+                fetched_cloud[sid] = preserved
+            continue
+
+        enriched = enrich_observations(
+            raw_pts,
+            scale=float(spec.get("scale", 1.0)),
+            frequency=spec["frequency"],
+            is_rate=bool(spec.get("is_rate", False)),
+        )
+        latest = enriched[-1] if enriched else None
+        prev_latest = (
+            previous_map[sid]["observations"][-1]["date"]
+            if sid in previous_map and previous_map[sid].get("observations")
+            else None
+        )
+        if latest and latest["date"] != prev_latest:
+            new_data_updates.append(f"{spec['title']} -> {latest['date']}")
+
+        item = {
+            "id": sid,
+            "industry": spec["industry"],
+            "title": spec["title"],
+            "subtitle": spec["subtitle"],
+            "unit": spec["unit"],
+            "frequency": spec["frequency"],
+            "sourceName": spec["source_name"],
+            "origin": "Cloud API",
+            "polarity": spec.get("polarity", "neutral"),
+            "weight": spec.get("weight", 1.0),
+            "chartType": spec.get("chart_type", "line"),
+            "isRate": bool(spec.get("is_rate", False)),
+            "latestDate": latest["date"] if latest else None,
+            "latestValue": latest["value"] if latest else None,
+            "latestYoy": latest["yoy"] if latest else None,
+            "latestPop": latest["pop"] if latest else None,
+            "freshness": compute_freshness(latest["date"] if latest else None, spec["frequency"]),
+            "updatedAt": now_iso,
+            "constituents": extra.get("constituents", []),
+            "observations": enriched,
+        }
+        fetched_cloud[sid] = item
+        print(f"  [OK]   {sid:28s} | {len(enriched):3d} pts | latest={item['latestDate']} ({item['latestValue']})")
+
+    # 2. Derive Monthly Merchandise Trade Balance (Exports - Imports)
+    if "mfg_exports_m" in fetched_cloud and "mfg_imports_m" in fetched_cloud:
+        exp_map = {o["date"]: o["value"] for o in fetched_cloud["mfg_exports_m"]["observations"]}
+        imp_map = {o["date"]: o["value"] for o in fetched_cloud["mfg_imports_m"]["observations"]}
+        common_dates = sorted(set(exp_map.keys()) & set(imp_map.keys()))
+        tb_raw = [{"date": d, "value": exp_map[d] - imp_map[d]} for d in common_dates]
+        tb_enriched = enrich_observations(tb_raw, scale=1.0, frequency="monthly", is_rate=False)
+        latest = tb_enriched[-1] if tb_enriched else None
+        fetched_cloud["mfg_trade_balance_m"] = {
+            "id": "mfg_trade_balance_m",
+            "industry": "manufacturing",
+            "title": "Merchandise Trade Balance (Exports - Imports)",
+            "subtitle": "Monthly net merchandise trade surplus / deficit",
+            "unit": "USD Mn",
+            "frequency": "monthly",
+            "sourceName": "Derived from IMF IFS / Customs Thailand",
+            "origin": "Cloud API",
+            "polarity": "higher_better",
+            "weight": 1.0,
+            "chartType": "bar",
+            "isRate": False,
+            "latestDate": latest["date"] if latest else None,
+            "latestValue": latest["value"] if latest else None,
+            "latestYoy": latest["yoy"] if latest else None,
+            "latestPop": latest["pop"] if latest else None,
+            "freshness": compute_freshness(latest["date"] if latest else None, "monthly"),
+            "updatedAt": now_iso,
+            "constituents": [],
+            "observations": tb_enriched,
+        }
+        print(f"  [OK]   {'mfg_trade_balance_m':28s} | {len(tb_enriched):3d} pts | latest={latest['date'] if latest else None}")
+
+    all_series_output.extend(fetched_cloud.values())
+
+    # 3. Optional Bank of Thailand (BOT) Open API Series (auto-enabled when BOT_API_KEY is configured)
+    bot_fetched_ids: set[str] = set()
+    if bot_api_key:
+        print("[ETL] BOT_API_KEY detected — fetching Bank of Thailand Open API series...")
+        for spec in BOT_API_SERIES:
+            try:
+                pts = fetch_bot_api_series(spec, bot_api_key)
+                if pts:
+                    enriched = enrich_observations(pts, scale=1.0, frequency=spec["frequency"])
+                    latest = enriched[-1]
+                    all_series_output.append(
+                        {
+                            "id": spec["id"],
+                            "industry": spec["industry"],
+                            "title": spec["title"],
+                            "subtitle": spec["subtitle"],
+                            "unit": spec["unit"],
+                            "frequency": spec["frequency"],
+                            "sourceName": spec["source_name"],
+                            "origin": "BOT Open API",
+                            "polarity": spec.get("polarity", "neutral"),
+                            "weight": spec.get("weight", 1.5),
+                            "chartType": spec.get("chart_type", "line"),
+                            "isRate": False,
+                            "latestDate": latest["date"],
+                            "latestValue": latest["value"],
+                            "latestYoy": latest["yoy"],
+                            "latestPop": latest["pop"],
+                            "freshness": compute_freshness(latest["date"], spec["frequency"]),
+                            "updatedAt": now_iso,
+                            "constituents": [],
+                            "observations": enriched,
+                        }
+                    )
+                    bot_fetched_ids.add(spec["id"])
+                    print(f"  [OK]   {spec['id']:28s} | {len(enriched):3d} pts | latest={latest['date']}")
+                else:
+                    failed_sources.append(
+                        {
+                            "id": spec["id"],
+                            "title": spec["title"],
+                            "industry": spec["industry"],
+                            "provider": "bot_api",
+                            "error": "No observations returned from BOT API",
+                        }
+                    )
+            except Exception as exc:
+                print(f"  [WARN] {spec['id']}: {exc}")
+                failed_sources.append(
+                    {
+                        "id": spec["id"],
+                        "title": spec["title"],
+                        "industry": spec["industry"],
+                        "provider": "bot_api",
+                        "error": str(exc),
+                    }
+                )
+
+    # 4. Local MacBook ETL / Bot-Blocked Thai Ministry CSV Drops
+    # Map BOT equivalents so we don't duplicate or nag if BOT API already supplied it
+    bot_equivalent = {
+        "local_bsi_m": "bot_bsi_m",
+        "local_tourist_arrivals_m": "bot_tourist_arrivals_m",
+        "local_mpi_m": "bot_mpi_m",
+    }
+    for spec in LOCAL_DROP_SERIES:
+        if bot_equivalent.get(spec["id"]) in bot_fetched_ids:
+            continue
+
+        pts = load_local_drop_series(spec, LOCAL_DROP_DIR)
+        if pts:
+            enriched = enrich_observations(pts, scale=1.0, frequency=spec["frequency"])
+            latest = enriched[-1]
+            dt = period_to_approx_date(latest["date"])
+            age_days = (datetime.now(timezone.utc) - dt).days if dt else 0
+            all_series_output.append(
+                {
+                    "id": spec["id"],
+                    "industry": spec["industry"],
+                    "title": spec["title"],
+                    "subtitle": spec["subtitle"],
+                    "unit": spec["unit"],
+                    "frequency": spec["frequency"],
+                    "sourceName": spec["source_name"],
+                    "origin": "Local ETL",
+                    "polarity": spec.get("polarity", "neutral"),
+                    "weight": spec.get("weight", 1.5),
+                    "chartType": spec.get("chart_type", "bar"),
+                    "isRate": False,
+                    "latestDate": latest["date"],
+                    "latestValue": latest["value"],
+                    "latestYoy": latest["yoy"],
+                    "latestPop": latest["pop"],
+                    "freshness": compute_freshness(latest["date"], spec["frequency"]),
+                    "updatedAt": now_iso,
+                    "constituents": [],
+                    "observations": enriched,
+                }
+            )
+            print(f"  [LOCAL]{spec['id']:28s} | {len(enriched):3d} pts | latest={latest['date']}")
+            if age_days > spec.get("stale_days", 45):
+                local_action_items.append(
+                    {
+                        "id": spec["id"],
+                        "title": spec["title"],
+                        "industry": spec["industry"],
+                        "filename": f"data/local_drop/{spec['filename']}",
+                        "portalUrl": spec["portal_url"],
+                        "reason": f"Latest observation ({latest['date']}) is {age_days} days old — new monthly release may be available.",
+                    }
+                )
+        else:
+            # Record as optional local-drop reminder (especially when monthly release window arrives)
+            local_action_items.append(
+                {
+                    "id": spec["id"],
+                    "title": spec["title"],
+                    "industry": spec["industry"],
+                    "filename": f"data/local_drop/{spec['filename']}",
+                    "portalUrl": spec["portal_url"],
+                    "reason": "Bot-protected Thai agency series not yet populated locally (add BOT_API_KEY or drop CSV & run ./scripts/run_local_etl.sh).",
+                }
+            )
+
+    # 5. Compute Industry Scorecards
+    series_by_industry: dict[str, list[dict[str, Any]]] = {ind["id"]: [] for ind in INDUSTRIES}
+    for s in all_series_output:
+        series_by_industry.setdefault(s["industry"], []).append(s)
+
+    scorecards = [
+        compute_industry_scorecard(ind, series_by_industry.get(ind["id"], []))
+        for ind in INDUSTRIES
+    ]
+
+    # Overall Thailand Business Prospect Pulse
+    avg_score = round(
+        sum(sc["prospectScore"] for sc in scorecards) / max(1, len(scorecards)), 2
+    )
+    expanding_cnt = sum(1 for sc in scorecards if sc["status"] == "Expanding")
+    stable_cnt = sum(1 for sc in scorecards if sc["status"] == "Stable")
+    contracting_cnt = sum(1 for sc in scorecards if sc["status"] == "Contracting")
+
+    dashboard_payload = {
+        "meta": {
+            "title": "Thailand Economy & Industry Business Prospects",
+            "generatedAt": now_iso,
+            "runMode": args.mode,
+            "botApiEnabled": bool(bot_api_key),
+            "totalSeries": len(all_series_output),
+            "totalIndustries": len(INDUSTRIES),
+            "overallScore": avg_score,
+            "overallStatus": "Expanding" if avg_score >= 2.0 else ("Contracting" if avg_score <= -2.0 else "Stable"),
+            "statusCounts": {
+                "expanding": expanding_cnt,
+                "stable": stable_cnt,
+                "contracting": contracting_cnt,
+            },
+            "failedSourcesCount": len(failed_sources),
+            "localPendingCount": len(local_action_items),
+        },
+        "industries": INDUSTRIES,
+        "scorecards": scorecards,
+        "series": all_series_output,
+        "localConnectors": [
+            {
+                "id": spec["id"],
+                "title": spec["title"],
+                "industry": spec["industry"],
+                "filename": f"data/local_drop/{spec['filename']}",
+                "portalUrl": spec["portal_url"],
+                "active": any(s["id"] == spec["id"] or s["id"] == bot_equivalent.get(spec["id"]) for s in all_series_output),
+            }
+            for spec in LOCAL_DROP_SERIES
+        ],
+    }
+
+    DASHBOARD_JSON.write_text(json.dumps(dashboard_payload, indent=2), encoding="utf-8")
+
+    # Determine whether GitHub Actions should open/update a notification Issue:
+    # 1) Any cloud source failed/was bot-blocked
+    # 2) Any populated local-drop series is stale (>45 days)
+    # 3) Monthly Thai economic data release window (days 1-5 of each month) when local drops are pending
+    day_of_month = datetime.now(timezone.utc).day
+    stale_local = [item for item in local_action_items if "days old" in item["reason"]]
+    monthly_window_reminder = day_of_month <= 5 and len(local_action_items) > 0
+    needs_local_attention = bool(failed_sources or stale_local or monthly_window_reminder)
+
+    status_payload = {
+        "generatedAt": now_iso,
+        "runMode": args.mode,
+        "botApiEnabled": bool(bot_api_key),
+        "seriesCount": len(all_series_output),
+        "newDataUpdates": new_data_updates,
+        "failedSources": failed_sources,
+        "localActionItems": local_action_items,
+        "needsLocalAttention": needs_local_attention,
+        "attentionReason": (
+            "Cloud source fetch failure / bot block detected"
+            if failed_sources
+            else (
+                "Local Thai agency series is stale and ready for monthly refresh"
+                if stale_local
+                else (
+                    "Monthly Thailand economic data release window (1st–5th of month)"
+                    if monthly_window_reminder
+                    else "All automated sources up to date"
+                )
+            )
+        ),
+    }
+    STATUS_JSON.write_text(json.dumps(status_payload, indent=2), encoding="utf-8")
+
+    print(
+        f"[ETL] Done! {len(all_series_output)} series written to {DASHBOARD_JSON.relative_to(ROOT_DIR)} "
+        f"| failed={len(failed_sources)} | local_reminders={len(local_action_items)}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

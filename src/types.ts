@@ -1,0 +1,107 @@
+export type ProspectStatus = 'Expanding' | 'Stable' | 'Contracting';
+export type ViewMode = 'value' | 'yoy' | 'pop';
+export type Timeframe = '1Y' | '3Y' | '5Y' | 'ALL';
+
+export interface Observation {
+  date: string;
+  value: number;
+  yoy: number | null;
+  pop: number | null;
+}
+
+export interface Constituent {
+  ticker: string;
+  symbol: string;
+  latestDate: string;
+  latestPrice: number;
+  yoyPct: number | null;
+}
+
+export interface SeriesItem {
+  id: string;
+  industry: string;
+  title: string;
+  subtitle: string;
+  unit: string;
+  frequency: 'monthly' | 'quarterly' | 'annual';
+  sourceName: string;
+  origin: 'Cloud API' | 'BOT Open API' | 'Local ETL';
+  polarity: 'higher_better' | 'lower_better' | 'neutral';
+  weight: number;
+  chartType: 'line' | 'area' | 'bar' | 'step';
+  isRate: boolean;
+  latestDate: string | null;
+  latestValue: number | null;
+  latestYoy: number | null;
+  latestPop: number | null;
+  freshness: 'fresh' | 'aging' | 'stale' | 'missing';
+  updatedAt: string;
+  constituents?: Constituent[];
+  observations: Observation[];
+}
+
+export interface IndustryMeta {
+  id: string;
+  name: string;
+  shortName: string;
+  icon: string;
+  description: string;
+  accent: string;
+}
+
+export interface Scorecard {
+  industryId: string;
+  name: string;
+  shortName: string;
+  icon: string;
+  accent: string;
+  description: string;
+  status: ProspectStatus;
+  prospectScore: number;
+  seriesCount: number;
+  primaryKpi: {
+    seriesId: string;
+    label: string;
+    value: number;
+    unit: string;
+    date: string;
+    yoy: number | null;
+    pop: number | null;
+    isRate: boolean;
+  } | null;
+  sparkline: { date: string; value: number }[];
+  takeaway: string;
+}
+
+export interface LocalConnector {
+  id: string;
+  title: string;
+  industry: string;
+  filename: string;
+  portalUrl: string;
+  active: boolean;
+}
+
+export interface DashboardPayload {
+  meta: {
+    title: string;
+    generatedAt: string;
+    runMode: string;
+    botApiEnabled: boolean;
+    totalSeries: number;
+    totalIndustries: number;
+    overallScore: number;
+    overallStatus: ProspectStatus;
+    statusCounts: {
+      expanding: number;
+      stable: number;
+      contracting: number;
+    };
+    failedSourcesCount: number;
+    localPendingCount: number;
+  };
+  industries: IndustryMeta[];
+  scorecards: Scorecard[];
+  series: SeriesItem[];
+  localConnectors: LocalConnector[];
+}

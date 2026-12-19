@@ -1,0 +1,165 @@
+name: Refresh Thailand Economy Data
+
+on:
+  schedule:
+    # Weekly refresh every Monday at 02:00 UTC (09:00 Bangkok Time)
+    - cron: "0 2 * * 1"
+    # Monthly check on the 2nd of every month (after BOT/MOTS/OIE monthly releases)
+    - cron: "0 2 2 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+  id-token: write
+
+jobs:
+  refresh-data:
+    runs-on: ubuntu-latest
+    outputs:
+      data_changed: ${{ steps.commit.outputs.changed }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Cloud ETL Pipeline
+        env:
+          BOT_API_KEY: ${{ secrets.BOT_API_KEY }}
+        run: python3 etl/run_etl.py --mode cloud
+
+      - name: Check for meaningful data updates and commit
+        id: commit
+        run: |
+          HAS_NEW=$(python3 -c "
+          import json
+          with open('public/data/etl_status.json') as f:
+              s = json.load(f)
+          print('true' if (len(s.get('newDataUpdates', [])) > 0 or '${{ github.event_name }}' == 'workflow_dispatch') else 'false')
+          ")
+          if [[ "$HAS_NEW" == "true" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add public/data/dashboard.json public/data/etl_status.json
+            if git diff --cached --quiet; then
+              echo "changed=false" >> "$GITHUB_OUTPUT"
+            else
+              git commit -m "chore(data): automated Thailand economy refresh ($(date -u +%Y-%m-%d))"
+              git push
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "No new economic observations since last run."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Notify owner via GitHub Issue if local MacBook ETL is needed
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const status = JSON.parse(fs.readFileSync('public/data/etl_status.json', 'utf8'));
+
+            const labelName = 'data-refresh-needed';
+            try {
+              await github.rest.issues.createLabel({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                name: labelName,
+                color: 'd97706',
+                description: 'Action needed: run local MacBook ETL for bot-blocked or monthly Thai agency data'
+              });
+            } catch (_) {
+              // Label already exists
+            }
+
+            const existingIssues = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: labelName
+            });
+
+            if (!status.needsLocalAttention) {
+              // Close open alert issues if everything recovered cleanly
+              for (const issue of existingIssues.data) {
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issue.number,
+                  body: `All automated data sources succeeded on ${status.generatedAt}. Closing this alert.`
+                });
+                await github.rest.issues.update({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issue.number,
+                  state: 'closed'
+                });
+              }
+              return;
+            }
+
+            const lines = [
+              `### Thailand Economy Dashboard — Local ETL Refresh Notice`,
+              `**Reason:** ${status.attentionReason}`,
+              `**Checked at:** ${status.generatedAt}`,
+              ''
+            ];
+
+            if (status.failedSources && status.failedSources.length > 0) {
+              lines.push('#### Cloud Sources Failed / Bot-Blocked');
+              for (const f of status.failedSources) {
+                lines.push(`- **${f.title}** (\`${f.id}\`): ${f.error}`);
+              }
+              lines.push('');
+            }
+
+            if (status.localActionItems && status.localActionItems.length > 0) {
+              lines.push('#### Local Thai Ministry / BOT Connectors');
+              for (const item of status.localActionItems) {
+                lines.push(`- **${item.title}** — [Official Portal](${item.portalUrl}) → \`${item.filename}\` _(${item.reason})_`);
+              }
+              lines.push('');
+            }
+
+            lines.push(
+              '#### How to refresh from your MacBook',
+              '```bash',
+              './scripts/run_local_etl.sh --push',
+              '```',
+              'Pushing updated data automatically rebuilds and updates the live GitHub Pages dashboard.'
+            );
+
+            const body = lines.join('\n');
+
+            if (existingIssues.data.length > 0) {
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existingIssues.data[0].number,
+                body
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: `[Data Refresh] Thailand Economy ETL attention needed (${status.generatedAt.slice(0, 10)})`,
+                body,
+                labels: [labelName],
+                assignees: [context.repo.owner]
+              });
+            }
+
+  deploy-updated-site:
+    needs: refresh-data
+    if: needs.refresh-data.outputs.data_changed == 'true'
+    uses: ./.github/workflows/deploy.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
