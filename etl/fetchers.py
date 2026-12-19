@@ -249,78 +249,61 @@ def fetch_yahoo_basket(
 
 def fetch_bot_api_series(spec: dict[str, Any], api_key: str) -> list[dict[str, Any]]:
     """
-    Fetch monthly official series from Bank of Thailand Open API (gateway.api.bot.or.th).
-    Automatically searches series_id by keyword if fallback_series_id returns no observations.
+    Fetch official monthly/quarterly series from Bank of Thailand Open API
+    (https://gateway.api.bot.or.th/observations).
+    BOT caps each response at 120 observations, so we query in 8-year chunks
+    to preserve full history through the latest 2026+ release with zero truncation.
     """
     headers = {
         "Authorization": api_key,
         "Accept": "application/json",
     }
-    now_ym = datetime.now(timezone.utc).strftime("%Y-%m")
-    series_id = spec.get("fallback_series_id", "")
+    now = datetime.now(timezone.utc)
+    now_ymd = now.strftime("%Y-%m-%d")
+    series_code = spec.get("series_code") or spec.get("fallback_series_id", "")
+    if not series_code:
+        return []
 
-    def _query_obs(sid: str) -> list[dict[str, Any]]:
+    frequency = spec.get("frequency", "monthly")
+    chunks: list[tuple[str, str]] = []
+    start_yr = 2015
+    while start_yr <= now.year:
+        end_yr = min(start_yr + 7, now.year)
+        c_start = f"{start_yr}-01-01"
+        c_end = now_ymd if end_yr == now.year else f"{end_yr}-12-31"
+        chunks.append((c_start, c_end))
+        start_yr = end_yr + 1
+
+    points: dict[str, float] = {}
+    for c_start, c_end in chunks:
         params = urllib.parse.urlencode(
             {
-                "series_id": sid,
-                "start_period": "2018-01",
-                "end_period": now_ym,
+                "series_code": series_code,
+                "start_period": c_start,
+                "end_period": c_end,
             }
         )
         url = f"https://gateway.api.bot.or.th/observations?{params}"
         raw = http_get(url, headers=headers, timeout=20, retries=2)
         data = json.loads(raw)
-        # BOT API responses may wrap observations in result.series[0].observations or observations
-        obs_list = []
-        if isinstance(data, dict):
-            if "observations" in data:
-                obs_list = data["observations"]
-            elif "result" in data and isinstance(data["result"], dict):
-                res = data["result"]
-                if "series" in res and res["series"]:
-                    obs_list = res["series"][0].get("observations", [])
-                elif "data" in res and isinstance(res["data"], dict):
-                    obs_list = res["data"].get("data_detail", [])
-        points: dict[str, float] = {}
+
+        series_arr = data.get("result", {}).get("series", [])
+        if not series_arr:
+            continue
+
+        obs_list = series_arr[0].get("observations", [])
         for row in obs_list:
-            p = row.get("period") or row.get("period_start") or row.get("date")
-            v = row.get("value") or row.get("obs_value")
-            if not p or v is None or v == "":
+            p = (row.get("period_start") or row.get("period") or "").strip()
+            v = row.get("value")
+            if not p or v is None or str(v).strip() == "":
                 continue
+            p_norm = p[:7] if (frequency == "monthly" and len(p) >= 7) else p
             try:
-                points[str(p)[:7]] = float(v)
-            except ValueError:
-                continue
-        return [{"date": k, "value": points[k]} for k in sorted(points.keys())]
-
-    # Try fallback series_id first; if empty/404, try /search-series
-    if series_id:
-        try:
-            pts = _query_obs(series_id)
-            if pts:
-                return pts
-        except Exception:
-            pass
-
-    keyword = spec.get("search_keyword")
-    if keyword:
-        q = urllib.parse.urlencode({"keyword": keyword})
-        search_url = f"https://gateway.api.bot.or.th/search-series?{q}"
-        raw = http_get(search_url, headers=headers, timeout=20, retries=2)
-        sdata = json.loads(raw)
-        candidates = sdata.get("series") or sdata.get("result", {}).get("series", []) or []
-        for cand in candidates[:3]:
-            cid = cand.get("series_id") or cand.get("id")
-            if not cid:
-                continue
-            try:
-                pts = _query_obs(cid)
-                if pts:
-                    return pts
-            except Exception:
+                points[p_norm] = float(v)
+            except (TypeError, ValueError):
                 continue
 
-    return []
+    return [{"date": k, "value": points[k]} for k in sorted(points.keys())]
 
 
 def load_local_drop_series(spec: dict[str, Any], local_drop_dir: Path) -> list[dict[str, Any]]:

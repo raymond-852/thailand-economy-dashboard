@@ -421,15 +421,26 @@ def main() -> int:
 
     # 3. Optional Bank of Thailand (BOT) Open API Series (auto-enabled when BOT_API_KEY is configured)
     bot_fetched_ids: set[str] = set()
+    bot_series_output: list[dict[str, Any]] = []
     if bot_api_key:
-        print("[ETL] BOT_API_KEY detected — fetching Bank of Thailand Open API series...")
+        print(f"[ETL] BOT_API_KEY detected — fetching {len(BOT_API_SERIES)} Bank of Thailand Open API series...")
         for spec in BOT_API_SERIES:
             try:
                 pts = fetch_bot_api_series(spec, bot_api_key)
                 if pts:
-                    enriched = enrich_observations(pts, scale=1.0, frequency=spec["frequency"])
+                    is_rate = bool(spec.get("is_rate", False))
+                    enriched = enrich_observations(
+                        pts, scale=1.0, frequency=spec["frequency"], is_rate=is_rate
+                    )
                     latest = enriched[-1]
-                    all_series_output.append(
+                    prev_latest = (
+                        previous_map[spec["id"]]["observations"][-1]["date"]
+                        if spec["id"] in previous_map and previous_map[spec["id"]].get("observations")
+                        else None
+                    )
+                    if latest["date"] != prev_latest:
+                        new_data_updates.append(f"{spec['title']} -> {latest['date']}")
+                    bot_series_output.append(
                         {
                             "id": spec["id"],
                             "industry": spec["industry"],
@@ -442,7 +453,7 @@ def main() -> int:
                             "polarity": spec.get("polarity", "neutral"),
                             "weight": spec.get("weight", 1.5),
                             "chartType": spec.get("chart_type", "line"),
-                            "isRate": False,
+                            "isRate": is_rate,
                             "latestDate": latest["date"],
                             "latestValue": latest["value"],
                             "latestYoy": latest["yoy"],
@@ -454,7 +465,7 @@ def main() -> int:
                         }
                     )
                     bot_fetched_ids.add(spec["id"])
-                    print(f"  [OK]   {spec['id']:28s} | {len(enriched):3d} pts | latest={latest['date']}")
+                    print(f"  [BOT]  {spec['id']:28s} | {len(enriched):3d} pts | latest={latest['date']} ({latest['value']})")
                 else:
                     failed_sources.append(
                         {
@@ -477,12 +488,15 @@ def main() -> int:
                     }
                 )
 
+    # Put official BOT Open API series first so they appear prominently at the top of each Industry tab
+    all_series_output = bot_series_output + all_series_output
+
     # 4. Local MacBook ETL / Bot-Blocked Thai Ministry CSV Drops
-    # Map BOT equivalents so we don't duplicate or nag if BOT API already supplied it
+    # Map BOT equivalents so we don't duplicate or nag when BOT API already supplied it
     bot_equivalent = {
         "local_bsi_m": "bot_bsi_m",
         "local_tourist_arrivals_m": "bot_tourist_arrivals_m",
-        "local_mpi_m": "bot_mpi_m",
+        "local_restaurant_receipts_m": "bot_restaurant_sales_m",
     }
     for spec in LOCAL_DROP_SERIES:
         if bot_equivalent.get(spec["id"]) in bot_fetched_ids:

@@ -1,44 +1,24 @@
 {
-  "generatedAt": "2026-12-19T04:27:03Z",
+  "generatedAt": "2026-12-19T16:32:23Z",
   "runMode": "local",
-  "botApiEnabled": false,
-  "seriesCount": 32,
+  "botApiEnabled": true,
+  "seriesCount": 48,
   "newDataUpdates": [
-    "SET Composite Index -> 2026-12",
-    "Tourism & Hospitality Corporate Index -> 2026-12",
-    "Retail & Commerce Corporate Index -> 2026-12",
-    "Restaurant & Dining Chains Corporate Index -> 2026-12",
-    "Food & Beverage Manufacturers Index -> 2026-12",
-    "Manufacturing & Exporters Corporate Index -> 2026-12",
-    "Property & Construction Developers Index -> 2026-12",
-    "Thai Commercial Banks Prospect Index -> 2026-12"
+    "Business Sentiment Index (BSI) -> 2026-11",
+    "BSI \u2014 Total Order Book Sentiment -> 2026-11",
+    "Foreign Tourist Arrivals (Monthly) -> 2026-10",
+    "Nationwide Hotel Occupancy Rate -> 2026-10",
+    "Private Consumption Index (Seasonally Adjusted) -> 2026-10",
+    "Retail Sales Index (Monthly) -> 2026-09",
+    "Service Production Index \u2014 Wholesale & Retail Trade -> 2026-10",
+    "Hotel & Restaurant Sales Receipts Index (SA) -> 2026-10",
+    "Service Production Index \u2014 Food & Accommodation -> 2026-10",
+    "Specialized Food Stores Retail Sales Index -> 2026-09",
+    "Service Production Index \u2014 Real Estate Activities -> 2026-10",
+    "Service Production Index \u2014 Financial & Insurance -> 2026-10"
   ],
   "failedSources": [],
   "localActionItems": [
-    {
-      "id": "local_restaurant_receipts_m",
-      "title": "Restaurant & Food Service Receipts Index",
-      "industry": "food_beverage",
-      "filename": "data/local_drop/restaurant_receipts.csv",
-      "portalUrl": "https://app.bot.or.th/BTWS_STAT/statistics/BOTWEBSTAT.aspx?reportID=946&language=ENG",
-      "reason": "Bot-protected Thai agency series not yet populated locally (add BOT_API_KEY or drop CSV & run ./scripts/run_local_etl.sh)."
-    },
-    {
-      "id": "local_tourist_arrivals_m",
-      "title": "Foreign Tourist Arrivals (MOTS Monthly)",
-      "industry": "tourism",
-      "filename": "data/local_drop/tourist_arrivals.csv",
-      "portalUrl": "https://www.mots.go.th/news/category/411",
-      "reason": "Bot-protected Thai agency series not yet populated locally (add BOT_API_KEY or drop CSV & run ./scripts/run_local_etl.sh)."
-    },
-    {
-      "id": "local_bsi_m",
-      "title": "Business Sentiment Index (BOT Monthly)",
-      "industry": "macro",
-      "filename": "data/local_drop/business_sentiment_index.csv",
-      "portalUrl": "https://www.bot.or.th/en/thai-economy/economic-outlook/business-sentiment-index.html",
-      "reason": "Bot-protected Thai agency series not yet populated locally (add BOT_API_KEY or drop CSV & run ./scripts/run_local_etl.sh)."
-    },
     {
       "id": "local_mpi_m",
       "title": "Manufacturing Production Index (OIE Monthly)",
