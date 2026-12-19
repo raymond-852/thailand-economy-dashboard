@@ -19,6 +19,7 @@ import { ScorecardGrid } from './components/ScorecardGrid';
 import { SectorComparisonChart } from './components/SectorComparisonChart';
 import { SeriesChartCard } from './components/SeriesChartCard';
 import { DataPipelineModal } from './components/DataPipelineModal';
+import { PopulationPyramidCard } from './components/PopulationPyramidCard';
 
 const TIMEFRAMES: { id: Timeframe; label: string }[] = [
   { id: '1Y', label: '1Y' },
@@ -409,6 +410,9 @@ export default function App() {
                 aria-label={`${activeIndustry.name} grouped charts`}
                 className="grid grid-cols-1 gap-4 lg:grid-cols-2"
               >
+                {activeIndustry.id === 'population_labor' && data.populationPyramid && (
+                  <PopulationPyramidCard pyramid={data.populationPyramid} />
+                )}
                 {activeSeries.map((series) => (
                   <SeriesChartCard
                     key={series.id}

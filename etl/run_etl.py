@@ -26,6 +26,7 @@ from etl.fetchers import (
     fetch_bis_series,
     fetch_bot_api_series,
     fetch_dbnomics_series,
+    fetch_thailand_population_pyramid,
     fetch_yahoo_basket,
     fetch_yahoo_single,
     load_local_drop_series,
@@ -163,7 +164,7 @@ def fetch_one_cloud_series(spec: dict[str, Any]) -> tuple[dict[str, Any], list[d
         if provider == "bis":
             pts = fetch_bis_series(spec["source_code"])
         elif provider == "dbnomics":
-            pts = fetch_dbnomics_series(spec["source_code"])
+            pts = fetch_dbnomics_series(spec["source_code"], min_year=int(spec.get("min_year", 2015)))
         elif provider == "yahoo_single":
             pts, extra = fetch_yahoo_single(spec["source_code"])
         elif provider == "yahoo_basket":
@@ -330,6 +331,7 @@ def main() -> int:
             bot_api_key
             and spec.get("provider") == "dbnomics"
             and not str(spec.get("source_code", "")).startswith("IMF/WEO")
+            and not bool(spec.get("structural_annual", False))
         )
     ]
 
@@ -389,7 +391,11 @@ def main() -> int:
             "latestValue": latest["value"] if latest else None,
             "latestYoy": latest["yoy"] if latest else None,
             "latestPop": latest["pop"] if latest else None,
-            "freshness": compute_freshness(latest["date"] if latest else None, spec["frequency"]),
+            "freshness": (
+                "structural"
+                if spec.get("structural_annual")
+                else compute_freshness(latest["date"] if latest else None, spec["frequency"])
+            ),
             "updatedAt": now_iso,
             "constituents": extra.get("constituents", []),
             "observations": enriched,
@@ -691,7 +697,22 @@ def main() -> int:
                 }
             )
 
-    # 5. Compute Industry Scorecards
+    # 5. Fetch Thailand Population Pyramid (Sex x 17 Five-Year Age Brackets, 2000..latest)
+    prev_pyramid = None
+    if DASHBOARD_JSON.exists():
+        try:
+            prev_pyramid = json.loads(DASHBOARD_JSON.read_text(encoding="utf-8")).get("populationPyramid")
+        except Exception:
+            prev_pyramid = None
+
+    print("[ETL] Fetching Thailand Population Pyramid (Sex x Age, World Bank WDI)...")
+    pyramid_data = fetch_thailand_population_pyramid() or prev_pyramid
+    if pyramid_data:
+        print(f"  [OK]   population_pyramid           | years={pyramid_data['years']}")
+    else:
+        print("  [WARN] population_pyramid unavailable")
+
+    # 6. Compute Industry Scorecards
     series_by_industry: dict[str, list[dict[str, Any]]] = {ind["id"]: [] for ind in INDUSTRIES}
     for s in all_series_output:
         series_by_industry.setdefault(s["industry"], []).append(s)
@@ -730,6 +751,7 @@ def main() -> int:
         "industries": INDUSTRIES,
         "scorecards": scorecards,
         "series": all_series_output,
+        "populationPyramid": pyramid_data,
         "localConnectors": [
             {
                 "id": spec["id"],

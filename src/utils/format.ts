@@ -66,6 +66,8 @@ export function getFreshnessStyle(freshness: string): { label: string; dot: stri
   switch (freshness) {
     case 'fresh':
       return { label: 'Fresh', dot: 'bg-emerald-500', text: 'text-emerald-700' };
+    case 'structural':
+      return { label: 'Annual Structural', dot: 'bg-indigo-500', text: 'text-indigo-700' };
     case 'aging':
       return { label: 'Lagging', dot: 'bg-amber-500', text: 'text-amber-700' };
     case 'stale':

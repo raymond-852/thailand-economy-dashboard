@@ -97,6 +97,7 @@ def fetch_bis_series(source_code: str, start_period: str = "2015") -> list[dict[
     return [{"date": k, "value": points[k]} for k in sorted(points.keys())]
 
 
+
 def fetch_dbnomics_series(source_code: str, min_year: int = 2015) -> list[dict[str, Any]]:
     """Fetch official IMF/World Bank time series from DBnomics REST API v22."""
     url = f"https://api.db.nomics.world/v22/series/{source_code}?observations=1"
@@ -125,6 +126,7 @@ def fetch_dbnomics_series(source_code: str, min_year: int = 2015) -> list[dict[s
             continue
 
     return [{"date": k, "value": points[k]} for k in sorted(points.keys())]
+
 
 
 def _fetch_yahoo_monthly_closes(ticker: str, range_str: str = "10y") -> dict[str, float]:
@@ -306,6 +308,7 @@ def fetch_bot_api_series(spec: dict[str, Any], api_key: str) -> list[dict[str, A
     return [{"date": k, "value": points[k]} for k in sorted(points.keys())]
 
 
+
 def load_local_drop_series(spec: dict[str, Any], local_drop_dir: Path) -> list[dict[str, Any]]:
     """
     Read a locally dropped CSV file (columns: date,value) for bot-blocked Thai ministry
@@ -334,3 +337,126 @@ def load_local_drop_series(spec: dict[str, Any], local_drop_dir: Path) -> list[d
             continue
 
     return [{"date": k, "value": points[k]} for k in sorted(points.keys())]
+
+
+PYRAMID_AGE_BRACKETS = [
+    ("0004", "0–4"),
+    ("0509", "5–9"),
+    ("1014", "10–14"),
+    ("1519", "15–19"),
+    ("2024", "20–24"),
+    ("2529", "25–29"),
+    ("3034", "30–34"),
+    ("3539", "35–39"),
+    ("4044", "40–44"),
+    ("4549", "45–49"),
+    ("5054", "50–54"),
+    ("5559", "55–59"),
+    ("6064", "60–64"),
+    ("6569", "65–69"),
+    ("7074", "70–74"),
+    ("7579", "75–79"),
+    ("80UP", "80+"),
+]
+
+
+def fetch_thailand_population_pyramid(
+    snapshot_years: tuple[str, ...] = ("2000", "2005", "2010", "2015", "2020", "2023"),
+) -> dict[str, Any] | None:
+    """
+    Fetch Thailand's population pyramid (17 five-year age brackets x Male/Female)
+    plus Male/Female total population from World Bank WDI via DBnomics.
+    """
+    import concurrent.futures
+
+    codes: list[tuple[str, str]] = [
+        ("male_total", "WB/WDI/A-SP.POP.TOTL.MA.IN-THA"),
+        ("female_total", "WB/WDI/A-SP.POP.TOTL.FE.IN-THA"),
+    ]
+    for code, _ in PYRAMID_AGE_BRACKETS:
+        codes.append((f"MA_{code}", f"WB/WDI/A-SP.POP.{code}.MA.5Y-THA"))
+        codes.append((f"FE_{code}", f"WB/WDI/A-SP.POP.{code}.FE.5Y-THA"))
+
+    def _fetch(item: tuple[str, str]) -> tuple[str, dict[str, float]]:
+        k, sc = item
+        try:
+            pts = fetch_dbnomics_series(sc, min_year=1999)
+            return k, {p["date"]: p["value"] for p in pts}
+        except Exception:
+            return k, {}
+
+    results: dict[str, dict[str, float]] = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
+        for k, mapping in ex.map(_fetch, codes):
+            results[k] = mapping
+
+    male_tot_map = results.get("male_total", {})
+    female_tot_map = results.get("female_total", {})
+    if not male_tot_map or not female_tot_map:
+        return None
+
+    # Always include latest available year if newer than hardcoded snapshot list
+    latest_avail = max(set(male_tot_map.keys()) & set(female_tot_map.keys()))
+    years = sorted({y for y in snapshot_years if y in male_tot_map and y in female_tot_map} | {latest_avail})
+
+    by_year: dict[str, Any] = {}
+    for yr in years:
+        m_tot_m = male_tot_map[yr] / 1_000_000.0
+        f_tot_m = female_tot_map[yr] / 1_000_000.0
+        tot_m = m_tot_m + f_tot_m
+        brackets = []
+        youth_m = 0.0
+        working_m = 0.0
+        senior_m = 0.0
+
+        for idx, (code, label) in enumerate(PYRAMID_AGE_BRACKETS):
+            m_pct_of_m = results.get(f"MA_{code}", {}).get(yr)
+            f_pct_of_f = results.get(f"FE_{code}", {}).get(yr)
+            if m_pct_of_m is None or f_pct_of_f is None:
+                continue
+            m_val = round((m_pct_of_m / 100.0) * m_tot_m, 3)
+            f_val = round((f_pct_of_f / 100.0) * f_tot_m, 3)
+            m_share = round((m_val / tot_m) * 100.0, 2) if tot_m > 0 else 0.0
+            f_share = round((f_val / tot_m) * 100.0, 2) if tot_m > 0 else 0.0
+
+            if idx <= 2:  # 0-14
+                youth_m += m_val + f_val
+            elif idx <= 12:  # 15-64
+                working_m += m_val + f_val
+            else:  # 65+
+                senior_m += m_val + f_val
+
+            brackets.append(
+                {
+                    "ageGroup": label,
+                    "maleM": m_val,
+                    "femaleM": f_val,
+                    "malePct": m_share,
+                    "femalePct": f_share,
+                }
+            )
+
+        if len(brackets) >= 15:
+            by_year[yr] = {
+                "year": yr,
+                "totalM": round(tot_m, 2),
+                "maleTotalM": round(m_tot_m, 2),
+                "femaleTotalM": round(f_tot_m, 2),
+                "maleSharePct": round((m_tot_m / tot_m) * 100.0, 1) if tot_m > 0 else 50.0,
+                "femaleSharePct": round((f_tot_m / tot_m) * 100.0, 1) if tot_m > 0 else 50.0,
+                "youthPct": round((youth_m / tot_m) * 100.0, 1) if tot_m > 0 else 0.0,
+                "workingAgePct": round((working_m / tot_m) * 100.0, 1) if tot_m > 0 else 0.0,
+                "seniorPct": round((senior_m / tot_m) * 100.0, 1) if tot_m > 0 else 0.0,
+                "brackets": brackets,
+            }
+
+    if not by_year:
+        return None
+
+    return {
+        "sourceName": "World Bank WDI (UN Population Division)",
+        "origin": "Cloud API",
+        "latestYear": max(by_year.keys()),
+        "years": sorted(by_year.keys()),
+        "byYear": by_year,
+    }

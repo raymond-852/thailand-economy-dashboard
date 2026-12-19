@@ -1,10 +1,14 @@
 {
-  "generatedAt": "2026-12-19T17:12:00Z",
+  "generatedAt": "2026-12-19T17:38:49Z",
   "runMode": "local",
   "botApiEnabled": true,
-  "seriesCount": 66,
+  "seriesCount": 71,
   "newDataUpdates": [
-    "Total Unemployed Persons Nationwide -> 2026-10",
+    "Seniors Population Share (Age 65+) -> 2023",
+    "Working-Age Population Share (Age 15\u201364) -> 2023",
+    "Youth Population Share (Age 0\u201314) -> 2023",
+    "Female Labor Force Participation Rate -> 2023",
+    "Male Labor Force Participation Rate -> 2023",
     "Non-Agriculture Employment (Helper) -> 2026-10",
     "Too Old / Incapable Out of Workforce (Helper) -> 2026-10"
   ],

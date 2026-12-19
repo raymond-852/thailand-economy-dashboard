@@ -1,10 +1,10 @@
 {
   "meta": {
     "title": "Thailand Economy & Industry Business Prospects",
-    "generatedAt": "2026-12-19T17:12:00Z",
+    "generatedAt": "2026-12-19T17:38:49Z",
     "runMode": "local",
     "botApiEnabled": true,
-    "totalSeries": 66,
+    "totalSeries": 71,
     "totalIndustries": 9,
     "overallScore": 1.35,
     "overallStatus": "Stable",
@@ -740,7 +740,7 @@
       "description": "Working-age population, labor force participation, aging-society pressure, employment/slack, and corporate hiring sentiment.",
       "status": "Stable",
       "prospectScore": -0.2,
-      "seriesCount": 12,
+      "seriesCount": 17,
       "primaryKpi": {
         "seriesId": "bot_bsi_emp_3m_m",
         "label": "BSI \u2014 Next 3 Months Employment Outlook",
@@ -831,7 +831,7 @@
       "latestYoy": -4.78,
       "latestPop": 5.18,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -1712,7 +1712,7 @@
       "latestYoy": -4.45,
       "latestPop": 3.53,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -2593,7 +2593,7 @@
       "latestYoy": -0.01,
       "latestPop": -0.31,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -3468,7 +3468,7 @@
       "latestYoy": -13.8,
       "latestPop": -0.69,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -4271,7 +4271,7 @@
       "latestYoy": -12.0,
       "latestPop": 13.23,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -5146,7 +5146,7 @@
       "latestYoy": -0.44,
       "latestPop": 4.23,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -6021,7 +6021,7 @@
       "latestYoy": 13.7,
       "latestPop": -32.4,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -6320,7 +6320,7 @@
       "latestYoy": 11.87,
       "latestPop": -4.87,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -6619,7 +6619,7 @@
       "latestYoy": 10.76,
       "latestPop": 1.08,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -7494,7 +7494,7 @@
       "latestYoy": 0.34,
       "latestPop": -0.74,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -8369,7 +8369,7 @@
       "latestYoy": -28.18,
       "latestPop": -7.53,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -9238,7 +9238,7 @@
       "latestYoy": -41.16,
       "latestPop": -5.49,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -10041,7 +10041,7 @@
       "latestYoy": 1.42,
       "latestPop": 1.79,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -10916,7 +10916,7 @@
       "latestYoy": 1.19,
       "latestPop": 11.27,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -11719,7 +11719,7 @@
       "latestYoy": 1.84,
       "latestPop": -4.97,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -12588,7 +12588,7 @@
       "latestYoy": 4.14,
       "latestPop": -1.47,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -13457,7 +13457,7 @@
       "latestYoy": 27.44,
       "latestPop": -4.86,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -14332,7 +14332,7 @@
       "latestYoy": 46.03,
       "latestPop": 12.11,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -15207,7 +15207,7 @@
       "latestYoy": -1422.42,
       "latestPop": -1162.79,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -16082,7 +16082,7 @@
       "latestYoy": 57.43,
       "latestPop": 2.15,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -16741,7 +16741,7 @@
       "latestYoy": 99.08,
       "latestPop": 3.52,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -17400,7 +17400,7 @@
       "latestYoy": -2.2,
       "latestPop": -1.41,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -18059,7 +18059,7 @@
       "latestYoy": 0.95,
       "latestPop": 5.31,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -18862,7 +18862,7 @@
       "latestYoy": -17.64,
       "latestPop": -40.93,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -19665,7 +19665,7 @@
       "latestYoy": -0.1,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -19916,7 +19916,7 @@
       "latestYoy": 7.15,
       "latestPop": -4.22,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -20719,7 +20719,7 @@
       "latestYoy": -1.3,
       "latestPop": -0.8,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -20970,7 +20970,7 @@
       "latestYoy": 0.9,
       "latestPop": -0.1,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -21221,7 +21221,7 @@
       "latestYoy": 3.94,
       "latestPop": 11.16,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -21298,7 +21298,7 @@
       "latestYoy": -2.29,
       "latestPop": 1.55,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -21489,7 +21489,7 @@
       "latestYoy": -0.71,
       "latestPop": -0.01,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -21680,7 +21680,7 @@
       "latestYoy": 2.87,
       "latestPop": 0.72,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -21871,7 +21871,7 @@
       "latestYoy": 0.58,
       "latestPop": -0.07,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -22062,7 +22062,7 @@
       "latestYoy": -6.58,
       "latestPop": -0.56,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -22253,7 +22253,7 @@
       "latestYoy": 40.96,
       "latestPop": 2.09,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -22444,7 +22444,7 @@
       "latestYoy": 6.09,
       "latestPop": 4.56,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -23325,7 +23325,7 @@
       "latestYoy": 0.53,
       "latestPop": 2.72,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -24206,7 +24206,7 @@
       "latestYoy": 0.22,
       "latestPop": 0.09,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -24935,7 +24935,7 @@
       "id": "bot_pop_15plus_m",
       "industry": "population_labor",
       "title": "Population Aged 15+ Nationwide",
-      "subtitle": "Monthly working-age & adult population base (NSO Labour Force Survey)",
+      "subtitle": "NESDC/NSO adult population base (re-benchmarked in 2022; monthly survey paused 2021\u2013Jul 2022)",
       "unit": "Millions",
       "frequency": "monthly",
       "sourceName": "Bank of Thailand / NSO",
@@ -24949,7 +24949,7 @@
       "latestYoy": 0.44,
       "latestPop": 0.03,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -25692,7 +25692,7 @@
       "latestYoy": 5.79,
       "latestPop": -0.88,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -26435,7 +26435,7 @@
       "latestYoy": 5.69,
       "latestPop": -0.97,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -27178,7 +27178,7 @@
       "latestYoy": 37.24,
       "latestPop": 9.49,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -27921,7 +27921,7 @@
       "latestYoy": 6.46,
       "latestPop": 26.04,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -28664,7 +28664,7 @@
       "latestYoy": 0.2,
       "latestPop": 0.28,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -28741,7 +28741,7 @@
       "latestYoy": 3.56,
       "latestPop": -0.66,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -29484,7 +29484,7 @@
       "latestYoy": -0.96,
       "latestPop": -0.71,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -30227,7 +30227,7 @@
       "latestYoy": -0.03,
       "latestPop": 4.11,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -30970,7 +30970,7 @@
       "latestYoy": 3.9,
       "latestPop": 0.94,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -31845,7 +31845,7 @@
       "latestYoy": 4.41,
       "latestPop": 0.48,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -32726,7 +32726,7 @@
       "latestYoy": -4.13,
       "latestPop": -0.58,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -33607,7 +33607,7 @@
       "latestYoy": null,
       "latestPop": -6.01,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -34098,7 +34098,7 @@
       "latestYoy": 0.11,
       "latestPop": 0.11,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -34217,7 +34217,7 @@
       "latestYoy": 14.74,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [
         {
           "ticker": "AOT",
@@ -34988,7 +34988,7 @@
       "latestYoy": 32.21,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [
         {
           "ticker": "CPALL",
@@ -35759,7 +35759,7 @@
       "latestYoy": 0.63,
       "latestPop": 0.02,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -36058,7 +36058,7 @@
       "latestYoy": 8.53,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [
         {
           "ticker": "M",
@@ -36829,7 +36829,7 @@
       "latestYoy": 23.97,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [
         {
           "ticker": "CPF",
@@ -37600,7 +37600,7 @@
       "latestYoy": -11.12,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [
         {
           "ticker": "DELTA",
@@ -38371,7 +38371,7 @@
       "latestYoy": -0.34,
       "latestPop": -2.34,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -38670,7 +38670,7 @@
       "latestYoy": 2.35,
       "latestPop": 0.79,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -38969,7 +38969,7 @@
       "latestYoy": 6.93,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [
         {
           "ticker": "LH",
@@ -39740,7 +39740,7 @@
       "latestYoy": -0.5,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -40621,7 +40621,7 @@
       "latestYoy": 9.47,
       "latestPop": 6.94,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -40920,7 +40920,7 @@
       "latestYoy": -0.1,
       "latestPop": 0.2,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -41219,7 +41219,7 @@
       "latestYoy": 26.39,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [
         {
           "ticker": "KBANK",
@@ -41990,7 +41990,7 @@
       "latestYoy": 0.0,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2026-12-19T17:12:00Z",
+      "updatedAt": "2026-12-19T17:38:49Z",
       "constituents": [],
       "observations": [
         {
@@ -42090,8 +42090,1650 @@
           "pop": 0.0
         }
       ]
+    },
+    {
+      "id": "pop_age_65up_a",
+      "industry": "population_labor",
+      "title": "Seniors Population Share (Age 65+)",
+      "subtitle": "Rapidly rising senior share driving Thailand's aging society & silver economy",
+      "unit": "%",
+      "frequency": "annual",
+      "sourceName": "World Bank WDI (UN Pop Division)",
+      "origin": "Cloud API",
+      "polarity": "neutral",
+      "weight": 0.5,
+      "chartType": "area",
+      "isRate": true,
+      "latestDate": "2023",
+      "latestValue": 15.96,
+      "latestYoy": 0.75,
+      "latestPop": 0.75,
+      "freshness": "structural",
+      "updatedAt": "2026-12-19T17:38:49Z",
+      "constituents": [],
+      "observations": [
+        {
+          "date": "2000",
+          "value": 6.1,
+          "yoy": null,
+          "pop": null
+        },
+        {
+          "date": "2001",
+          "value": 6.37,
+          "yoy": 0.27,
+          "pop": 0.27
+        },
+        {
+          "date": "2002",
+          "value": 6.64,
+          "yoy": 0.27,
+          "pop": 0.27
+        },
+        {
+          "date": "2003",
+          "value": 6.91,
+          "yoy": 0.27,
+          "pop": 0.27
+        },
+        {
+          "date": "2004",
+          "value": 7.22,
+          "yoy": 0.3,
+          "pop": 0.3
+        },
+        {
+          "date": "2005",
+          "value": 7.54,
+          "yoy": 0.33,
+          "pop": 0.33
+        },
+        {
+          "date": "2006",
+          "value": 7.85,
+          "yoy": 0.3,
+          "pop": 0.3
+        },
+        {
+          "date": "2007",
+          "value": 8.1,
+          "yoy": 0.25,
+          "pop": 0.25
+        },
+        {
+          "date": "2008",
+          "value": 8.32,
+          "yoy": 0.23,
+          "pop": 0.23
+        },
+        {
+          "date": "2009",
+          "value": 8.56,
+          "yoy": 0.24,
+          "pop": 0.24
+        },
+        {
+          "date": "2010",
+          "value": 8.85,
+          "yoy": 0.28,
+          "pop": 0.28
+        },
+        {
+          "date": "2011",
+          "value": 9.18,
+          "yoy": 0.34,
+          "pop": 0.34
+        },
+        {
+          "date": "2012",
+          "value": 9.56,
+          "yoy": 0.38,
+          "pop": 0.38
+        },
+        {
+          "date": "2013",
+          "value": 9.99,
+          "yoy": 0.43,
+          "pop": 0.43
+        },
+        {
+          "date": "2014",
+          "value": 10.46,
+          "yoy": 0.47,
+          "pop": 0.47
+        },
+        {
+          "date": "2015",
+          "value": 10.96,
+          "yoy": 0.5,
+          "pop": 0.5
+        },
+        {
+          "date": "2016",
+          "value": 11.49,
+          "yoy": 0.52,
+          "pop": 0.52
+        },
+        {
+          "date": "2017",
+          "value": 12.03,
+          "yoy": 0.54,
+          "pop": 0.54
+        },
+        {
+          "date": "2018",
+          "value": 12.6,
+          "yoy": 0.57,
+          "pop": 0.57
+        },
+        {
+          "date": "2019",
+          "value": 13.21,
+          "yoy": 0.61,
+          "pop": 0.61
+        },
+        {
+          "date": "2020",
+          "value": 13.85,
+          "yoy": 0.64,
+          "pop": 0.64
+        },
+        {
+          "date": "2021",
+          "value": 14.51,
+          "yoy": 0.66,
+          "pop": 0.66
+        },
+        {
+          "date": "2022",
+          "value": 15.21,
+          "yoy": 0.7,
+          "pop": 0.7
+        },
+        {
+          "date": "2023",
+          "value": 15.96,
+          "yoy": 0.75,
+          "pop": 0.75
+        }
+      ]
+    },
+    {
+      "id": "pop_age_1564_a",
+      "industry": "population_labor",
+      "title": "Working-Age Population Share (Age 15\u201364)",
+      "subtitle": "Share of population in prime working & consumer years (structural decline)",
+      "unit": "%",
+      "frequency": "annual",
+      "sourceName": "World Bank WDI (UN Pop Division)",
+      "origin": "Cloud API",
+      "polarity": "neutral",
+      "weight": 0.5,
+      "chartType": "line",
+      "isRate": true,
+      "latestDate": "2023",
+      "latestValue": 68.82,
+      "latestYoy": -0.45,
+      "latestPop": -0.45,
+      "freshness": "structural",
+      "updatedAt": "2026-12-19T17:38:49Z",
+      "constituents": [],
+      "observations": [
+        {
+          "date": "2000",
+          "value": 69.84,
+          "yoy": null,
+          "pop": null
+        },
+        {
+          "date": "2001",
+          "value": 70.21,
+          "yoy": 0.37,
+          "pop": 0.37
+        },
+        {
+          "date": "2002",
+          "value": 70.53,
+          "yoy": 0.32,
+          "pop": 0.32
+        },
+        {
+          "date": "2003",
+          "value": 70.78,
+          "yoy": 0.25,
+          "pop": 0.25
+        },
+        {
+          "date": "2004",
+          "value": 70.97,
+          "yoy": 0.18,
+          "pop": 0.18
+        },
+        {
+          "date": "2005",
+          "value": 71.11,
+          "yoy": 0.14,
+          "pop": 0.14
+        },
+        {
+          "date": "2006",
+          "value": 71.27,
+          "yoy": 0.16,
+          "pop": 0.16
+        },
+        {
+          "date": "2007",
+          "value": 71.45,
+          "yoy": 0.18,
+          "pop": 0.18
+        },
+        {
+          "date": "2008",
+          "value": 71.61,
+          "yoy": 0.16,
+          "pop": 0.16
+        },
+        {
+          "date": "2009",
+          "value": 71.74,
+          "yoy": 0.13,
+          "pop": 0.13
+        },
+        {
+          "date": "2010",
+          "value": 71.87,
+          "yoy": 0.13,
+          "pop": 0.13
+        },
+        {
+          "date": "2011",
+          "value": 71.99,
+          "yoy": 0.12,
+          "pop": 0.12
+        },
+        {
+          "date": "2012",
+          "value": 72.04,
+          "yoy": 0.06,
+          "pop": 0.06
+        },
+        {
+          "date": "2013",
+          "value": 71.99,
+          "yoy": -0.05,
+          "pop": -0.05
+        },
+        {
+          "date": "2014",
+          "value": 71.84,
+          "yoy": -0.15,
+          "pop": -0.15
+        },
+        {
+          "date": "2015",
+          "value": 71.63,
+          "yoy": -0.21,
+          "pop": -0.21
+        },
+        {
+          "date": "2016",
+          "value": 71.4,
+          "yoy": -0.23,
+          "pop": -0.23
+        },
+        {
+          "date": "2017",
+          "value": 71.13,
+          "yoy": -0.27,
+          "pop": -0.27
+        },
+        {
+          "date": "2018",
+          "value": 70.82,
+          "yoy": -0.31,
+          "pop": -0.31
+        },
+        {
+          "date": "2019",
+          "value": 70.47,
+          "yoy": -0.35,
+          "pop": -0.35
+        },
+        {
+          "date": "2020",
+          "value": 70.08,
+          "yoy": -0.38,
+          "pop": -0.38
+        },
+        {
+          "date": "2021",
+          "value": 69.69,
+          "yoy": -0.4,
+          "pop": -0.4
+        },
+        {
+          "date": "2022",
+          "value": 69.27,
+          "yoy": -0.42,
+          "pop": -0.42
+        },
+        {
+          "date": "2023",
+          "value": 68.82,
+          "yoy": -0.45,
+          "pop": -0.45
+        }
+      ]
+    },
+    {
+      "id": "pop_age_0014_a",
+      "industry": "population_labor",
+      "title": "Youth Population Share (Age 0\u201314)",
+      "subtitle": "Future workforce & education pipeline (declining birth-rate impact)",
+      "unit": "%",
+      "frequency": "annual",
+      "sourceName": "World Bank WDI (UN Pop Division)",
+      "origin": "Cloud API",
+      "polarity": "neutral",
+      "weight": 0.4,
+      "chartType": "line",
+      "isRate": true,
+      "latestDate": "2023",
+      "latestValue": 15.23,
+      "latestYoy": -0.29,
+      "latestPop": -0.29,
+      "freshness": "structural",
+      "updatedAt": "2026-12-19T17:38:49Z",
+      "constituents": [],
+      "observations": [
+        {
+          "date": "2000",
+          "value": 24.06,
+          "yoy": null,
+          "pop": null
+        },
+        {
+          "date": "2001",
+          "value": 23.42,
+          "yoy": -0.64,
+          "pop": -0.64
+        },
+        {
+          "date": "2002",
+          "value": 22.83,
+          "yoy": -0.58,
+          "pop": -0.58
+        },
+        {
+          "date": "2003",
+          "value": 22.3,
+          "yoy": -0.53,
+          "pop": -0.53
+        },
+        {
+          "date": "2004",
+          "value": 21.82,
+          "yoy": -0.49,
+          "pop": -0.49
+        },
+        {
+          "date": "2005",
+          "value": 21.35,
+          "yoy": -0.47,
+          "pop": -0.47
+        },
+        {
+          "date": "2006",
+          "value": 20.88,
+          "yoy": -0.46,
+          "pop": -0.46
+        },
+        {
+          "date": "2007",
+          "value": 20.46,
+          "yoy": -0.43,
+          "pop": -0.43
+        },
+        {
+          "date": "2008",
+          "value": 20.07,
+          "yoy": -0.39,
+          "pop": -0.39
+        },
+        {
+          "date": "2009",
+          "value": 19.7,
+          "yoy": -0.37,
+          "pop": -0.37
+        },
+        {
+          "date": "2010",
+          "value": 19.29,
+          "yoy": -0.41,
+          "pop": -0.41
+        },
+        {
+          "date": "2011",
+          "value": 18.83,
+          "yoy": -0.46,
+          "pop": -0.46
+        },
+        {
+          "date": "2012",
+          "value": 18.39,
+          "yoy": -0.43,
+          "pop": -0.43
+        },
+        {
+          "date": "2013",
+          "value": 18.01,
+          "yoy": -0.38,
+          "pop": -0.38
+        },
+        {
+          "date": "2014",
+          "value": 17.69,
+          "yoy": -0.32,
+          "pop": -0.32
+        },
+        {
+          "date": "2015",
+          "value": 17.4,
+          "yoy": -0.29,
+          "pop": -0.29
+        },
+        {
+          "date": "2016",
+          "value": 17.11,
+          "yoy": -0.29,
+          "pop": -0.29
+        },
+        {
+          "date": "2017",
+          "value": 16.84,
+          "yoy": -0.28,
+          "pop": -0.28
+        },
+        {
+          "date": "2018",
+          "value": 16.58,
+          "yoy": -0.26,
+          "pop": -0.26
+        },
+        {
+          "date": "2019",
+          "value": 16.33,
+          "yoy": -0.25,
+          "pop": -0.25
+        },
+        {
+          "date": "2020",
+          "value": 16.07,
+          "yoy": -0.26,
+          "pop": -0.26
+        },
+        {
+          "date": "2021",
+          "value": 15.8,
+          "yoy": -0.27,
+          "pop": -0.27
+        },
+        {
+          "date": "2022",
+          "value": 15.52,
+          "yoy": -0.28,
+          "pop": -0.28
+        },
+        {
+          "date": "2023",
+          "value": 15.23,
+          "yoy": -0.29,
+          "pop": -0.29
+        }
+      ]
+    },
+    {
+      "id": "pop_female_lfpr_a",
+      "industry": "population_labor",
+      "title": "Female Labor Force Participation Rate",
+      "subtitle": "Share of females aged 15+ active in the labor force (ILO / World Bank)",
+      "unit": "%",
+      "frequency": "annual",
+      "sourceName": "World Bank WDI / ILO",
+      "origin": "Cloud API",
+      "polarity": "neutral",
+      "weight": 0.5,
+      "chartType": "line",
+      "isRate": true,
+      "latestDate": "2023",
+      "latestValue": 59.18,
+      "latestYoy": -0.63,
+      "latestPop": -0.63,
+      "freshness": "structural",
+      "updatedAt": "2026-12-19T17:38:49Z",
+      "constituents": [],
+      "observations": [
+        {
+          "date": "2000",
+          "value": 65.03,
+          "yoy": null,
+          "pop": null
+        },
+        {
+          "date": "2001",
+          "value": 65.18,
+          "yoy": 0.16,
+          "pop": 0.16
+        },
+        {
+          "date": "2002",
+          "value": 65.18,
+          "yoy": -0.0,
+          "pop": -0.0
+        },
+        {
+          "date": "2003",
+          "value": 65.18,
+          "yoy": -0.0,
+          "pop": -0.0
+        },
+        {
+          "date": "2004",
+          "value": 65.27,
+          "yoy": 0.09,
+          "pop": 0.09
+        },
+        {
+          "date": "2005",
+          "value": 66.29,
+          "yoy": 1.02,
+          "pop": 1.02
+        },
+        {
+          "date": "2006",
+          "value": 65.1,
+          "yoy": -1.19,
+          "pop": -1.19
+        },
+        {
+          "date": "2007",
+          "value": 65.94,
+          "yoy": 0.84,
+          "pop": 0.84
+        },
+        {
+          "date": "2008",
+          "value": 65.75,
+          "yoy": -0.19,
+          "pop": -0.19
+        },
+        {
+          "date": "2009",
+          "value": 64.67,
+          "yoy": -1.09,
+          "pop": -1.09
+        },
+        {
+          "date": "2010",
+          "value": 63.68,
+          "yoy": -0.99,
+          "pop": -0.99
+        },
+        {
+          "date": "2011",
+          "value": 65.91,
+          "yoy": 2.23,
+          "pop": 2.23
+        },
+        {
+          "date": "2012",
+          "value": 65.3,
+          "yoy": -0.61,
+          "pop": -0.61
+        },
+        {
+          "date": "2013",
+          "value": 62.09,
+          "yoy": -3.21,
+          "pop": -3.21
+        },
+        {
+          "date": "2014",
+          "value": 61.53,
+          "yoy": -0.56,
+          "pop": -0.56
+        },
+        {
+          "date": "2015",
+          "value": 61.1,
+          "yoy": -0.42,
+          "pop": -0.42
+        },
+        {
+          "date": "2016",
+          "value": 60.18,
+          "yoy": -0.92,
+          "pop": -0.92
+        },
+        {
+          "date": "2017",
+          "value": 59.4,
+          "yoy": -0.79,
+          "pop": -0.79
+        },
+        {
+          "date": "2018",
+          "value": 59.66,
+          "yoy": 0.26,
+          "pop": 0.26
+        },
+        {
+          "date": "2019",
+          "value": 59.02,
+          "yoy": -0.64,
+          "pop": -0.64
+        },
+        {
+          "date": "2020",
+          "value": 59.21,
+          "yoy": 0.19,
+          "pop": 0.19
+        },
+        {
+          "date": "2021",
+          "value": 59.25,
+          "yoy": 0.05,
+          "pop": 0.05
+        },
+        {
+          "date": "2022",
+          "value": 59.81,
+          "yoy": 0.56,
+          "pop": 0.56
+        },
+        {
+          "date": "2023",
+          "value": 59.18,
+          "yoy": -0.63,
+          "pop": -0.63
+        }
+      ]
+    },
+    {
+      "id": "pop_male_lfpr_a",
+      "industry": "population_labor",
+      "title": "Male Labor Force Participation Rate",
+      "subtitle": "Share of males aged 15+ active in the labor force (ILO / World Bank)",
+      "unit": "%",
+      "frequency": "annual",
+      "sourceName": "World Bank WDI / ILO",
+      "origin": "Cloud API",
+      "polarity": "neutral",
+      "weight": 0.5,
+      "chartType": "line",
+      "isRate": true,
+      "latestDate": "2023",
+      "latestValue": 75.58,
+      "latestYoy": -0.32,
+      "latestPop": -0.32,
+      "freshness": "structural",
+      "updatedAt": "2026-12-19T17:38:49Z",
+      "constituents": [],
+      "observations": [
+        {
+          "date": "2000",
+          "value": 80.73,
+          "yoy": null,
+          "pop": null
+        },
+        {
+          "date": "2001",
+          "value": 81.62,
+          "yoy": 0.89,
+          "pop": 0.89
+        },
+        {
+          "date": "2002",
+          "value": 81.43,
+          "yoy": -0.19,
+          "pop": -0.19
+        },
+        {
+          "date": "2003",
+          "value": 81.24,
+          "yoy": -0.19,
+          "pop": -0.19
+        },
+        {
+          "date": "2004",
+          "value": 81.99,
+          "yoy": 0.75,
+          "pop": 0.75
+        },
+        {
+          "date": "2005",
+          "value": 81.5,
+          "yoy": -0.49,
+          "pop": -0.49
+        },
+        {
+          "date": "2006",
+          "value": 81.26,
+          "yoy": -0.24,
+          "pop": -0.24
+        },
+        {
+          "date": "2007",
+          "value": 81.67,
+          "yoy": 0.41,
+          "pop": 0.41
+        },
+        {
+          "date": "2008",
+          "value": 81.5,
+          "yoy": -0.17,
+          "pop": -0.17
+        },
+        {
+          "date": "2009",
+          "value": 81.32,
+          "yoy": -0.18,
+          "pop": -0.18
+        },
+        {
+          "date": "2010",
+          "value": 79.98,
+          "yoy": -1.33,
+          "pop": -1.33
+        },
+        {
+          "date": "2011",
+          "value": 81.11,
+          "yoy": 1.12,
+          "pop": 1.12
+        },
+        {
+          "date": "2012",
+          "value": 81.19,
+          "yoy": 0.09,
+          "pop": 0.09
+        },
+        {
+          "date": "2013",
+          "value": 78.98,
+          "yoy": -2.21,
+          "pop": -2.21
+        },
+        {
+          "date": "2014",
+          "value": 78.69,
+          "yoy": -0.3,
+          "pop": -0.3
+        },
+        {
+          "date": "2015",
+          "value": 77.93,
+          "yoy": -0.75,
+          "pop": -0.75
+        },
+        {
+          "date": "2016",
+          "value": 76.88,
+          "yoy": -1.05,
+          "pop": -1.05
+        },
+        {
+          "date": "2017",
+          "value": 76.19,
+          "yoy": -0.7,
+          "pop": -0.7
+        },
+        {
+          "date": "2018",
+          "value": 76.54,
+          "yoy": 0.36,
+          "pop": 0.36
+        },
+        {
+          "date": "2019",
+          "value": 75.51,
+          "yoy": -1.03,
+          "pop": -1.03
+        },
+        {
+          "date": "2020",
+          "value": 75.45,
+          "yoy": -0.06,
+          "pop": -0.06
+        },
+        {
+          "date": "2021",
+          "value": 75.25,
+          "yoy": -0.2,
+          "pop": -0.2
+        },
+        {
+          "date": "2022",
+          "value": 75.91,
+          "yoy": 0.66,
+          "pop": 0.66
+        },
+        {
+          "date": "2023",
+          "value": 75.58,
+          "yoy": -0.32,
+          "pop": -0.32
+        }
+      ]
     }
   ],
+  "populationPyramid": {
+    "sourceName": "World Bank WDI (UN Population Division)",
+    "origin": "Cloud API",
+    "latestYear": "2023",
+    "years": [
+      "2000",
+      "2005",
+      "2010",
+      "2015",
+      "2020",
+      "2023"
+    ],
+    "byYear": {
+      "2000": {
+        "year": "2000",
+        "totalM": 63.07,
+        "maleTotalM": 31.07,
+        "femaleTotalM": 31.99,
+        "maleSharePct": 49.3,
+        "femaleSharePct": 50.7,
+        "youthPct": 24.1,
+        "workingAgePct": 69.8,
+        "seniorPct": 6.1,
+        "brackets": [
+          {
+            "ageGroup": "0\u20134",
+            "maleM": 2.396,
+            "femaleM": 2.263,
+            "malePct": 3.8,
+            "femalePct": 3.59
+          },
+          {
+            "ageGroup": "5\u20139",
+            "maleM": 2.68,
+            "femaleM": 2.461,
+            "malePct": 4.25,
+            "femalePct": 3.9
+          },
+          {
+            "ageGroup": "10\u201314",
+            "maleM": 2.71,
+            "femaleM": 2.661,
+            "malePct": 4.3,
+            "femalePct": 4.22
+          },
+          {
+            "ageGroup": "15\u201319",
+            "maleM": 2.798,
+            "femaleM": 2.69,
+            "malePct": 4.44,
+            "femalePct": 4.27
+          },
+          {
+            "ageGroup": "20\u201324",
+            "maleM": 2.37,
+            "femaleM": 2.382,
+            "malePct": 3.76,
+            "femalePct": 3.78
+          },
+          {
+            "ageGroup": "25\u201329",
+            "maleM": 2.362,
+            "femaleM": 2.608,
+            "malePct": 3.75,
+            "femalePct": 4.14
+          },
+          {
+            "ageGroup": "30\u201334",
+            "maleM": 2.598,
+            "femaleM": 2.91,
+            "malePct": 4.12,
+            "femalePct": 4.61
+          },
+          {
+            "ageGroup": "35\u201339",
+            "maleM": 2.806,
+            "femaleM": 2.981,
+            "malePct": 4.45,
+            "femalePct": 4.73
+          },
+          {
+            "ageGroup": "40\u201344",
+            "maleM": 2.712,
+            "femaleM": 2.723,
+            "malePct": 4.3,
+            "femalePct": 4.32
+          },
+          {
+            "ageGroup": "45\u201349",
+            "maleM": 2.155,
+            "femaleM": 2.168,
+            "malePct": 3.42,
+            "femalePct": 3.44
+          },
+          {
+            "ageGroup": "50\u201354",
+            "maleM": 1.599,
+            "femaleM": 1.641,
+            "malePct": 2.54,
+            "femalePct": 2.6
+          },
+          {
+            "ageGroup": "55\u201359",
+            "maleM": 1.138,
+            "femaleM": 1.256,
+            "malePct": 1.8,
+            "femalePct": 1.99
+          },
+          {
+            "ageGroup": "60\u201364",
+            "maleM": 1.028,
+            "femaleM": 1.122,
+            "malePct": 1.63,
+            "femalePct": 1.78
+          },
+          {
+            "ageGroup": "65\u201369",
+            "maleM": 0.738,
+            "femaleM": 0.855,
+            "malePct": 1.17,
+            "femalePct": 1.36
+          },
+          {
+            "ageGroup": "70\u201374",
+            "maleM": 0.486,
+            "femaleM": 0.587,
+            "malePct": 0.77,
+            "femalePct": 0.93
+          },
+          {
+            "ageGroup": "75\u201379",
+            "maleM": 0.271,
+            "femaleM": 0.338,
+            "malePct": 0.43,
+            "femalePct": 0.54
+          },
+          {
+            "ageGroup": "80+",
+            "maleM": 0.226,
+            "femaleM": 0.347,
+            "malePct": 0.36,
+            "femalePct": 0.55
+          }
+        ]
+      },
+      "2005": {
+        "year": "2005",
+        "totalM": 65.82,
+        "maleTotalM": 32.38,
+        "femaleTotalM": 33.44,
+        "maleSharePct": 49.2,
+        "femaleSharePct": 50.8,
+        "youthPct": 21.3,
+        "workingAgePct": 71.1,
+        "seniorPct": 7.5,
+        "brackets": [
+          {
+            "ageGroup": "0\u20134",
+            "maleM": 2.16,
+            "femaleM": 2.036,
+            "malePct": 3.28,
+            "femalePct": 3.09
+          },
+          {
+            "ageGroup": "5\u20139",
+            "maleM": 2.458,
+            "femaleM": 2.321,
+            "malePct": 3.73,
+            "femalePct": 3.53
+          },
+          {
+            "ageGroup": "10\u201314",
+            "maleM": 2.614,
+            "femaleM": 2.463,
+            "malePct": 3.97,
+            "femalePct": 3.74
+          },
+          {
+            "ageGroup": "15\u201319",
+            "maleM": 2.612,
+            "femaleM": 2.571,
+            "malePct": 3.97,
+            "femalePct": 3.91
+          },
+          {
+            "ageGroup": "20\u201324",
+            "maleM": 2.718,
+            "femaleM": 2.658,
+            "malePct": 4.13,
+            "femalePct": 4.04
+          },
+          {
+            "ageGroup": "25\u201329",
+            "maleM": 2.477,
+            "femaleM": 2.505,
+            "malePct": 3.76,
+            "femalePct": 3.81
+          },
+          {
+            "ageGroup": "30\u201334",
+            "maleM": 2.486,
+            "femaleM": 2.698,
+            "malePct": 3.78,
+            "femalePct": 4.1
+          },
+          {
+            "ageGroup": "35\u201339",
+            "maleM": 2.668,
+            "femaleM": 2.941,
+            "malePct": 4.05,
+            "femalePct": 4.47
+          },
+          {
+            "ageGroup": "40\u201344",
+            "maleM": 2.76,
+            "femaleM": 2.94,
+            "malePct": 4.19,
+            "femalePct": 4.47
+          },
+          {
+            "ageGroup": "45\u201349",
+            "maleM": 2.588,
+            "femaleM": 2.659,
+            "malePct": 3.93,
+            "femalePct": 4.04
+          },
+          {
+            "ageGroup": "50\u201354",
+            "maleM": 2.04,
+            "femaleM": 2.113,
+            "malePct": 3.1,
+            "femalePct": 3.21
+          },
+          {
+            "ageGroup": "55\u201359",
+            "maleM": 1.518,
+            "femaleM": 1.598,
+            "malePct": 2.31,
+            "femalePct": 2.43
+          },
+          {
+            "ageGroup": "60\u201364",
+            "maleM": 1.059,
+            "femaleM": 1.195,
+            "malePct": 1.61,
+            "femalePct": 1.82
+          },
+          {
+            "ageGroup": "65\u201369",
+            "maleM": 0.904,
+            "femaleM": 1.029,
+            "malePct": 1.37,
+            "femalePct": 1.56
+          },
+          {
+            "ageGroup": "70\u201374",
+            "maleM": 0.627,
+            "femaleM": 0.766,
+            "malePct": 0.95,
+            "femalePct": 1.16
+          },
+          {
+            "ageGroup": "75\u201379",
+            "maleM": 0.382,
+            "femaleM": 0.488,
+            "malePct": 0.58,
+            "femalePct": 0.74
+          },
+          {
+            "ageGroup": "80+",
+            "maleM": 0.308,
+            "femaleM": 0.462,
+            "malePct": 0.47,
+            "femalePct": 0.7
+          }
+        ]
+      },
+      "2010": {
+        "year": "2010",
+        "totalM": 68.27,
+        "maleTotalM": 33.51,
+        "femaleTotalM": 34.76,
+        "maleSharePct": 49.1,
+        "femaleSharePct": 50.9,
+        "youthPct": 19.3,
+        "workingAgePct": 71.9,
+        "seniorPct": 8.8,
+        "brackets": [
+          {
+            "ageGroup": "0\u20134",
+            "maleM": 2.098,
+            "femaleM": 1.978,
+            "malePct": 3.07,
+            "femalePct": 2.9
+          },
+          {
+            "ageGroup": "5\u20139",
+            "maleM": 2.168,
+            "femaleM": 2.044,
+            "malePct": 3.18,
+            "femalePct": 2.99
+          },
+          {
+            "ageGroup": "10\u201314",
+            "maleM": 2.51,
+            "femaleM": 2.369,
+            "malePct": 3.68,
+            "femalePct": 3.47
+          },
+          {
+            "ageGroup": "15\u201319",
+            "maleM": 2.557,
+            "femaleM": 2.464,
+            "malePct": 3.75,
+            "femalePct": 3.61
+          },
+          {
+            "ageGroup": "20\u201324",
+            "maleM": 2.525,
+            "femaleM": 2.499,
+            "malePct": 3.7,
+            "femalePct": 3.66
+          },
+          {
+            "ageGroup": "25\u201329",
+            "maleM": 2.651,
+            "femaleM": 2.634,
+            "malePct": 3.88,
+            "femalePct": 3.86
+          },
+          {
+            "ageGroup": "30\u201334",
+            "maleM": 2.558,
+            "femaleM": 2.603,
+            "malePct": 3.75,
+            "femalePct": 3.81
+          },
+          {
+            "ageGroup": "35\u201339",
+            "maleM": 2.577,
+            "femaleM": 2.766,
+            "malePct": 3.77,
+            "femalePct": 4.05
+          },
+          {
+            "ageGroup": "40\u201344",
+            "maleM": 2.708,
+            "femaleM": 2.958,
+            "malePct": 3.97,
+            "femalePct": 4.33
+          },
+          {
+            "ageGroup": "45\u201349",
+            "maleM": 2.699,
+            "femaleM": 2.895,
+            "malePct": 3.95,
+            "femalePct": 4.24
+          },
+          {
+            "ageGroup": "50\u201354",
+            "maleM": 2.455,
+            "femaleM": 2.59,
+            "malePct": 3.6,
+            "femalePct": 3.79
+          },
+          {
+            "ageGroup": "55\u201359",
+            "maleM": 1.913,
+            "femaleM": 2.051,
+            "malePct": 2.8,
+            "femalePct": 3.0
+          },
+          {
+            "ageGroup": "60\u201364",
+            "maleM": 1.418,
+            "femaleM": 1.543,
+            "malePct": 2.08,
+            "femalePct": 2.26
+          },
+          {
+            "ageGroup": "65\u201369",
+            "maleM": 0.96,
+            "femaleM": 1.119,
+            "malePct": 1.41,
+            "femalePct": 1.64
+          },
+          {
+            "ageGroup": "70\u201374",
+            "maleM": 0.766,
+            "femaleM": 0.922,
+            "malePct": 1.12,
+            "femalePct": 1.35
+          },
+          {
+            "ageGroup": "75\u201379",
+            "maleM": 0.503,
+            "femaleM": 0.658,
+            "malePct": 0.74,
+            "femalePct": 0.96
+          },
+          {
+            "ageGroup": "80+",
+            "maleM": 0.445,
+            "femaleM": 0.665,
+            "malePct": 0.65,
+            "femalePct": 0.97
+          }
+        ]
+      },
+      "2015": {
+        "year": "2015",
+        "totalM": 70.29,
+        "maleTotalM": 34.37,
+        "femaleTotalM": 35.93,
+        "maleSharePct": 48.9,
+        "femaleSharePct": 51.1,
+        "youthPct": 17.4,
+        "workingAgePct": 71.6,
+        "seniorPct": 11.0,
+        "brackets": [
+          {
+            "ageGroup": "0\u20134",
+            "maleM": 2.029,
+            "femaleM": 1.912,
+            "malePct": 2.89,
+            "femalePct": 2.72
+          },
+          {
+            "ageGroup": "5\u20139",
+            "maleM": 2.099,
+            "femaleM": 1.981,
+            "malePct": 2.99,
+            "femalePct": 2.82
+          },
+          {
+            "ageGroup": "10\u201314",
+            "maleM": 2.167,
+            "femaleM": 2.044,
+            "malePct": 3.08,
+            "femalePct": 2.91
+          },
+          {
+            "ageGroup": "15\u201319",
+            "maleM": 2.511,
+            "femaleM": 2.376,
+            "malePct": 3.57,
+            "femalePct": 3.38
+          },
+          {
+            "ageGroup": "20\u201324",
+            "maleM": 2.563,
+            "femaleM": 2.484,
+            "malePct": 3.65,
+            "femalePct": 3.53
+          },
+          {
+            "ageGroup": "25\u201329",
+            "maleM": 2.529,
+            "femaleM": 2.52,
+            "malePct": 3.6,
+            "femalePct": 3.58
+          },
+          {
+            "ageGroup": "30\u201334",
+            "maleM": 2.64,
+            "femaleM": 2.646,
+            "malePct": 3.76,
+            "femalePct": 3.76
+          },
+          {
+            "ageGroup": "35\u201339",
+            "maleM": 2.532,
+            "femaleM": 2.604,
+            "malePct": 3.6,
+            "femalePct": 3.7
+          },
+          {
+            "ageGroup": "40\u201344",
+            "maleM": 2.529,
+            "femaleM": 2.754,
+            "malePct": 3.6,
+            "femalePct": 3.92
+          },
+          {
+            "ageGroup": "45\u201349",
+            "maleM": 2.636,
+            "femaleM": 2.932,
+            "malePct": 3.75,
+            "femalePct": 4.17
+          },
+          {
+            "ageGroup": "50\u201354",
+            "maleM": 2.601,
+            "femaleM": 2.853,
+            "malePct": 3.7,
+            "femalePct": 4.06
+          },
+          {
+            "ageGroup": "55\u201359",
+            "maleM": 2.337,
+            "femaleM": 2.535,
+            "malePct": 3.32,
+            "femalePct": 3.61
+          },
+          {
+            "ageGroup": "60\u201364",
+            "maleM": 1.786,
+            "femaleM": 1.985,
+            "malePct": 2.54,
+            "femalePct": 2.82
+          },
+          {
+            "ageGroup": "65\u201369",
+            "maleM": 1.291,
+            "femaleM": 1.467,
+            "malePct": 1.84,
+            "femalePct": 2.09
+          },
+          {
+            "ageGroup": "70\u201374",
+            "maleM": 0.843,
+            "femaleM": 1.033,
+            "malePct": 1.2,
+            "femalePct": 1.47
+          },
+          {
+            "ageGroup": "75\u201379",
+            "maleM": 0.633,
+            "femaleM": 0.81,
+            "malePct": 0.9,
+            "femalePct": 1.15
+          },
+          {
+            "ageGroup": "80+",
+            "maleM": 0.638,
+            "femaleM": 0.992,
+            "malePct": 0.91,
+            "femalePct": 1.41
+          }
+        ]
+      },
+      "2020": {
+        "year": "2020",
+        "totalM": 71.48,
+        "maleTotalM": 34.77,
+        "femaleTotalM": 36.71,
+        "maleSharePct": 48.6,
+        "femaleSharePct": 51.4,
+        "youthPct": 16.1,
+        "workingAgePct": 70.1,
+        "seniorPct": 13.8,
+        "brackets": [
+          {
+            "ageGroup": "0\u20134",
+            "maleM": 1.783,
+            "femaleM": 1.679,
+            "malePct": 2.49,
+            "femalePct": 2.35
+          },
+          {
+            "ageGroup": "5\u20139",
+            "maleM": 2.029,
+            "femaleM": 1.913,
+            "malePct": 2.84,
+            "femalePct": 2.68
+          },
+          {
+            "ageGroup": "10\u201314",
+            "maleM": 2.098,
+            "femaleM": 1.98,
+            "malePct": 2.94,
+            "femalePct": 2.77
+          },
+          {
+            "ageGroup": "15\u201319",
+            "maleM": 2.165,
+            "femaleM": 2.047,
+            "malePct": 3.03,
+            "femalePct": 2.86
+          },
+          {
+            "ageGroup": "20\u201324",
+            "maleM": 2.509,
+            "femaleM": 2.384,
+            "malePct": 3.51,
+            "femalePct": 3.34
+          },
+          {
+            "ageGroup": "25\u201329",
+            "maleM": 2.558,
+            "femaleM": 2.493,
+            "malePct": 3.58,
+            "femalePct": 3.49
+          },
+          {
+            "ageGroup": "30\u201334",
+            "maleM": 2.514,
+            "femaleM": 2.525,
+            "malePct": 3.52,
+            "femalePct": 3.53
+          },
+          {
+            "ageGroup": "35\u201339",
+            "maleM": 2.612,
+            "femaleM": 2.643,
+            "malePct": 3.65,
+            "femalePct": 3.7
+          },
+          {
+            "ageGroup": "40\u201344",
+            "maleM": 2.49,
+            "femaleM": 2.593,
+            "malePct": 3.48,
+            "femalePct": 3.63
+          },
+          {
+            "ageGroup": "45\u201349",
+            "maleM": 2.467,
+            "femaleM": 2.732,
+            "malePct": 3.45,
+            "femalePct": 3.82
+          },
+          {
+            "ageGroup": "50\u201354",
+            "maleM": 2.544,
+            "femaleM": 2.894,
+            "malePct": 3.56,
+            "femalePct": 4.05
+          },
+          {
+            "ageGroup": "55\u201359",
+            "maleM": 2.478,
+            "femaleM": 2.797,
+            "malePct": 3.47,
+            "femalePct": 3.91
+          },
+          {
+            "ageGroup": "60\u201364",
+            "maleM": 2.187,
+            "femaleM": 2.462,
+            "malePct": 3.06,
+            "femalePct": 3.44
+          },
+          {
+            "ageGroup": "65\u201369",
+            "maleM": 1.625,
+            "femaleM": 1.898,
+            "malePct": 2.27,
+            "femalePct": 2.66
+          },
+          {
+            "ageGroup": "70\u201374",
+            "maleM": 1.135,
+            "femaleM": 1.368,
+            "malePct": 1.59,
+            "femalePct": 1.91
+          },
+          {
+            "ageGroup": "75\u201379",
+            "maleM": 0.704,
+            "femaleM": 0.921,
+            "malePct": 0.98,
+            "femalePct": 1.29
+          },
+          {
+            "ageGroup": "80+",
+            "maleM": 0.87,
+            "femaleM": 1.377,
+            "malePct": 1.22,
+            "femalePct": 1.93
+          }
+        ]
+      },
+      "2023": {
+        "year": "2023",
+        "totalM": 71.8,
+        "maleTotalM": 34.83,
+        "femaleTotalM": 36.98,
+        "maleSharePct": 48.5,
+        "femaleSharePct": 51.5,
+        "youthPct": 15.2,
+        "workingAgePct": 68.8,
+        "seniorPct": 16.0,
+        "brackets": [
+          {
+            "ageGroup": "0\u20134",
+            "maleM": 1.666,
+            "femaleM": 1.568,
+            "malePct": 2.32,
+            "femalePct": 2.18
+          },
+          {
+            "ageGroup": "5\u20139",
+            "maleM": 1.883,
+            "femaleM": 1.774,
+            "malePct": 2.62,
+            "femalePct": 2.47
+          },
+          {
+            "ageGroup": "10\u201314",
+            "maleM": 2.08,
+            "femaleM": 1.962,
+            "malePct": 2.9,
+            "femalePct": 2.73
+          },
+          {
+            "ageGroup": "15\u201319",
+            "maleM": 2.099,
+            "femaleM": 1.987,
+            "malePct": 2.92,
+            "femalePct": 2.77
+          },
+          {
+            "ageGroup": "20\u201324",
+            "maleM": 2.265,
+            "femaleM": 2.14,
+            "malePct": 3.15,
+            "femalePct": 2.98
+          },
+          {
+            "ageGroup": "25\u201329",
+            "maleM": 2.577,
+            "femaleM": 2.487,
+            "malePct": 3.59,
+            "femalePct": 3.46
+          },
+          {
+            "ageGroup": "30\u201334",
+            "maleM": 2.543,
+            "femaleM": 2.506,
+            "malePct": 3.54,
+            "femalePct": 3.49
+          },
+          {
+            "ageGroup": "35\u201339",
+            "maleM": 2.506,
+            "femaleM": 2.561,
+            "malePct": 3.49,
+            "femalePct": 3.57
+          },
+          {
+            "ageGroup": "40\u201344",
+            "maleM": 2.583,
+            "femaleM": 2.63,
+            "malePct": 3.6,
+            "femalePct": 3.66
+          },
+          {
+            "ageGroup": "45\u201349",
+            "maleM": 2.398,
+            "femaleM": 2.593,
+            "malePct": 3.34,
+            "femalePct": 3.61
+          },
+          {
+            "ageGroup": "50\u201354",
+            "maleM": 2.47,
+            "femaleM": 2.819,
+            "malePct": 3.44,
+            "femalePct": 3.93
+          },
+          {
+            "ageGroup": "55\u201359",
+            "maleM": 2.46,
+            "femaleM": 2.84,
+            "malePct": 3.43,
+            "femalePct": 3.96
+          },
+          {
+            "ageGroup": "60\u201364",
+            "maleM": 2.302,
+            "femaleM": 2.645,
+            "malePct": 3.21,
+            "femalePct": 3.68
+          },
+          {
+            "ageGroup": "65\u201369",
+            "maleM": 1.856,
+            "femaleM": 2.18,
+            "malePct": 2.58,
+            "femalePct": 3.04
+          },
+          {
+            "ageGroup": "70\u201374",
+            "maleM": 1.325,
+            "femaleM": 1.616,
+            "malePct": 1.85,
+            "femalePct": 2.25
+          },
+          {
+            "ageGroup": "75\u201379",
+            "maleM": 0.825,
+            "femaleM": 1.071,
+            "malePct": 1.15,
+            "femalePct": 1.49
+          },
+          {
+            "ageGroup": "80+",
+            "maleM": 0.989,
+            "femaleM": 1.595,
+            "malePct": 1.38,
+            "femalePct": 2.22
+          }
+        ]
+      }
+    }
+  },
   "localConnectors": [
     {
       "id": "local_restaurant_receipts_m",

@@ -34,7 +34,7 @@ export interface SeriesItem {
   latestValue: number | null;
   latestYoy: number | null;
   latestPop: number | null;
-  freshness: 'fresh' | 'aging' | 'stale' | 'missing';
+  freshness: 'fresh' | 'aging' | 'stale' | 'missing' | 'structural';
   updatedAt: string;
   constituents?: Constituent[];
   observations: Observation[];
@@ -82,6 +82,35 @@ export interface LocalConnector {
   active: boolean;
 }
 
+export interface PyramidBracket {
+  ageGroup: string;
+  maleM: number;
+  femaleM: number;
+  malePct: number;
+  femalePct: number;
+}
+
+export interface PyramidYearSnapshot {
+  year: string;
+  totalM: number;
+  maleTotalM: number;
+  femaleTotalM: number;
+  maleSharePct: number;
+  femaleSharePct: number;
+  youthPct: number;
+  workingAgePct: number;
+  seniorPct: number;
+  brackets: PyramidBracket[];
+}
+
+export interface PopulationPyramidData {
+  sourceName: string;
+  origin: string;
+  latestYear: string;
+  years: string[];
+  byYear: Record<string, PyramidYearSnapshot>;
+}
+
 export interface DashboardPayload {
   meta: {
     title: string;
@@ -103,5 +132,6 @@ export interface DashboardPayload {
   industries: IndustryMeta[];
   scorecards: Scorecard[];
   series: SeriesItem[];
+  populationPyramid?: PopulationPyramidData | null;
   localConnectors: LocalConnector[];
 }
