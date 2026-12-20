@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as echarts from 'echarts';
-import { Cloud, Database, HardDrive } from 'lucide-react';
+import { Cloud, Database, HardDrive, Info } from 'lucide-react';
 import type { SeriesItem, Timeframe, ViewMode } from '../types';
 import {
   filterByTimeframe,
@@ -14,6 +14,7 @@ interface SeriesChartCardProps {
   accentColor: string;
   timeframe: Timeframe;
   viewMode: ViewMode;
+  onOpenDetail: (series: SeriesItem) => void;
 }
 
 export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
@@ -21,6 +22,7 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
   accentColor,
   timeframe,
   viewMode,
+  onOpenDetail,
 }) => {
   const chartContainerRef = useRef<HTMLDivElement | null>(null);
   const chartInstanceRef = useRef<echarts.ECharts | null>(null);
@@ -259,11 +261,17 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
       {/* Header row */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-sm font-bold leading-snug text-slate-900 sm:text-base">
+          <button
+            type="button"
+            onClick={() => onOpenDetail(series)}
+            className="group/title inline-flex min-h-[32px] max-w-full items-center gap-1.5 rounded-lg text-left transition-colors hover:text-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            title="Click for calculation method, business implication & data notes"
+          >
+            <h3 className="text-sm font-bold leading-snug text-slate-900 underline-offset-2 group-hover/title:text-blue-600 group-hover/title:underline sm:text-base">
               {series.title}
             </h3>
-          </div>
+            <Info className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-colors group-hover/title:text-blue-600" />
+          </button>
           <p className="mt-0.5 text-xs leading-relaxed text-slate-500">{series.subtitle}</p>
         </div>
 

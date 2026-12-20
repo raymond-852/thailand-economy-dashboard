@@ -1,15 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as echarts from 'echarts';
-import { Cloud, GitCompareArrows } from 'lucide-react';
+import { Cloud, GitCompareArrows, Info } from 'lucide-react';
 import type { PopulationPyramidData } from '../types';
 
 interface PopulationPyramidCardProps {
   pyramid: PopulationPyramidData;
+  onOpenDetail: () => void;
 }
 
 type PyramidUnit = 'millions' | 'percent';
 
-export const PopulationPyramidCard: React.FC<PopulationPyramidCardProps> = ({ pyramid }) => {
+export const PopulationPyramidCard: React.FC<PopulationPyramidCardProps> = ({
+  pyramid,
+  onOpenDetail,
+}) => {
   const [selectedYear, setSelectedYear] = useState<string>(pyramid.latestYear);
   const [unit, setUnit] = useState<PyramidUnit>('millions');
   const [compareBaseline, setCompareBaseline] = useState<boolean>(true);
@@ -210,9 +214,17 @@ export const PopulationPyramidCard: React.FC<PopulationPyramidCardProps> = ({ py
       {/* Header + Controls */}
       <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div>
-          <h3 className="text-base font-bold text-slate-900 sm:text-lg">
-            Thailand Population Pyramid by Sex &amp; 5-Year Age Group ({selectedYear})
-          </h3>
+          <button
+            type="button"
+            onClick={onOpenDetail}
+            className="group/title inline-flex min-h-[32px] max-w-full items-center gap-1.5 rounded-lg text-left transition-colors hover:text-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            title="Click for calculation method, business implication & data notes"
+          >
+            <h3 className="text-base font-bold text-slate-900 underline-offset-2 group-hover/title:text-blue-600 group-hover/title:underline sm:text-lg">
+              Thailand Population Pyramid by Sex &amp; 5-Year Age Group ({selectedYear})
+            </h3>
+            <Info className="h-4 w-4 shrink-0 text-slate-400 transition-colors group-hover/title:text-blue-600" />
+          </button>
           <p className="mt-0.5 text-xs text-slate-500">
             Visualizes Thailand&apos;s aging consumer &amp; labor bulge across 17 five-year age brackets. Switch years to compare demographic shifts.
           </p>

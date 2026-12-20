@@ -1,15 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as echarts from 'echarts';
+import { Info } from 'lucide-react';
 import type { Scorecard } from '../types';
 
 interface SectorComparisonChartProps {
   scorecards: Scorecard[];
   onSelectIndustry: (industryId: string) => void;
+  onOpenDetail: () => void;
 }
 
 export const SectorComparisonChart: React.FC<SectorComparisonChartProps> = ({
   scorecards,
   onSelectIndustry,
+  onOpenDetail,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<echarts.ECharts | null>(null);
@@ -129,9 +132,17 @@ export const SectorComparisonChart: React.FC<SectorComparisonChartProps> = ({
     <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs sm:p-5">
       <div className="mb-2 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-base font-bold text-slate-900">
-            Cross-Industry Business Prospect Momentum
-          </h2>
+          <button
+            type="button"
+            onClick={onOpenDetail}
+            className="group/title inline-flex min-h-[32px] max-w-full items-center gap-1.5 rounded-lg text-left transition-colors hover:text-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            title="Click for calculation method & scoring formula"
+          >
+            <h2 className="text-base font-bold text-slate-900 underline-offset-2 group-hover/title:text-blue-600 group-hover/title:underline">
+              Cross-Industry Business Prospect Momentum
+            </h2>
+            <Info className="h-4 w-4 shrink-0 text-slate-400 transition-colors group-hover/title:text-blue-600" />
+          </button>
           <p className="text-xs text-slate-500">
             Weighted composite YoY momentum across official macro indicators &amp; SET corporate leaders (&ge; +2 Expanding, &le; -2 Contracting).
           </p>

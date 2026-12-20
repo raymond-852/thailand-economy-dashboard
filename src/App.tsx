@@ -20,6 +20,12 @@ import { SectorComparisonChart } from './components/SectorComparisonChart';
 import { SeriesChartCard } from './components/SeriesChartCard';
 import { DataPipelineModal } from './components/DataPipelineModal';
 import { PopulationPyramidCard } from './components/PopulationPyramidCard';
+import { ChartDetailModal } from './components/ChartDetailModal';
+import {
+  getSeriesDetail,
+  getSpecialChartDetail,
+  type IndicatorDetail,
+} from './data/indicatorDetails';
 
 const TIMEFRAMES: { id: Timeframe; label: string }[] = [
   { id: '1Y', label: '1Y' },
@@ -43,6 +49,7 @@ export default function App() {
   const [timeframe, setTimeframe] = useState<Timeframe>('5Y');
   const [viewMode, setViewMode] = useState<ViewMode>('value');
   const [pipelineOpen, setPipelineOpen] = useState(false);
+  const [selectedDetail, setSelectedDetail] = useState<IndicatorDetail | null>(null);
 
   const loadData = async () => {
     setLoading(true);
@@ -282,6 +289,7 @@ export default function App() {
             <SectorComparisonChart
               scorecards={data.scorecards}
               onSelectIndustry={handleSelectIndustry}
+              onOpenDetail={() => setSelectedDetail(getSpecialChartDetail('sector_comparison'))}
             />
           </div>
         ) : (
@@ -411,7 +419,10 @@ export default function App() {
                 className="grid grid-cols-1 gap-4 lg:grid-cols-2"
               >
                 {activeIndustry.id === 'population_labor' && data.populationPyramid && (
-                  <PopulationPyramidCard pyramid={data.populationPyramid} />
+                  <PopulationPyramidCard
+                    pyramid={data.populationPyramid}
+                    onOpenDetail={() => setSelectedDetail(getSpecialChartDetail('population_pyramid'))}
+                  />
                 )}
                 {activeSeries.map((series) => (
                   <SeriesChartCard
@@ -420,6 +431,7 @@ export default function App() {
                     accentColor={activeIndustry.accent}
                     timeframe={timeframe}
                     viewMode={viewMode}
+                    onOpenDetail={(s) => setSelectedDetail(getSeriesDetail(s))}
                   />
                 ))}
               </section>
@@ -445,6 +457,12 @@ export default function App() {
         open={pipelineOpen}
         onClose={() => setPipelineOpen(false)}
         data={data}
+      />
+
+      {/* Indicator Methodology, Calculation & Special Data Note Modal */}
+      <ChartDetailModal
+        detail={selectedDetail}
+        onClose={() => setSelectedDetail(null)}
       />
     </div>
   );
