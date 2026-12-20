@@ -111,6 +111,35 @@ export interface PopulationPyramidData {
   byYear: Record<string, PyramidYearSnapshot>;
 }
 
+export interface BirthsDeathsRow {
+  year: string;
+  birthsMale: number;
+  birthsFemale: number;
+  birthsTotal: number;
+  deathsMale: number;
+  deathsFemale: number;
+  deathsTotal: number;
+  naturalBalance: number;
+  birthSexRatio: number;
+  deathMaleSharePct: number;
+}
+
+export interface MarriagesDivorcesRow {
+  year: string;
+  marriages: number;
+  divorces: number;
+  divorceToMarriagePct: number;
+}
+
+export interface VitalStatsData {
+  sourceName: string;
+  origin: string;
+  birthsDeathsLatestYear: string | null;
+  marriagesLatestYear: string | null;
+  birthsDeaths: BirthsDeathsRow[];
+  marriagesDivorces: MarriagesDivorcesRow[];
+}
+
 export interface DashboardPayload {
   meta: {
     title: string;
@@ -133,5 +162,6 @@ export interface DashboardPayload {
   scorecards: Scorecard[];
   series: SeriesItem[];
   populationPyramid?: PopulationPyramidData | null;
+  vitalStats?: VitalStatsData | null;
   localConnectors: LocalConnector[];
 }

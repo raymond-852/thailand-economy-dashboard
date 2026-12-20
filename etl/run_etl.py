@@ -28,9 +28,11 @@ from etl.fetchers import (
     fetch_dbnomics_series,
     fetch_oie_series,
     fetch_thailand_population_pyramid,
+    fetch_worldbank_series,
     fetch_yahoo_basket,
     fetch_yahoo_single,
     load_local_drop_series,
+    load_vital_stats_csvs,
 )
 
 OUTPUT_DIR = ROOT_DIR / "public" / "data"
@@ -166,6 +168,8 @@ def fetch_one_cloud_series(spec: dict[str, Any]) -> tuple[dict[str, Any], list[d
             pts = fetch_bis_series(spec["source_code"])
         elif provider == "dbnomics":
             pts = fetch_dbnomics_series(spec["source_code"], min_year=int(spec.get("min_year", 2015)))
+        elif provider == "worldbank":
+            pts = fetch_worldbank_series(spec["source_code"], min_year=int(spec.get("min_year", 2000)))
         elif provider == "yahoo_single":
             pts, extra = fetch_yahoo_single(spec["source_code"])
         elif provider == "yahoo_basket":
@@ -774,12 +778,20 @@ def main() -> int:
         except Exception:
             prev_pyramid = None
 
-    print("[ETL] Fetching Thailand Population Pyramid (Sex x Age, World Bank WDI)...")
+    print("[ETL] Fetching Thailand Population Pyramid (Sex x Age, World Bank Direct API)...")
     pyramid_data = fetch_thailand_population_pyramid() or prev_pyramid
     if pyramid_data:
         print(f"  [OK]   population_pyramid           | years={pyramid_data['years']}")
     else:
         print("  [WARN] population_pyramid unavailable")
+
+    vital_stats_data = load_vital_stats_csvs(LOCAL_DROP_DIR)
+    if vital_stats_data:
+        print(
+            f"  [LOCAL]vital_stats                  | births/deaths={len(vital_stats_data['birthsDeaths'])} yrs "
+            f"(latest={vital_stats_data['birthsDeathsLatestYear']}), marriages={len(vital_stats_data['marriagesDivorces'])} yrs "
+            f"(latest={vital_stats_data['marriagesLatestYear']})"
+        )
 
     # 6. Compute Industry Scorecards
     series_by_industry: dict[str, list[dict[str, Any]]] = {ind["id"]: [] for ind in INDUSTRIES}
@@ -821,6 +833,7 @@ def main() -> int:
         "scorecards": scorecards,
         "series": all_series_output,
         "populationPyramid": pyramid_data,
+        "vitalStats": vital_stats_data,
         "localConnectors": [
             {
                 "id": spec["id"],

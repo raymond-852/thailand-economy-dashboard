@@ -43,7 +43,7 @@ const BOT_SPI_NOTE =
   'Rebased to 2022 = 100 by the Bank of Thailand (from Jan 2016 onward). Monthly prints show natural seasonality around Q4–Q1 tourism peaks and Songkran (April).';
 
 const WB_STRUCTURAL_NOTE =
-  'Harmonized annual estimates from UN World Population Prospects / ILO published via World Bank WDI with a normal 2–3 year structural lag (latest 2023). Best used for long-term demographic structure rather than short-term cycle timing.';
+  'Harmonized annual estimates from UN World Population Prospects / ILO published via World Bank Direct API (updated through 2024–2025). Designed for long-term demographic structure rather than month-to-month cycle tracking.';
 
 const EQUITY_BASKET_NOTE =
   'Equal-weighted monthly adjusted-close index of leading Stock Exchange of Thailand (.BK) bellwethers, normalized to 100 in Jan 2019 (pre-COVID baseline). Market prices are forward-looking and reflect investor expectations plus macro/valuation sentiment.';
@@ -70,10 +70,36 @@ const DETAILS_BY_ID: Record<string, RawDetailSpec> = {
       'World Bank WDI provides each 5-year bracket as a percentage of total Male or Female population. Each bar is computed by multiplying the bracket share by total Male or Female population (in Millions) and dividing by total population for % share.',
     formula: 'Age Bracket (M) = (% of Sex Population / 100) × Total Sex Population (M)',
     businessImplication:
-      'Reveals Thailand’s rapid transition from a youthful labor-rich pyramid (2000) to a top-heavy aging urn (2023). Shrinking younger cohorts tighten labor supply and school/entry-consumer markets while expanding 55+ cohorts boost healthcare, wellness, insurance, and silver-economy demand.',
-    keyThreshold: 'UN "Aged Society" > 14% aged 65+ (Thailand crossed this; now ~16.0%) · "Super-Aged" > 20%',
+      'Reveals Thailand’s rapid transition from a youthful labor-rich pyramid (2000) to a top-heavy aging urn (2025). Shrinking younger cohorts tighten labor supply and school/entry-consumer markets while expanding 55+ cohorts boost healthcare, wellness, insurance, and silver-economy demand.',
+    keyThreshold: 'UN "Aged Society" > 14% aged 65+ (Thailand crossed this) · "Super-Aged" > 20%',
     specialNote: WB_STRUCTURAL_NOTE,
     seriesCode: 'WB WDI SP.POP.{0004..80UP}.{MA,FE}.5Y',
+  },
+  vital_births_deaths: {
+    whatItMeasures:
+      'Annual registered live births and registered deaths in Thailand broken down by Male and Female, together with Net Natural Population Balance (Births minus Deaths).',
+    calculationMethod:
+      'Compiled from Thailand’s Department of Provincial Administration (DOPA) Civil Registry and NSO Statistical Yearbook Thailand. Natural Balance equals Total Live Births minus Total Deaths each calendar year.',
+    formula: 'Natural Balance = (Male Births + Female Births) − (Male Deaths + Female Deaths)',
+    businessImplication:
+      'Thailand crossed into structural natural population decline in 2021 (deaths exceeding births every year since, reaching -109K in 2024). Falling births shrink maternity, pediatric, and future schooling demand, while higher male mortality (~56% of all deaths) drives a larger female senior consumer segment.',
+    keyThreshold: 'Natural Balance < 0 = Natural Population Shrinkage (crossed in 2021)',
+    specialNote:
+      'DOPA’s web portal blocks automated bots, so this series is maintained via data/local_drop/dopa_births_deaths_by_sex.csv. Exact NSO/DOPA sex breakdowns are used for 2019–2024 births and 2015–2023 deaths; 2024 deaths total (571,646) uses the official 56.2%/43.8% male/female ratio pending final Statistical Yearbook release, and 2015–2018 total births use Thailand’s 1.06 sex ratio at birth.',
+    seriesCode: 'DOPA Civil Registry (data/local_drop/dopa_births_deaths_by_sex.csv)',
+  },
+  vital_marriages_divorces: {
+    whatItMeasures:
+      'Annual number of legally registered marriages and legally registered divorces across Thailand, alongside the Divorce-to-Marriage Ratio (%).',
+    calculationMethod:
+      'Direct annual nationwide civil-registration totals from DOPA (Ministry of Interior) / NSO Statistical Yearbook. Divorce-to-Marriage Ratio divides registered divorces by registered marriages in the same year.',
+    formula: 'Divorce-to-Marriage Ratio (%) = (Registered Divorces / Registered Marriages) × 100',
+    businessImplication:
+      'Marriages drive big-ticket household formation spending (weddings, condos/houses, furniture, appliances, family cars). Rising divorce ratios (~56% in 2024) and delayed marriage fuel rapid growth in single-person households—boosting compact condos, convenience retail (7-Eleven), ready-to-eat meals, pet care, and solo dining.',
+    keyThreshold: 'Ratio > 50% signals more than 1 legal divorce per 2 new marriages (crossed in 2023)',
+    specialNote:
+      'DOPA’s STATFAM portal blocks automated bots, so this dataset is maintained via data/local_drop/dopa_marriages_divorces.csv (pre-seeded with verified 2015–2024 DOPA/NSO counts). Marriage registrations dipped sharply during COVID-19 (2020–2021) before rebounding in 2022; Thailand’s Equal Marriage law took effect in Jan 2025.',
+    seriesCode: 'DOPA STATFAM (data/local_drop/dopa_marriages_divorces.csv)',
   },
 
   // === 1. MACRO OVERVIEW ===
@@ -900,9 +926,61 @@ const DETAILS_BY_ID: Record<string, RawDetailSpec> = {
       'Population aged 0–14 divided by total resident population (UN Population Division / World Bank WDI).',
     formula: 'Youth Share (%) = (Population Aged 0–14 / Total Population) × 100',
     businessImplication:
-      'Steadily falling youth share reflects ultra-low birth rates (~1.1–1.3 fertility), pointing to shrinking future demand for infant/school products and smaller future entry-level labor cohorts.',
+      'Steadily falling youth share reflects ultra-low birth rates (~1.1–1.2 fertility), pointing to shrinking future demand for infant/school products and smaller future entry-level labor cohorts.',
     specialNote: WB_STRUCTURAL_NOTE,
     seriesCode: 'WB WDI SP.POP.0014.TO.ZS',
+  },
+  pop_fertility_rate_a: {
+    whatItMeasures:
+      'Average number of children a woman in Thailand would bear over her lifetime based on current age-specific fertility rates.',
+    calculationMethod:
+      'Sum of age-specific fertility rates across reproductive ages (15–49), harmonized annually by UN Population Division / World Bank WDI.',
+    formula: 'TFR = Σ (Age-Specific Fertility Rate_a × 5) for 5-year age bands 15–49',
+    businessImplication:
+      'At ~1.2 births per woman (far below the 2.1 replacement threshold), Thailand faces accelerating demographic contraction—creating structural pressure on domestic mass-market volume growth while boosting automation and healthcare demand.',
+    keyThreshold: '2.1 = Population Replacement Level · < 1.3 = "Lowest-Low" Fertility',
+    specialNote: WB_STRUCTURAL_NOTE,
+    seriesCode: 'WB WDI SP.DYN.TFRT.IN',
+  },
+  pop_male_mortality_a: {
+    whatItMeasures:
+      'Probability (per 1,000 males reaching age 15) of dying before reaching age 60 if subject to current age-specific mortality rates.',
+    calculationMethod:
+      'Life-table adult mortality probability (45q15) for Thai males, compiled annually by UN Population Division / World Bank WDI.',
+    businessImplication:
+      'Thailand’s male adult mortality (~211 per 1,000) is more than double female adult mortality—reducing prime working-age male labor longevity and driving life/health insurance demand.',
+    specialNote: WB_STRUCTURAL_NOTE,
+    seriesCode: 'WB WDI SP.DYN.AMRT.MA',
+  },
+  pop_female_mortality_a: {
+    whatItMeasures:
+      'Probability (per 1,000 females reaching age 15) of dying before reaching age 60 if subject to current age-specific mortality rates.',
+    calculationMethod:
+      'Life-table adult mortality probability (45q15) for Thai females, compiled annually by UN Population Division / World Bank WDI.',
+    businessImplication:
+      'Significantly lower female adult mortality (~90 per 1,000) explains why women represent a growing majority of Thailand’s 55+ wealth holders, retirees, and healthcare consumers.',
+    specialNote: WB_STRUCTURAL_NOTE,
+    seriesCode: 'WB WDI SP.DYN.AMRT.FE',
+  },
+  pop_male_life_exp_a: {
+    whatItMeasures:
+      'Average number of years a newborn male in Thailand is expected to live if current mortality patterns persist.',
+    calculationMethod:
+      'Period life-table expectation of life at birth for Thai males, published annually by World Bank WDI / UN Population Division.',
+    businessImplication:
+      'Tracks healthcare progress and retirement horizon for Thai men (~72.3 years), informing pension adequacy, annuity pricing, and senior-care demand.',
+    specialNote: WB_STRUCTURAL_NOTE,
+    seriesCode: 'WB WDI SP.DYN.LE00.MA.IN',
+  },
+  pop_female_life_exp_a: {
+    whatItMeasures:
+      'Average number of years a newborn female in Thailand is expected to live if current mortality patterns persist.',
+    calculationMethod:
+      'Period life-table expectation of life at birth for Thai females, published annually by World Bank WDI / UN Population Division.',
+    businessImplication:
+      'At ~81.0 years (nearly 9 years longer than Thai men), longer female lifespans expand long-term demand for wealth management, retirement living, wellness, and private healthcare.',
+    specialNote: WB_STRUCTURAL_NOTE,
+    seriesCode: 'WB WDI SP.DYN.LE00.FE.IN',
   },
   pop_female_lfpr_a: {
     whatItMeasures:
@@ -973,7 +1051,9 @@ export function getSeriesDetail(series: SeriesItem): IndicatorDetail {
   };
 }
 
-export function getSpecialChartDetail(id: 'sector_comparison' | 'population_pyramid'): IndicatorDetail {
+export function getSpecialChartDetail(
+  id: 'sector_comparison' | 'population_pyramid' | 'vital_births_deaths' | 'vital_marriages_divorces'
+): IndicatorDetail {
   const spec = DETAILS_BY_ID[id];
   if (id === 'sector_comparison') {
     return {
@@ -987,10 +1067,34 @@ export function getSpecialChartDetail(id: 'sector_comparison' | 'population_pyra
       scoringRole: 'Aggregates weighted YoY directional momentum across all tracked sectors',
     };
   }
+  if (id === 'vital_births_deaths') {
+    return {
+      id,
+      title: 'Thailand Registered Births & Deaths by Sex',
+      subtitle: 'Annual live births & deaths by Male/Female and Natural Population Balance',
+      ...spec,
+      sourceName: 'DOPA Civil Registry / NSO Statistical Yearbook Thailand',
+      frequency: 'Annual',
+      origin: 'Local ETL',
+      scoringRole: 'Structural demographic context tracking natural population growth/decline',
+    };
+  }
+  if (id === 'vital_marriages_divorces') {
+    return {
+      id,
+      title: 'Thailand Registered Marriages vs. Divorces',
+      subtitle: 'Annual legal marriage & divorce registrations and Divorce-to-Marriage Ratio (%)',
+      ...spec,
+      sourceName: 'DOPA Civil Registry / NSO Statistical Yearbook Thailand',
+      frequency: 'Annual',
+      origin: 'Local ETL',
+      scoringRole: 'Structural consumer-household formation context',
+    };
+  }
   return {
     id,
     title: 'Thailand Population Pyramid (Sex & 5-Year Age Groups)',
-    subtitle: 'Demographic distribution across 17 five-year age cohorts (2000–2023)',
+    subtitle: 'Demographic distribution across 17 five-year age cohorts (2000–2025)',
     ...spec,
     sourceName: 'World Bank WDI (UN Population Division)',
     frequency: 'Annual',

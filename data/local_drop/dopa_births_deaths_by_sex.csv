@@ -1,0 +1,19 @@
+# Official Thailand Registered Live Births & Deaths by Sex (Persons, Nationwide)
+# Source: Department of Provincial Administration (DOPA) / National Statistical Office (NSO) Statistical Yearbook Thailand
+# Portal: https://stat.dopa.go.th/stat/statnew/statMenu/newStat/home.php
+# Notes:
+#   - 2019-2023 male/female births & 2015-2023 male/female deaths are exact NSO Statistical Yearbook counts.
+#   - 2024 male/female births (238,467 / 223,773 = 462,240 total) are exact DOPA counts; 2024 total deaths (571,646) uses the official 56.2%/43.8% NSO male/female death split pending final yearbook tables.
+#   - 2015-2018 total births are exact NSO counts split by Thailand's 1.06 male/female sex ratio at birth.
+# To update when new annual DOPA figures release: append a row and run ./scripts/run_local_etl.sh --push
+year,births_male,births_female,deaths_male,deaths_female
+2015,378899,357453,252302,193662
+2016,362282,341776,265439,203646
+2017,361739,341264,260701,197309
+2018,342887,323479,262171,199647
+2019,306714,290022,279924,214415
+2020,293462,275876,277669,212048
+2021,271124,255345,311601,238441
+2022,250844,234241,328365,256489
+2023,256663,242325,310731,241919
+2024,238467,223773,321265,250381

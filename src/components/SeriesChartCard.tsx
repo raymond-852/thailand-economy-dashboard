@@ -83,30 +83,35 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
 
     const isBar = isChangeMode || series.chartType === 'bar';
     const hasNeutral50 = !isChangeMode && series.unit.includes('50=Neutral');
+    const hasReplacement21 = !isChangeMode && series.unit.includes('2.1=Replacement');
 
-    const neutralMarkLine = hasNeutral50
-      ? {
-          silent: true,
-          symbol: ['none', 'none'],
-          lineStyle: {
-            color: '#64748b',
-            width: 1.75,
-            type: 'dotted' as const,
-          },
-          label: {
-            show: true,
-            position: 'insideEndTop' as const,
-            formatter: '50 Neutral',
-            color: '#475569',
-            fontSize: isCompact ? 10 : 11,
-            fontWeight: 600,
-            backgroundColor: 'rgba(255,255,255,0.88)',
-            padding: [2, 5],
-            borderRadius: 4,
-          },
-          data: [{ yAxis: 50 }],
-        }
-      : undefined;
+    const refLineValue = hasNeutral50 ? 50 : hasReplacement21 ? 2.1 : null;
+    const refLineLabel = hasNeutral50 ? '50 Neutral' : hasReplacement21 ? '2.1 Replacement' : '';
+
+    const neutralMarkLine =
+      refLineValue !== null
+        ? {
+            silent: true,
+            symbol: ['none', 'none'],
+            lineStyle: {
+              color: '#64748b',
+              width: 1.75,
+              type: 'dotted' as const,
+            },
+            label: {
+              show: true,
+              position: 'insideEndTop' as const,
+              formatter: refLineLabel,
+              color: '#475569',
+              fontSize: isCompact ? 10 : 11,
+              fontWeight: 600,
+              backgroundColor: 'rgba(255,255,255,0.88)',
+              padding: [2, 5],
+              borderRadius: 4,
+            },
+            data: [{ yAxis: refLineValue }],
+          }
+        : undefined;
 
     const seriesConfig: echarts.SeriesOption = isBar
       ? {
@@ -209,8 +214,16 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
       yAxis: {
         type: 'value',
         scale: !isBar,
-        min: hasNeutral50 ? (v) => Math.floor(Math.min(v.min, 48)) : undefined,
-        max: hasNeutral50 ? (v) => Math.ceil(Math.max(v.max, 52)) : undefined,
+        min: hasNeutral50
+          ? (v) => Math.floor(Math.min(v.min, 48))
+          : hasReplacement21
+            ? (v) => Math.floor(Math.min(v.min, 1.0) * 10) / 10
+            : undefined,
+        max: hasNeutral50
+          ? (v) => Math.ceil(Math.max(v.max, 52))
+          : hasReplacement21
+            ? (v) => Math.ceil(Math.max(v.max, 2.3) * 10) / 10
+            : undefined,
         splitNumber: isCompact ? 4 : 5,
         splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } },
         axisLabel: {

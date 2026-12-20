@@ -1,0 +1,15 @@
+# Official Thailand Registered Marriages & Divorces (Couples, Nationwide)
+# Source: Department of Provincial Administration (DOPA), Ministry of Interior / NSO Statistical Yearbook Thailand
+# Portal: https://stat.dopa.go.th/stat/GENSTAT/STATFAM
+# To update when new annual DOPA figures release: append a row "YYYY,marriages,divorces" and run ./scripts/run_local_etl.sh --push
+year,marriages,divorces
+2015,304392,117880
+2016,307746,118539
+2017,297501,121617
+2018,307936,127265
+2019,328875,128514
+2020,271352,121011
+2021,240979,110942
+2022,305487,146159
+2023,279748,147337
+2024,263087,147621

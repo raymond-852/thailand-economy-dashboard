@@ -1,24 +1,39 @@
 {
-  "generatedAt": "2026-12-20T04:11:13Z",
+  "generatedAt": "2026-12-20T16:51:54Z",
   "runMode": "local",
   "botApiEnabled": true,
-  "seriesCount": 81,
+  "seriesCount": 86,
   "newDataUpdates": [
+    "Seniors Population Share (Age 65+) -> 2025",
+    "Working-Age Population Share (Age 15\u201364) -> 2025",
+    "Youth Population Share (Age 0\u201314) -> 2025",
+    "Total Fertility Rate (Births per Woman) -> 2024",
+    "Male Adult Mortality Rate (Age 15\u201360) -> 2024",
+    "Female Adult Mortality Rate (Age 15\u201360) -> 2024",
+    "Male Life Expectancy at Birth -> 2024",
+    "Female Life Expectancy at Birth -> 2024",
+    "Female Labor Force Participation Rate -> 2025",
+    "Male Labor Force Participation Rate -> 2025",
     "Non-Agriculture Employment (Helper) -> 2026-10",
-    "Too Old / Incapable Out of Workforce (Helper) -> 2026-10",
-    "Manufacturing Production Index (MPI, SA) -> 2026-10",
-    "Factory Capacity Utilization Rate (CapU) -> 2026-10",
-    "Industrial Shipment Index (Nationwide) -> 2026-10",
-    "Finished Goods Inventory Index (Nationwide) -> 2026-10",
-    "Electronics & Computer Production Index (TSIC 26) -> 2026-10",
-    "Automotive & Motor Vehicles Production Index (TSIC 29) -> 2026-10",
-    "Automotive Factory Capacity Utilization (TSIC 29) -> 2026-10",
-    "Food Products Manufacturing Index (TSIC 10) -> 2026-10",
-    "Beverages Manufacturing Index (TSIC 11) -> 2026-10",
-    "Construction Materials Production Index (TSIC 23) -> 2026-10"
+    "Too Old / Incapable Out of Workforce (Helper) -> 2026-10"
   ],
-  "failedSources": [],
+  "failedSources": [
+    {
+      "id": "macro_imf_gdp_outlook_a",
+      "title": "Annual Real GDP Growth (Actual & IMF Forecast)",
+      "industry": "macro",
+      "provider": "dbnomics",
+      "error": "GET https://api.db.nomics.world/v22/series/IMF/WEO:latest/THA.NGDP_RPCH?observations=1 failed after 3 attempts: HTTP Error 500: INTERNAL SERVER ERROR"
+    },
+    {
+      "id": "pop_imf_total_a",
+      "title": "Total Thailand Population (Actual & IMF Forecast)",
+      "industry": "population_labor",
+      "provider": "dbnomics",
+      "error": "GET https://api.db.nomics.world/v22/series/IMF/WEO:latest/THA.LP?observations=1 failed after 3 attempts: HTTP Error 500: INTERNAL SERVER ERROR"
+    }
+  ],
   "localActionItems": [],
-  "needsLocalAttention": false,
-  "attentionReason": "All automated sources up to date"
+  "needsLocalAttention": true,
+  "attentionReason": "Cloud source fetch failure / bot block detected"
 }

@@ -20,6 +20,7 @@ import { SectorComparisonChart } from './components/SectorComparisonChart';
 import { SeriesChartCard } from './components/SeriesChartCard';
 import { DataPipelineModal } from './components/DataPipelineModal';
 import { PopulationPyramidCard } from './components/PopulationPyramidCard';
+import { VitalStatsCards } from './components/VitalStatsCards';
 import { ChartDetailModal } from './components/ChartDetailModal';
 import {
   getSeriesDetail,
@@ -422,6 +423,17 @@ export default function App() {
                   <PopulationPyramidCard
                     pyramid={data.populationPyramid}
                     onOpenDetail={() => setSelectedDetail(getSpecialChartDetail('population_pyramid'))}
+                  />
+                )}
+                {activeIndustry.id === 'population_labor' && data.vitalStats && (
+                  <VitalStatsCards
+                    vitalStats={data.vitalStats}
+                    onOpenBirthsDeathsDetail={() =>
+                      setSelectedDetail(getSpecialChartDetail('vital_births_deaths'))
+                    }
+                    onOpenMarriagesDetail={() =>
+                      setSelectedDetail(getSpecialChartDetail('vital_marriages_divorces'))
+                    }
                   />
                 )}
                 {activeSeries.map((series) => (

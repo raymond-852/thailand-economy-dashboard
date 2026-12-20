@@ -220,6 +220,7 @@ def fetch_bis_series(source_code: str, start_period: str = "2015") -> list[dict[
 
 
 
+
 def fetch_dbnomics_series(source_code: str, min_year: int = 2015) -> list[dict[str, Any]]:
     """Fetch official IMF/World Bank time series from DBnomics REST API v22."""
     url = f"https://api.db.nomics.world/v22/series/{source_code}?observations=1"
@@ -248,6 +249,7 @@ def fetch_dbnomics_series(source_code: str, min_year: int = 2015) -> list[dict[s
             continue
 
     return [{"date": k, "value": points[k]} for k in sorted(points.keys())]
+
 
 
 
@@ -431,6 +433,7 @@ def fetch_bot_api_series(spec: dict[str, Any], api_key: str) -> list[dict[str, A
 
 
 
+
 def load_local_drop_series(spec: dict[str, Any], local_drop_dir: Path) -> list[dict[str, Any]]:
     """
     Read a locally dropped CSV file (columns: date,value) for bot-blocked Thai ministry
@@ -461,6 +464,112 @@ def load_local_drop_series(spec: dict[str, Any], local_drop_dir: Path) -> list[d
     return [{"date": k, "value": points[k]} for k in sorted(points.keys())]
 
 
+def fetch_worldbank_series(indicator_code: str, min_year: int = 2000) -> list[dict[str, Any]]:
+    """
+    Fetch official Thailand annual series from World Bank Direct REST API v2
+    (updated through 2024-2025), falling back to DBnomics WB/WDI if World Bank API hiccups.
+    """
+    try:
+        url = (
+            f"https://api.worldbank.org/v2/country/THA/indicator/{indicator_code}"
+            f"?format=json&date={min_year}:2026&per_page=100"
+        )
+        raw = http_get(url, headers={"Accept": "application/json"}, timeout=15, retries=2)
+        payload = json.loads(raw)
+        if isinstance(payload, list) and len(payload) >= 2 and isinstance(payload[1], list):
+            points: dict[str, float] = {}
+            for row in payload[1]:
+                yr = str(row.get("date") or "").strip()
+                val = row.get("value")
+                if not yr or val is None:
+                    continue
+                try:
+                    points[yr] = float(val)
+                except (TypeError, ValueError):
+                    continue
+            if points:
+                return [{"date": k, "value": points[k]} for k in sorted(points.keys())]
+    except Exception:
+        pass
+
+    # Fallback to DBnomics WB/WDI mirror
+    return fetch_dbnomics_series(f"WB/WDI/A-{indicator_code}-THA", min_year=min_year)
+
+
+def load_vital_stats_csvs(local_drop_dir: Path) -> dict[str, Any] | None:
+    """
+    Load verified Thailand DOPA/NSO annual Births & Deaths by Sex and Registered Marriages & Divorces
+    from data/local_drop/*.csv so users can update bot-protected civil registry data locally.
+    """
+    bd_path = local_drop_dir / "dopa_births_deaths_by_sex.csv"
+    md_path = local_drop_dir / "dopa_marriages_divorces.csv"
+
+    births_deaths: list[dict[str, Any]] = []
+    if bd_path.exists():
+        lines = [ln for ln in bd_path.read_text(encoding="utf-8-sig").splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
+        if len(lines) >= 2:
+            for row in csv.DictReader(io.StringIO("\n".join(lines))):
+                try:
+                    yr = row["year"].strip()
+                    bm = int(float(row["births_male"].replace(",", "")))
+                    bf = int(float(row["births_female"].replace(",", "")))
+                    dm = int(float(row["deaths_male"].replace(",", "")))
+                    df = int(float(row["deaths_female"].replace(",", "")))
+                    bt = bm + bf
+                    dt = dm + df
+                    births_deaths.append(
+                        {
+                            "year": yr,
+                            "birthsMale": bm,
+                            "birthsFemale": bf,
+                            "birthsTotal": bt,
+                            "deathsMale": dm,
+                            "deathsFemale": df,
+                            "deathsTotal": dt,
+                            "naturalBalance": bt - dt,
+                            "birthSexRatio": round((bm / bf) * 100.0, 1) if bf > 0 else 0.0,
+                            "deathMaleSharePct": round((dm / dt) * 100.0, 1) if dt > 0 else 0.0,
+                        }
+                    )
+                except Exception:
+                    continue
+    births_deaths.sort(key=lambda x: x["year"])
+
+    marriages_divorces: list[dict[str, Any]] = []
+    if md_path.exists():
+        lines = [ln for ln in md_path.read_text(encoding="utf-8-sig").splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
+        if len(lines) >= 2:
+            for row in csv.DictReader(io.StringIO("\n".join(lines))):
+                try:
+                    yr = row["year"].strip()
+                    m = int(float(row["marriages"].replace(",", "")))
+                    d = int(float(row["divorces"].replace(",", "")))
+                    ratio = round((d / m) * 100.0, 1) if m > 0 else 0.0
+                    marriages_divorces.append(
+                        {
+                            "year": yr,
+                            "marriages": m,
+                            "divorces": d,
+                            "divorceToMarriagePct": ratio,
+                        }
+                    )
+                except Exception:
+                    continue
+    marriages_divorces.sort(key=lambda x: x["year"])
+
+    if not births_deaths and not marriages_divorces:
+        return None
+
+    return {
+        "sourceName": "DOPA Civil Registry / NSO Statistical Yearbook Thailand",
+        "origin": "Local ETL",
+        "birthsDeathsLatestYear": births_deaths[-1]["year"] if births_deaths else None,
+        "marriagesLatestYear": marriages_divorces[-1]["year"] if marriages_divorces else None,
+        "birthsDeaths": births_deaths,
+        "marriagesDivorces": marriages_divorces,
+    }
+
+
 PYRAMID_AGE_BRACKETS = [
     ("0004", "0–4"),
     ("0509", "5–9"),
@@ -483,32 +592,32 @@ PYRAMID_AGE_BRACKETS = [
 
 
 def fetch_thailand_population_pyramid(
-    snapshot_years: tuple[str, ...] = ("2000", "2005", "2010", "2015", "2020", "2023"),
+    snapshot_years: tuple[str, ...] = ("2000", "2005", "2010", "2015", "2020", "2025"),
 ) -> dict[str, Any] | None:
     """
     Fetch Thailand's population pyramid (17 five-year age brackets x Male/Female)
-    plus Male/Female total population from World Bank WDI via DBnomics.
+    plus Male/Female total population from World Bank Direct API (with DBnomics fallback).
     """
     import concurrent.futures
 
     codes: list[tuple[str, str]] = [
-        ("male_total", "WB/WDI/A-SP.POP.TOTL.MA.IN-THA"),
-        ("female_total", "WB/WDI/A-SP.POP.TOTL.FE.IN-THA"),
+        ("male_total", "SP.POP.TOTL.MA.IN"),
+        ("female_total", "SP.POP.TOTL.FE.IN"),
     ]
     for code, _ in PYRAMID_AGE_BRACKETS:
-        codes.append((f"MA_{code}", f"WB/WDI/A-SP.POP.{code}.MA.5Y-THA"))
-        codes.append((f"FE_{code}", f"WB/WDI/A-SP.POP.{code}.FE.5Y-THA"))
+        codes.append((f"MA_{code}", f"SP.POP.{code}.MA.5Y"))
+        codes.append((f"FE_{code}", f"SP.POP.{code}.FE.5Y"))
 
     def _fetch(item: tuple[str, str]) -> tuple[str, dict[str, float]]:
-        k, sc = item
+        k, ind = item
         try:
-            pts = fetch_dbnomics_series(sc, min_year=1999)
+            pts = fetch_worldbank_series(ind, min_year=2000)
             return k, {p["date"]: p["value"] for p in pts}
         except Exception:
             return k, {}
 
     results: dict[str, dict[str, float]] = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
         for k, mapping in ex.map(_fetch, codes):
             results[k] = mapping
 
