@@ -1,28 +1,24 @@
 {
-  "generatedAt": "2026-12-19T17:38:49Z",
+  "generatedAt": "2026-12-20T04:11:13Z",
   "runMode": "local",
   "botApiEnabled": true,
-  "seriesCount": 71,
+  "seriesCount": 81,
   "newDataUpdates": [
-    "Seniors Population Share (Age 65+) -> 2023",
-    "Working-Age Population Share (Age 15\u201364) -> 2023",
-    "Youth Population Share (Age 0\u201314) -> 2023",
-    "Female Labor Force Participation Rate -> 2023",
-    "Male Labor Force Participation Rate -> 2023",
     "Non-Agriculture Employment (Helper) -> 2026-10",
-    "Too Old / Incapable Out of Workforce (Helper) -> 2026-10"
+    "Too Old / Incapable Out of Workforce (Helper) -> 2026-10",
+    "Manufacturing Production Index (MPI, SA) -> 2026-10",
+    "Factory Capacity Utilization Rate (CapU) -> 2026-10",
+    "Industrial Shipment Index (Nationwide) -> 2026-10",
+    "Finished Goods Inventory Index (Nationwide) -> 2026-10",
+    "Electronics & Computer Production Index (TSIC 26) -> 2026-10",
+    "Automotive & Motor Vehicles Production Index (TSIC 29) -> 2026-10",
+    "Automotive Factory Capacity Utilization (TSIC 29) -> 2026-10",
+    "Food Products Manufacturing Index (TSIC 10) -> 2026-10",
+    "Beverages Manufacturing Index (TSIC 11) -> 2026-10",
+    "Construction Materials Production Index (TSIC 23) -> 2026-10"
   ],
   "failedSources": [],
-  "localActionItems": [
-    {
-      "id": "local_mpi_m",
-      "title": "Manufacturing Production Index (OIE Monthly)",
-      "industry": "manufacturing",
-      "filename": "data/local_drop/manufacturing_production_index.csv",
-      "portalUrl": "https://index.oie.go.th/",
-      "reason": "Bot-protected Thai agency series not yet populated locally (add BOT_API_KEY or drop CSV & run ./scripts/run_local_etl.sh)."
-    }
-  ],
+  "localActionItems": [],
   "needsLocalAttention": false,
   "attentionReason": "All automated sources up to date"
 }

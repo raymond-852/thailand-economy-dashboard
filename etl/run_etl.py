@@ -21,11 +21,12 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from etl.config import BOT_API_SERIES, CLOUD_SERIES, INDUSTRIES, LOCAL_DROP_SERIES
+from etl.config import BOT_API_SERIES, CLOUD_SERIES, INDUSTRIES, LOCAL_DROP_SERIES, OIE_SERIES
 from etl.fetchers import (
     fetch_bis_series,
     fetch_bot_api_series,
     fetch_dbnomics_series,
+    fetch_oie_series,
     fetch_thailand_population_pyramid,
     fetch_yahoo_basket,
     fetch_yahoo_single,
@@ -628,15 +629,83 @@ def main() -> int:
         for s in bot_series_output
         if not s.get("hidden")
     ]
-    all_series_output = visible_bot_series + all_series_output
+
+    # 3b. Official Office of Industrial Economics (OIE Thailand — www.oie.go.th)
+    # Preserves previously fetched OIE series if non-Thai cloud runner is geo-blocked,
+    # and flags local refresh via GitHub Issue when stale/blocked.
+    oie_series_output: list[dict[str, Any]] = []
+    oie_fetched_ids: set[str] = set()
+    print(f"[ETL] Fetching {len(OIE_SERIES)} Official OIE Thailand industrial series...")
+    for spec in OIE_SERIES:
+        sid = spec["id"]
+        try:
+            pts = fetch_oie_series(spec["workbook"], spec["row_prefix"])
+            if not pts:
+                raise RuntimeError(f"Row prefix '{spec['row_prefix']}' not found in {spec['workbook']}")
+            is_rate = bool(spec.get("is_rate", False))
+            enriched = enrich_observations(pts, scale=1.0, frequency=spec["frequency"], is_rate=is_rate)
+            latest = enriched[-1]
+            prev_latest = (
+                previous_map[sid]["observations"][-1]["date"]
+                if sid in previous_map and previous_map[sid].get("observations")
+                else None
+            )
+            if latest["date"] != prev_latest:
+                new_data_updates.append(f"{spec['title']} -> {latest['date']}")
+            oie_series_output.append(
+                {
+                    "id": sid,
+                    "industry": spec["industry"],
+                    "title": spec["title"],
+                    "subtitle": spec["subtitle"],
+                    "unit": spec["unit"],
+                    "frequency": spec["frequency"],
+                    "sourceName": spec["source_name"],
+                    "origin": "Local ETL" if args.mode == "local" else "Cloud API",
+                    "polarity": spec.get("polarity", "neutral"),
+                    "weight": spec.get("weight", 1.5),
+                    "chartType": spec.get("chart_type", "line"),
+                    "isRate": is_rate,
+                    "latestDate": latest["date"],
+                    "latestValue": latest["value"],
+                    "latestYoy": latest["yoy"],
+                    "latestPop": latest["pop"],
+                    "freshness": compute_freshness(latest["date"], spec["frequency"]),
+                    "updatedAt": now_iso,
+                    "constituents": [],
+                    "observations": enriched,
+                }
+            )
+            oie_fetched_ids.add(sid)
+            print(f"  [OIE]  {sid:28s} | {len(enriched):3d} pts | latest={latest['date']} ({latest['value']})")
+        except Exception as exc:
+            print(f"  [WARN] {sid}: {exc}")
+            failed_sources.append(
+                {
+                    "id": sid,
+                    "title": spec["title"],
+                    "industry": spec["industry"],
+                    "provider": "oie_thailand",
+                    "error": str(exc),
+                }
+            )
+            if sid in previous_map:
+                preserved = dict(previous_map[sid])
+                preserved["lastError"] = str(exc)
+                oie_series_output.append(preserved)
+                oie_fetched_ids.add(sid)
+
+    all_series_output = oie_series_output + visible_bot_series + all_series_output
 
     # 4. Local MacBook ETL / Bot-Blocked Thai Ministry CSV Drops
-    # Map BOT equivalents so we don't duplicate or nag when BOT API already supplied it
+    # Map BOT/OIE equivalents so we don't duplicate or nag when live official APIs already supplied them
     bot_equivalent = {
         "local_bsi_m": "bot_bsi_m",
         "local_tourist_arrivals_m": "bot_tourist_arrivals_m",
         "local_restaurant_receipts_m": "bot_restaurant_sales_m",
+        "local_mpi_m": "oie_mpi_sa_m",
     }
+    bot_fetched_ids = bot_fetched_ids | oie_fetched_ids
     for spec in LOCAL_DROP_SERIES:
         if bot_equivalent.get(spec["id"]) in bot_fetched_ids:
             continue

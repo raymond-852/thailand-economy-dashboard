@@ -10,12 +10,15 @@ import csv
 import io
 import json
 import os
+import re
 import ssl
 import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -36,6 +39,125 @@ _YAHOO_LOCK = threading.Lock()
 _YAHOO_LAST_TS = 0.0
 _YAHOO_CACHE: dict[str, dict[str, float]] = {}
 _YAHOO_HOST_IDX = 0
+
+_OIE_LOCK = threading.Lock()
+_OIE_BOOK_CACHE: dict[str, dict[str, list[dict[str, Any]]]] = {}
+_OIE_MONTH_MAP = {
+    "JAN": 1, "FEB": 2, "MAR": 3, "APR": 4, "MAY": 5, "JUN": 6,
+    "JUL": 7, "AUG": 8, "SEP": 9, "OCT": 10, "NOV": 11, "DEC": 12,
+}
+
+
+def _xlsx_col_idx(cell_ref: str) -> int:
+    letters = "".join(ch for ch in cell_ref if ch.isalpha())
+    idx = 0
+    for ch in letters:
+        idx = idx * 26 + (ord(ch.upper()) - ord("A") + 1)
+    return idx - 1
+
+
+def _load_oie_workbook(filename: str) -> dict[str, list[dict[str, Any]]]:
+    """
+    Download and parse an official Office of Industrial Economics (OIE) monthly Excel workbook
+    using Python stdlib zipfile + ElementTree (zero external dependencies).
+    Caches parsed rows per workbook for the current ETL run.
+    """
+    with _OIE_LOCK:
+        if filename in _OIE_BOOK_CACHE:
+            return _OIE_BOOK_CACHE[filename]
+
+    url = (
+        "https://www.oie.go.th/assets/portals/1/fileups/2/files/"
+        f"Industrial%20index/indexes_eng/month/{filename}"
+    )
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    raw_bytes: bytes | None = None
+    last_err: Exception | None = None
+    for attempt in range(2):
+        try:
+            with urllib.request.urlopen(req, context=SSL_CONTEXT, timeout=25) as resp:
+                raw_bytes = resp.read()
+                break
+        except Exception as exc:
+            last_err = exc
+            time.sleep(1.5)
+    if raw_bytes is None:
+        raise RuntimeError(f"OIE workbook {filename} failed: {last_err}")
+
+    extracted: dict[str, list[dict[str, Any]]] = {}
+    with zipfile.ZipFile(io.BytesIO(raw_bytes)) as zf:
+        ss: list[str] = []
+        if "xl/sharedStrings.xml" in zf.namelist():
+            sroot = ET.fromstring(zf.read("xl/sharedStrings.xml"))
+            ns = {"s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+            for si in sroot.findall("s:si", ns):
+                ss.append("".join(t.text or "" for t in si.findall(".//s:t", ns)))
+
+        root = ET.fromstring(zf.read("xl/worksheets/sheet1.xml"))
+        ns = {"s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+        rows_by_num: dict[int, dict[int, str]] = {}
+        for r in root.findall(".//s:sheetData/s:row", ns):
+            rnum = int(r.attrib["r"])
+            row_cells: dict[int, str] = {}
+            for c in r.findall("s:c", ns):
+                ci = _xlsx_col_idx(c.attrib["r"])
+                t = c.attrib.get("t")
+                v = c.find("s:v", ns)
+                if v is None or v.text is None:
+                    continue
+                row_cells[ci] = ss[int(v.text)] if t == "s" else v.text
+            rows_by_num[rnum] = row_cells
+
+        r4 = rows_by_num.get(4, {})
+        r5 = rows_by_num.get(5, {})
+        col_to_ym: dict[int, str] = {}
+        cur_year: int | None = None
+        max_col = max(list(r4.keys()) + list(r5.keys()) + [0])
+        for ci in range(max_col + 1):
+            y_txt = str(r4.get(ci, "")).strip()
+            m_yr = re.search(r"(20\d{2})", y_txt)
+            if m_yr:
+                cur_year = int(m_yr.group(1))
+            m_txt = str(r5.get(ci, "")).strip().upper().replace(".", "")[:3]
+            if cur_year and m_txt in _OIE_MONTH_MAP:
+                col_to_ym[ci] = f"{cur_year}-{_OIE_MONTH_MAP[m_txt]:02d}"
+
+        first_date_col = min(col_to_ym.keys()) if col_to_ym else 4
+
+        for rnum, cells in rows_by_num.items():
+            if rnum < 6:
+                continue
+            label_parts = [
+                str(cells.get(c, "")).strip()
+                for c in range(first_date_col)
+                if str(cells.get(c, "")).strip()
+            ]
+            label = " ".join(label_parts)
+            if not label:
+                continue
+            if label.startswith("Integrated Index") or re.match(r"^TSIC\s*:\s*\d{2}\s+", label):
+                pts: list[dict[str, Any]] = []
+                for ci, ym in sorted(col_to_ym.items(), key=lambda x: x[1]):
+                    v_str = str(cells.get(ci, "")).strip()
+                    try:
+                        pts.append({"date": ym, "value": float(v_str)})
+                    except ValueError:
+                        continue
+                if pts:
+                    extracted[label] = pts
+
+    with _OIE_LOCK:
+        _OIE_BOOK_CACHE[filename] = extracted
+    return extracted
+
+
+def fetch_oie_series(filename: str, row_prefix: str) -> list[dict[str, Any]]:
+    """Fetch a specific official series row from an OIE monthly Excel workbook."""
+    book = _load_oie_workbook(filename)
+    for label, pts in book.items():
+        if label.lower().startswith(row_prefix.lower()):
+            return pts
+    return []
 
 
 def http_get(
