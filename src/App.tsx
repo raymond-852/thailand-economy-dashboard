@@ -493,6 +493,7 @@ export default function App() {
                     vitalStats={data.vitalStats}
                     events={activeIndustryEvents}
                     showEvents={showEvents}
+                    onSelectEvent={setSelectedEvent}
                     onOpenBirthsDeathsDetail={() =>
                       setSelectedDetail(getSpecialChartDetail('vital_births_deaths'))
                     }
@@ -510,6 +511,7 @@ export default function App() {
                     viewMode={viewMode}
                     events={activeIndustryEvents}
                     showEvents={showEvents}
+                    onSelectEvent={setSelectedEvent}
                     onOpenDetail={(s) => setSelectedDetail(getSeriesDetail(s))}
                   />
                 ))}
