@@ -245,13 +245,20 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
           data: values,
         };
 
+    const numericVals = values.filter(
+      (v): v is number => v !== null && v !== undefined && !Number.isNaN(v)
+    );
+    const yMinVal = numericVals.length ? Math.min(...numericVals) : 0;
+    const yMaxVal = numericVals.length ? Math.max(...numericVals) : 0;
+    const ySpan = Math.abs(yMaxVal - yMinVal);
+
     const option: echarts.EChartsOption = {
       animationDuration: 350,
       grid: {
         top: 16,
-        right: isCompact ? 8 : 16,
+        right: isCompact ? 14 : 24,
         bottom: isCompact ? 28 : 32,
-        left: isCompact ? 44 : 56,
+        left: isCompact ? 48 : 60,
       },
       tooltip: {
         trigger: 'axis',
@@ -320,8 +327,26 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
           color: '#64748b',
           fontSize: isCompact ? 10 : 11,
           formatter: (val: number) => {
-            if (unitLabel === '%' || unitLabel === 'pp') return `${val}${unitLabel}`;
-            if (Math.abs(val) >= 1000) return `${(val / 1000).toFixed(val % 1000 === 0 ? 0 : 1)}k`;
+            if (unitLabel === '%' || unitLabel === 'pp') {
+              const decimals = ySpan < 1 ? 2 : ySpan < 10 ? 1 : 0;
+              const formatted = Number(val.toFixed(decimals)).toString();
+              return `${formatted}${unitLabel}`;
+            }
+            if (Math.abs(val) >= 1000) {
+              if (ySpan < 30) {
+                return val.toLocaleString('en-US', { maximumFractionDigits: 1 });
+              }
+              if (ySpan < 500) {
+                return `${(val / 1000).toFixed(2)}k`;
+              }
+              return `${(val / 1000).toFixed(val % 1000 === 0 ? 0 : 1)}k`;
+            }
+            if (ySpan < 2) {
+              return val.toFixed(2);
+            }
+            if (ySpan < 15 && !Number.isInteger(val)) {
+              return val.toFixed(1);
+            }
             return `${val}`;
           },
         },
