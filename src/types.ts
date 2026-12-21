@@ -140,6 +140,26 @@ export interface VitalStatsData {
   marriagesDivorces: MarriagesDivorcesRow[];
 }
 
+export interface PolicyEvent {
+  id: string;
+  kind: 'point' | 'period';
+  date?: string; // YYYY-MM for point events
+  startDate?: string; // YYYY-MM for period events
+  endDate?: string; // YYYY-MM for period events
+  shortLabel: string;
+  title: string;
+  category: string;
+  color: string;
+  industries: string[];
+  summary: string;
+  businessImpact: string;
+}
+
+export interface PolicyEventsPayload {
+  description?: string;
+  events: PolicyEvent[];
+}
+
 export interface DashboardPayload {
   meta: {
     title: string;

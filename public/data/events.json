@@ -1,0 +1,159 @@
+{
+  "description": "Curated Thailand economic shocks & government policy timeline highlighted on dashboard charts. Add new items anytime without editing React code.",
+  "events": [
+    {
+      "id": "covid_disruption",
+      "kind": "period",
+      "startDate": "2020-04",
+      "endDate": "2022-06",
+      "shortLabel": "COVID-19",
+      "title": "COVID-19 Border Closure & Pandemic Disruption",
+      "category": "External Shock",
+      "color": "#e11d48",
+      "industries": [
+        "macro",
+        "tourism",
+        "retail",
+        "food_beverage",
+        "manufacturing",
+        "real_estate",
+        "finance",
+        "population_labor"
+      ],
+      "summary": "Thailand closed international borders in April 2020 and maintained phased travel/lockdown restrictions until Thailand Pass was lifted in July 2022.",
+      "businessImpact": "Collapsed inbound tourism and hotel/restaurant receipts, accelerated household debt accumulation, paused NSO monthly labor releases (2021–Jul 2022), and triggered Thailand’s 2021 natural population decline crossover."
+    },
+    {
+      "id": "thailand_reopening",
+      "kind": "point",
+      "date": "2022-07",
+      "shortLabel": "Reopening",
+      "title": "Thailand Pass Lifted — Full Border Reopening",
+      "category": "Tourism Policy",
+      "color": "#0891b2",
+      "industries": ["tourism", "food_beverage", "retail", "macro"],
+      "summary": "Thailand abolished the Thailand Pass and mandatory COVID-19 insurance requirement on July 1, 2022, restoring frictionless international entry.",
+      "businessImpact": "Ignited rapid multi-quarter recovery in foreign tourist arrivals, hotel occupancy, aviation revenue, and tourist-district restaurant and retail sales."
+    },
+    {
+      "id": "bot_responsible_lending",
+      "kind": "point",
+      "date": "2024-01",
+      "shortLabel": "BOT Debt Rules",
+      "title": "BOT Responsible Lending Rules Take Effect",
+      "category": "Financial Regulation",
+      "color": "#be123c",
+      "industries": ["personal_debt", "finance", "retail", "real_estate"],
+      "summary": "Bank of Thailand enforced stricter Responsible Lending guidelines (Jan 2024) requiring tighter debt-service affordability checks and debt restructuring before legal action.",
+      "businessImpact": "Tightened commercial bank approvals for auto hire-purchase, mortgages, and unsecured personal loans—helping curb household debt-to-GDP while dampening domestic auto and mass-market housing sales."
+    },
+    {
+      "id": "ev_35_subsidy",
+      "kind": "point",
+      "date": "2024-01",
+      "shortLabel": "EV 3.5",
+      "title": "Thailand EV 3.5 Subsidy Package Launches",
+      "category": "Industrial Policy",
+      "color": "#059669",
+      "industries": ["manufacturing"],
+      "summary": "Four-year EV 3.5 incentive scheme (2024–2027) took effect in Jan 2024, offering EV purchase subsidies and excise tax cuts tied to local Thai EV manufacturing quotas.",
+      "businessImpact": "Accelerated Chinese EV assembly investment in Thailand while intensifying competitive disruption and utilization pressure across legacy ICE pickup-truck factories."
+    },
+    {
+      "id": "china_visa_free",
+      "kind": "point",
+      "date": "2024-03",
+      "shortLabel": "CN Visa-Free",
+      "title": "Thailand–China Permanent Mutual Visa-Free Agreement",
+      "category": "Tourism Policy",
+      "color": "#0284c7",
+      "industries": ["tourism", "food_beverage"],
+      "summary": "Permanent bilateral visa-free travel between Thailand and China entered into force on March 1, 2024 (up to 30 days per visit).",
+      "businessImpact": "Removed visa friction for Thailand’s largest pre-COVID inbound market, supporting Bangkok/Phuket hotel occupancy, airport passenger throughput, and dining receipts."
+    },
+    {
+      "id": "visa_free_60d",
+      "kind": "point",
+      "date": "2024-07",
+      "shortLabel": "60d Visa-Free",
+      "title": "60-Day Visa-Free Expansion to 93 Countries",
+      "category": "Tourism Policy",
+      "color": "#0d9488",
+      "industries": ["tourism", "food_beverage", "retail", "macro"],
+      "summary": "Effective July 15, 2024, Thailand doubled visa-free stay duration from 30 days to 60 days and expanded eligibility from 57 to 93 countries/territories, alongside launching the Destination Thailand Visa (DTV).",
+      "businessImpact": "Encouraged longer average length of stay, higher per-trip tourist spending, and stronger demand across hotels, mid-term condo rentals, restaurants, and modern retail."
+    },
+    {
+      "id": "cash_handout_p1",
+      "kind": "point",
+      "date": "2024-09",
+      "shortLabel": "฿10k Phase 1",
+      "title": "฿10,000 Cash Stimulus Handout (Phase 1 — 14.5M Recipients)",
+      "category": "Fiscal Stimulus",
+      "color": "#7c3aed",
+      "industries": ["retail", "food_beverage", "macro"],
+      "summary": "Thai government disbursed ~฿145 billion in direct ฿10,000 cash transfers to 14.5 million state welfare cardholders and vulnerable citizens in late September 2024.",
+      "businessImpact": "Provided an immediate short-term lift to Private Consumption (PCI), convenience/modern retail turnover, and everyday food & beverage spending in Q4 2024."
+    },
+    {
+      "id": "bot_rate_cut_cycle",
+      "kind": "point",
+      "date": "2024-10",
+      "shortLabel": "BOT Rate Cut",
+      "title": "Bank of Thailand Begins Policy Rate Cut Cycle",
+      "category": "Monetary Policy",
+      "color": "#4f46e5",
+      "industries": ["finance", "real_estate", "personal_debt", "macro"],
+      "summary": "BOT’s Monetary Policy Committee delivered its first policy rate cut in over 4 years in October 2024 (from 2.50% to 2.25%), initiating an easing cycle to support domestic credit and debt relief.",
+      "businessImpact": "Gradually lowered corporate and household borrowing costs and improved property affordability, while slightly moderating commercial bank net interest margins."
+    },
+    {
+      "id": "cash_handout_p2",
+      "kind": "point",
+      "date": "2025-01",
+      "shortLabel": "฿10k Phase 2",
+      "title": "฿10,000 Cash Stimulus Handout (Phase 2 — Seniors 60+)",
+      "category": "Fiscal Stimulus",
+      "color": "#9333ea",
+      "industries": ["retail", "food_beverage"],
+      "summary": "Second phase disbursed ~฿30 billion in ฿10,000 cash transfers to ~3 million eligible Thai seniors aged 60 and over in January 2025, alongside Easy E-Receipt tax deductions.",
+      "businessImpact": "Supported Q1 2025 retail sales, grocery/pharmacy spending, and dining receipts during the early-year seasonal period."
+    },
+    {
+      "id": "marriage_equality",
+      "kind": "point",
+      "date": "2025-01",
+      "shortLabel": "Equal Marriage",
+      "title": "Thailand Marriage Equality Act Takes Effect",
+      "category": "Social Policy",
+      "color": "#db2777",
+      "industries": ["population_labor"],
+      "summary": "On January 23, 2025, Thailand became the first Southeast Asian nation to legally enact same-sex marriage equality.",
+      "businessImpact": "Lifts legal marriage registrations from 2025 onward, expands joint mortgage/insurance/inheritance rights for couples, and boosts Thailand’s positioning as a global LGBTQ+ wedding and tourism destination."
+    },
+    {
+      "id": "bkk_earthquake",
+      "kind": "point",
+      "date": "2025-03",
+      "shortLabel": "Earthquake",
+      "title": "Myanmar–Bangkok Earthquake Shock",
+      "category": "External Shock",
+      "color": "#d97706",
+      "industries": ["real_estate", "tourism", "macro"],
+      "summary": "A major 7.7-magnitude earthquake centered in Myanmar sent strong tremors across Bangkok and Northern Thailand on March 28, 2025.",
+      "businessImpact": "Temporarily dampened high-rise condominium buyer sentiment (shifting demand toward low-rise housing) and caused a brief dip in short-term tourist bookings and business confidence."
+    },
+    {
+      "id": "us_tariff_shock",
+      "kind": "point",
+      "date": "2025-04",
+      "shortLabel": "US Tariffs",
+      "title": "US Reciprocal Tariff Announcement & Trade Volatility",
+      "category": "Trade Shock",
+      "color": "#ea580c",
+      "industries": ["manufacturing", "macro"],
+      "summary": "US reciprocal tariff announcements in April 2025 introduced heightened trade uncertainty for ASEAN export hubs, including Thailand.",
+      "businessImpact": "Triggered sharp export front-loading in electronics and manufactured goods ahead of tariff deadlines alongside cautious corporate capex and order-book sentiment."
+    }
+  ]
+}

@@ -1,10 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as echarts from 'echarts';
 import { HardDrive, Info } from 'lucide-react';
-import type { VitalStatsData } from '../types';
+import type { PolicyEvent, VitalStatsData } from '../types';
+import { resolvePeriodRange } from '../utils/events';
+
+type NumberedPolicyEvent = PolicyEvent & { badgeIndex: number };
 
 interface VitalStatsCardsProps {
   vitalStats: VitalStatsData;
+  events: NumberedPolicyEvent[];
+  showEvents: boolean;
   onOpenBirthsDeathsDetail: () => void;
   onOpenMarriagesDetail: () => void;
 }
@@ -13,6 +18,8 @@ type BirthDeathMode = 'bySex' | 'total';
 
 export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
   vitalStats,
+  events,
+  showEvents,
   onOpenBirthsDeathsDetail,
   onOpenMarriagesDetail,
 }) => {
@@ -76,6 +83,26 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
     if (!chart || bdRows.length === 0) return;
 
     const years = bdRows.map((r) => r.year);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const covidArea: any[] = [];
+    if (showEvents) {
+      for (const ev of events) {
+        if (ev.kind === 'period') {
+          const r = resolvePeriodRange(ev, years, 'annual');
+          if (r) {
+            covidArea.push([
+              {
+                name: bdCompact ? `#${ev.badgeIndex}` : ev.shortLabel,
+                xAxis: r[0],
+                itemStyle: { color: `${ev.color}14` },
+                label: { show: true, position: 'insideTop', color: ev.color, fontSize: 10, fontWeight: 600 },
+              },
+              { xAxis: r[1] },
+            ]);
+          }
+        }
+      }
+    }
 
     const series: echarts.SeriesOption[] =
       bdMode === 'bySex'
@@ -85,6 +112,7 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
               type: 'bar',
               barMaxWidth: bdCompact ? 9 : 14,
               itemStyle: { color: '#2563eb', borderRadius: [3, 3, 0, 0] },
+              markArea: covidArea.length ? { silent: true, data: covidArea } : undefined,
               data: bdRows.map((r) => Math.round(r.birthsMale / 1000)),
             },
             {
@@ -119,6 +147,7 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
               type: 'bar',
               barMaxWidth: bdCompact ? 12 : 18,
               itemStyle: { color: '#10b981', borderRadius: [3, 3, 0, 0] },
+              markArea: covidArea.length ? { silent: true, data: covidArea } : undefined,
               data: bdRows.map((r) => Math.round(r.birthsTotal / 1000)),
             },
             {
@@ -221,12 +250,34 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
       },
       true
     );
-  }, [bdRows, bdMode, bdCompact]);
+  }, [bdRows, bdMode, bdCompact, events, showEvents]);
 
   // Render Marriages & Divorces chart
   useEffect(() => {
     const chart = mdChartRef.current;
     if (!chart || mdRows.length === 0) return;
+
+    const mdYears = mdRows.map((r) => r.year);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const mdCovidArea: any[] = [];
+    if (showEvents) {
+      for (const ev of events) {
+        if (ev.kind === 'period') {
+          const r = resolvePeriodRange(ev, mdYears, 'annual');
+          if (r) {
+            mdCovidArea.push([
+              {
+                name: mdCompact ? `#${ev.badgeIndex}` : ev.shortLabel,
+                xAxis: r[0],
+                itemStyle: { color: `${ev.color}14` },
+                label: { show: true, position: 'insideTop', color: ev.color, fontSize: 10, fontWeight: 600 },
+              },
+              { xAxis: r[1] },
+            ]);
+          }
+        }
+      }
+    }
 
     chart.setOption(
       {
@@ -291,6 +342,7 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
             type: 'bar',
             barMaxWidth: mdCompact ? 12 : 18,
             itemStyle: { color: '#0d9488', borderRadius: [3, 3, 0, 0] },
+            markArea: mdCovidArea.length ? { silent: true, data: mdCovidArea } : undefined,
             data: mdRows.map((r) => Math.round(r.marriages / 1000)),
           },
           {
@@ -314,7 +366,7 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
       },
       true
     );
-  }, [mdRows, mdCompact]);
+  }, [mdRows, mdCompact, events, showEvents]);
 
   return (
     <>

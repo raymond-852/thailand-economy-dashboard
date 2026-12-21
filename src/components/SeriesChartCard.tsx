@@ -1,19 +1,24 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as echarts from 'echarts';
 import { Cloud, Database, HardDrive, Info } from 'lucide-react';
-import type { SeriesItem, Timeframe, ViewMode } from '../types';
+import type { PolicyEvent, SeriesItem, Timeframe, ViewMode } from '../types';
 import {
   filterByTimeframe,
   formatDelta,
   formatValue,
   getFreshnessStyle,
 } from '../utils/format';
+import { mapEventDateToFrequency, resolvePeriodRange } from '../utils/events';
+
+type NumberedPolicyEvent = PolicyEvent & { badgeIndex: number };
 
 interface SeriesChartCardProps {
   series: SeriesItem;
   accentColor: string;
   timeframe: Timeframe;
   viewMode: ViewMode;
+  events: NumberedPolicyEvent[];
+  showEvents: boolean;
   onOpenDetail: (series: SeriesItem) => void;
 }
 
@@ -22,6 +27,8 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
   accentColor,
   timeframe,
   viewMode,
+  events,
+  showEvents,
   onOpenDetail,
 }) => {
   const chartContainerRef = useRef<HTMLDivElement | null>(null);
@@ -88,28 +95,101 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
     const refLineValue = hasNeutral50 ? 50 : hasReplacement21 ? 2.1 : null;
     const refLineLabel = hasNeutral50 ? '50 Neutral' : hasReplacement21 ? '2.1 Replacement' : '';
 
-    const neutralMarkLine =
-      refLineValue !== null
+    // Build combined markLine data (horizontal reference line + vertical policy event lines)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const markLineData: any[] = [];
+    if (refLineValue !== null) {
+      markLineData.push({
+        yAxis: refLineValue,
+        lineStyle: { color: '#64748b', width: 1.75, type: 'dotted' },
+        label: {
+          show: true,
+          position: 'insideEndTop',
+          formatter: refLineLabel,
+          color: '#475569',
+          fontSize: isCompact ? 10 : 11,
+          fontWeight: 600,
+          backgroundColor: 'rgba(255,255,255,0.88)',
+          padding: [2, 5],
+          borderRadius: 4,
+        },
+      });
+    }
+
+    // Build markArea data for period shocks (e.g., COVID-19 disruption band)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const markAreaData: any[] = [];
+    const dateSet = new Set(dates);
+    const eventsAtDate = new Map<string, NumberedPolicyEvent[]>();
+
+    if (showEvents && events.length > 0 && dates.length > 0) {
+      let placedVertical = 0;
+      for (const ev of events) {
+        if (ev.kind === 'period') {
+          const range = resolvePeriodRange(ev, dates, series.frequency);
+          if (range) {
+            markAreaData.push([
+              {
+                name: isCompact ? `#${ev.badgeIndex}` : ev.shortLabel,
+                xAxis: range[0],
+                itemStyle: { color: `${ev.color}14` },
+                label: {
+                  show: true,
+                  position: 'insideTop',
+                  color: ev.color,
+                  fontSize: isCompact ? 9 : 10,
+                  fontWeight: 600,
+                  padding: [2, 4],
+                },
+              },
+              { xAxis: range[1] },
+            ]);
+          }
+        } else if (ev.kind === 'point' && ev.date) {
+          const mapped = mapEventDateToFrequency(ev.date, series.frequency);
+          if (dateSet.has(mapped)) {
+            const list = eventsAtDate.get(mapped) ?? [];
+            list.push(ev);
+            eventsAtDate.set(mapped, list);
+
+            // Alternate top offset slightly so adjacent monthly policies don't collide
+            const staggerOffset = (placedVertical % 2) * (isCompact ? 14 : 16);
+            placedVertical += 1;
+            markLineData.push({
+              xAxis: mapped,
+              lineStyle: { color: ev.color, width: 1.25, type: 'dashed', opacity: 0.78 },
+              label: {
+                show: true,
+                position: 'insideEndTop',
+                distance: [0, staggerOffset],
+                formatter: isCompact ? `#${ev.badgeIndex}` : ev.shortLabel,
+                color: ev.color,
+                fontSize: isCompact ? 9 : 10,
+                fontWeight: 600,
+                backgroundColor: 'rgba(255,255,255,0.9)',
+                padding: [1, 4],
+                borderRadius: 3,
+              },
+            });
+          }
+        }
+      }
+    }
+
+    const combinedMarkLine =
+      markLineData.length > 0
         ? {
             silent: true,
             symbol: ['none', 'none'],
-            lineStyle: {
-              color: '#64748b',
-              width: 1.75,
-              type: 'dotted' as const,
-            },
-            label: {
-              show: true,
-              position: 'insideEndTop' as const,
-              formatter: refLineLabel,
-              color: '#475569',
-              fontSize: isCompact ? 10 : 11,
-              fontWeight: 600,
-              backgroundColor: 'rgba(255,255,255,0.88)',
-              padding: [2, 5],
-              borderRadius: 4,
-            },
-            data: [{ yAxis: refLineValue }],
+            data: markLineData,
+          }
+        : undefined;
+
+    const combinedMarkArea =
+      markAreaData.length > 0
+        ? {
+            silent: true,
+            data: markAreaData,
           }
         : undefined;
 
@@ -118,7 +198,8 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
           name: viewMode === 'value' ? series.title : viewMode === 'yoy' ? 'YoY Change' : `${popLabel} Change`,
           type: 'bar',
           barMaxWidth: isCompact ? 12 : 20,
-          markLine: neutralMarkLine,
+          markLine: combinedMarkLine,
+          markArea: combinedMarkArea,
           data: values.map((v) => ({
             value: v,
             itemStyle: {
@@ -159,7 +240,8 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
                   ]),
                 }
               : undefined,
-          markLine: neutralMarkLine,
+          markLine: combinedMarkLine,
+          markArea: combinedMarkArea,
           data: values,
         };
 
@@ -190,11 +272,19 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
           const valStr = `${formatValue(obs.value, series.unit)} ${series.unit === '%' ? '' : series.unit}`.trim();
           const yoyStr = formatDelta(obs.yoy, series.isRate);
           const popStr = formatDelta(obs.pop, series.isRate);
+          const hitEvents = eventsAtDate.get(obs.date) ?? [];
+          const eventLines = hitEvents
+            .map(
+              (ev) =>
+                `<div style="margin-top:4px;padding-top:4px;border-top:1px solid rgba(148,163,184,0.25);color:#fde68a;font-size:11px">★ ${ev.title}</div>`
+            )
+            .join('');
           return [
             `<div style="font-weight:600;margin-bottom:4px;color:#e2e8f0">${obs.date}</div>`,
             `<div style="display:flex;justify-content:space-between;gap:14px"><span>Level:</span><strong>${valStr}</strong></div>`,
             `<div style="display:flex;justify-content:space-between;gap:14px"><span>YoY:</span><strong style="color:${(obs.yoy ?? 0) >= 0 ? '#34d399' : '#fb7185'}">${yoyStr}</strong></div>`,
             `<div style="display:flex;justify-content:space-between;gap:14px"><span>${popLabel}:</span><strong style="color:${(obs.pop ?? 0) >= 0 ? '#34d399' : '#fb7185'}">${popStr}</strong></div>`,
+            eventLines,
           ].join('');
         },
       },
@@ -240,7 +330,7 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
     };
 
     chart.setOption(option, true);
-  }, [filteredObs, viewMode, accentColor, series, isCompact]);
+  }, [filteredObs, viewMode, accentColor, series, isCompact, events, showEvents]);
 
   const freshness = getFreshnessStyle(series.freshness);
   const popShort =

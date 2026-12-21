@@ -4,16 +4,18 @@ import {
   AlertCircle,
   Database,
   ExternalLink,
+  Flag,
   HardDrive,
   LayoutGrid,
   RefreshCw,
 } from 'lucide-react';
-import type { DashboardPayload, Timeframe, ViewMode } from './types';
+import type { DashboardPayload, PolicyEvent, PolicyEventsPayload, Timeframe, ViewMode } from './types';
 import {
   formatUtcTimestamp,
   getStatusBadgeClasses,
   getStatusDotColor,
 } from './utils/format';
+import { formatEventDateRange, getIndustryEvents } from './utils/events';
 import { IndustryIcon } from './components/IndustryIcon';
 import { ScorecardGrid } from './components/ScorecardGrid';
 import { SectorComparisonChart } from './components/SectorComparisonChart';
@@ -22,6 +24,7 @@ import { DataPipelineModal } from './components/DataPipelineModal';
 import { PopulationPyramidCard } from './components/PopulationPyramidCard';
 import { VitalStatsCards } from './components/VitalStatsCards';
 import { ChartDetailModal } from './components/ChartDetailModal';
+import { EventDetailModal } from './components/EventDetailModal';
 import {
   getSeriesDetail,
   getSpecialChartDetail,
@@ -43,23 +46,33 @@ const VIEW_MODES: { id: ViewMode; label: string; shortLabel: string }[] = [
 
 export default function App() {
   const [data, setData] = useState<DashboardPayload | null>(null);
+  const [events, setEvents] = useState<PolicyEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const [activeTab, setActiveTab] = useState<string>('overview');
   const [timeframe, setTimeframe] = useState<Timeframe>('5Y');
   const [viewMode, setViewMode] = useState<ViewMode>('value');
+  const [showEvents, setShowEvents] = useState<boolean>(true);
   const [pipelineOpen, setPipelineOpen] = useState(false);
   const [selectedDetail, setSelectedDetail] = useState<IndicatorDetail | null>(null);
+  const [selectedEvent, setSelectedEvent] = useState<PolicyEvent | null>(null);
 
   const loadData = async () => {
     setLoading(true);
     setError(null);
     try {
-      const resp = await fetch('./data/dashboard.json', { cache: 'no-cache' });
-      if (!resp.ok) throw new Error(`Failed to load dashboard data (${resp.status})`);
-      const json: DashboardPayload = await resp.json();
+      const [dashResp, evResp] = await Promise.all([
+        fetch('./data/dashboard.json', { cache: 'no-cache' }),
+        fetch('./data/events.json', { cache: 'no-cache' }).catch(() => null),
+      ]);
+      if (!dashResp.ok) throw new Error(`Failed to load dashboard data (${dashResp.status})`);
+      const json: DashboardPayload = await dashResp.json();
       setData(json);
+      if (evResp && evResp.ok) {
+        const evJson: PolicyEventsPayload = await evResp.json();
+        setEvents(evJson.events ?? []);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load dashboard dataset');
     } finally {
@@ -90,6 +103,11 @@ export default function App() {
     if (!data || activeTab === 'overview') return [];
     return data.localConnectors.filter((c) => c.industry === activeTab && !c.active);
   }, [data, activeTab]);
+
+  const activeIndustryEvents = useMemo(() => {
+    if (activeTab === 'overview') return [];
+    return getIndustryEvents(events, activeTab);
+  }, [events, activeTab]);
 
   const handleSelectIndustry = (industryId: string) => {
     setActiveTab(industryId);
@@ -360,8 +378,8 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* View Mode Segmented Control */}
-                  <div className="flex items-center gap-2">
+                  {/* View Mode + Policy Events Toggle */}
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-semibold text-slate-500">View:</span>
                     <div className="inline-flex flex-1 rounded-xl bg-slate-100 p-1 sm:flex-initial">
                       {VIEW_MODES.map((vm) => (
@@ -380,8 +398,53 @@ export default function App() {
                         </button>
                       ))}
                     </div>
+
+                    {activeIndustryEvents.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setShowEvents((v) => !v)}
+                        className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all ${
+                          showEvents
+                            ? 'border-amber-200 bg-amber-50 text-amber-800 shadow-2xs'
+                            : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'
+                        }`}
+                        title="Toggle Thailand government policy & shock highlights on charts"
+                      >
+                        <Flag className="h-3.5 w-3.5" />
+                        <span>Events: {showEvents ? 'ON' : 'OFF'}</span>
+                      </button>
+                    )}
                   </div>
                 </div>
+
+                {/* Tappable Policy & Special Event Pills Strip */}
+                {showEvents && activeIndustryEvents.length > 0 && (
+                  <div className="mt-3 border-t border-slate-100 pt-3">
+                    <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                      <Flag className="h-3 w-3 text-amber-500" />
+                      <span>Highlighted Policies &amp; Events (tap for business impact)</span>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {activeIndustryEvents.map((ev) => (
+                        <button
+                          key={ev.id}
+                          type="button"
+                          onClick={() => setSelectedEvent(ev)}
+                          className="inline-flex min-h-[30px] items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50/80 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition-all hover:border-slate-300 hover:bg-white hover:shadow-2xs active:scale-[0.99]"
+                        >
+                          <span
+                            className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-sm px-1 text-[10px] font-bold text-white"
+                            style={{ backgroundColor: ev.color }}
+                          >
+                            #{ev.badgeIndex}
+                          </span>
+                          <span className="text-slate-900">{ev.shortLabel}</span>
+                          <span className="text-slate-400">({formatEventDateRange(ev)})</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </section>
 
               {/* Optional Local ETL Connector Notice for this Industry (e.g. Restaurant Receipts on F&B) */}
@@ -428,6 +491,8 @@ export default function App() {
                 {activeIndustry.id === 'population_labor' && data.vitalStats && (
                   <VitalStatsCards
                     vitalStats={data.vitalStats}
+                    events={activeIndustryEvents}
+                    showEvents={showEvents}
                     onOpenBirthsDeathsDetail={() =>
                       setSelectedDetail(getSpecialChartDetail('vital_births_deaths'))
                     }
@@ -443,6 +508,8 @@ export default function App() {
                     accentColor={activeIndustry.accent}
                     timeframe={timeframe}
                     viewMode={viewMode}
+                    events={activeIndustryEvents}
+                    showEvents={showEvents}
                     onOpenDetail={(s) => setSelectedDetail(getSeriesDetail(s))}
                   />
                 ))}
@@ -475,6 +542,12 @@ export default function App() {
       <ChartDetailModal
         detail={selectedDetail}
         onClose={() => setSelectedDetail(null)}
+      />
+
+      {/* Thailand Policy / Special Event Detail Modal */}
+      <EventDetailModal
+        event={selectedEvent}
+        onClose={() => setSelectedEvent(null)}
       />
     </div>
   );
