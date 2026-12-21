@@ -1,19 +1,9 @@
 {
-  "generatedAt": "2026-12-20T16:51:54Z",
-  "runMode": "local",
+  "generatedAt": "2026-12-21T08:27:29Z",
+  "runMode": "cloud",
   "botApiEnabled": true,
   "seriesCount": 86,
   "newDataUpdates": [
-    "Seniors Population Share (Age 65+) -> 2025",
-    "Working-Age Population Share (Age 15\u201364) -> 2025",
-    "Youth Population Share (Age 0\u201314) -> 2025",
-    "Total Fertility Rate (Births per Woman) -> 2024",
-    "Male Adult Mortality Rate (Age 15\u201360) -> 2024",
-    "Female Adult Mortality Rate (Age 15\u201360) -> 2024",
-    "Male Life Expectancy at Birth -> 2024",
-    "Female Life Expectancy at Birth -> 2024",
-    "Female Labor Force Participation Rate -> 2025",
-    "Male Labor Force Participation Rate -> 2025",
     "Non-Agriculture Employment (Helper) -> 2026-10",
     "Too Old / Incapable Out of Workforce (Helper) -> 2026-10"
   ],
