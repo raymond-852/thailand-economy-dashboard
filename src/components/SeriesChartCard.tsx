@@ -252,10 +252,21 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
     const yMaxVal = numericVals.length ? Math.max(...numericVals) : 0;
     const ySpan = Math.abs(yMaxVal - yMinVal);
 
+    const yAxisTitle =
+      viewMode === 'value'
+        ? series.unit
+        : viewMode === 'yoy'
+          ? series.isRate
+            ? 'YoY Change (pp)'
+            : 'YoY % Change'
+          : series.isRate
+            ? `${popLabel} Change (pp)`
+            : `${popLabel} % Change`;
+
     const option: echarts.EChartsOption = {
       animationDuration: 350,
       grid: {
-        top: 16,
+        top: 30,
         right: isCompact ? 14 : 24,
         bottom: isCompact ? 28 : 32,
         left: isCompact ? 48 : 60,
@@ -310,6 +321,16 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
       },
       yAxis: {
         type: 'value',
+        name: yAxisTitle,
+        nameLocation: 'end',
+        nameGap: 10,
+        nameTextStyle: {
+          align: 'left',
+          color: '#475569',
+          fontSize: isCompact ? 10 : 11,
+          fontWeight: 600,
+          padding: [0, 0, 0, -6],
+        },
         scale: !isBar,
         min: hasNeutral50
           ? (v) => Math.floor(Math.min(v.min, 48))
@@ -377,6 +398,17 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
           ? 'text-emerald-600'
           : 'text-rose-600';
 
+  const popColor =
+    series.latestPop === null
+      ? 'text-slate-500'
+      : series.polarity === 'lower_better'
+        ? series.latestPop <= 0
+          ? 'text-emerald-600'
+          : 'text-rose-600'
+        : series.latestPop >= 0
+          ? 'text-emerald-600'
+          : 'text-rose-600';
+
   const OriginIcon =
     series.origin === 'Local ETL'
       ? HardDrive
@@ -408,15 +440,29 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
           <div className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
             {displayLatest}
           </div>
-          <div className="flex items-center gap-2 text-xs font-semibold">
-            <span className={yoyColor}>
+          <div className="flex flex-wrap items-center justify-end gap-1.5 text-xs font-semibold">
+            <span
+              className={`${yoyColor} ${
+                viewMode === 'yoy'
+                  ? 'rounded-md bg-white px-1.5 py-0.5 shadow-2xs ring-1 ring-slate-200/90'
+                  : viewMode === 'pop'
+                    ? 'hidden sm:inline'
+                    : ''
+              }`}
+            >
               YoY {formatDelta(series.latestYoy, series.isRate)}
             </span>
             {series.latestPop !== null && (
               <span className="hidden text-slate-400 sm:inline">·</span>
             )}
             {series.latestPop !== null && (
-              <span className="hidden text-slate-500 sm:inline">
+              <span
+                className={`${
+                  viewMode === 'pop'
+                    ? `${popColor} rounded-md bg-white px-1.5 py-0.5 shadow-2xs ring-1 ring-slate-200/90`
+                    : 'hidden text-slate-500 sm:inline'
+                }`}
+              >
                 {popShort} {formatDelta(series.latestPop, series.isRate)}
               </span>
             )}
