@@ -199,15 +199,15 @@ export default function App() {
             </div>
           </div>
 
-          {/* Horizontally scrollable Industry Navigation Tabs (Mobile / iPad / Notebook) */}
+          {/* Industry Navigation Tabs: touch-scroll on Mobile/iPad, full single-row (with clean wrap fallback) on Notebook */}
           <nav
             aria-label="Industry Navigation"
-            className="no-scrollbar -mx-3.5 flex items-center gap-1.5 overflow-x-auto px-3.5 pb-2.5 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0"
+            className="no-scrollbar -mx-3.5 flex items-center gap-1.5 overflow-x-auto px-3.5 pb-2.5 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0"
           >
             <button
               type="button"
               onClick={() => handleSelectIndustry('overview')}
-              className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm ${
+              className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
                 activeTab === 'overview'
                   ? 'bg-slate-900 text-white shadow-xs'
                   : 'bg-slate-100/80 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
@@ -225,7 +225,7 @@ export default function App() {
                   key={ind.id}
                   type="button"
                   onClick={() => handleSelectIndustry(ind.id)}
-                  className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm ${
+                  className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition-all ${
                     isActive
                       ? 'text-white shadow-xs'
                       : 'bg-slate-100/80 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
