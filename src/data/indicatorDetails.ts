@@ -174,6 +174,16 @@ const DETAILS_BY_ID: Record<string, RawDetailSpec> = {
       'Measures true export price competitiveness. A rising REER (stronger real Baht) makes Thai exports and tourism relatively more expensive vs. regional rivals like Vietnam, Malaysia, and Japan.',
     seriesCode: 'BIS WS_EER (M.R.B.TH)',
   },
+  bot_set_index_m: {
+    whatItMeasures:
+      'Market-capitalization-weighted composite index of all common stocks listed on the main board of the Stock Exchange of Thailand (SET).',
+    calculationMethod:
+      'Computed as current total market capitalization of all SET common stocks divided by adjusted base-date market capitalization (April 30, 1975 = 100), published monthly via the Bank of Thailand.',
+    formula: 'SET Index = (Current Market Cap / Base Market Cap) × 100',
+    businessImplication:
+      'Serves as a forward-looking barometer of Thai corporate earnings expectations, foreign institutional capital flows, and domestic investor confidence.',
+    seriesCode: 'BOT EILEIM00013 (SET Index)',
+  },
   macro_set_index_m: {
     whatItMeasures:
       'Market-capitalization-weighted composite index of all common stocks listed on the main board of the Stock Exchange of Thailand (SET).',

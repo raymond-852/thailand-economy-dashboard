@@ -1,12 +1,12 @@
 {
   "meta": {
     "title": "Thailand Economy & Industry Business Prospects",
-    "generatedAt": "2026-12-21T08:27:29Z",
-    "runMode": "cloud",
+    "generatedAt": "2026-12-21T09:26:44Z",
+    "runMode": "local",
     "botApiEnabled": true,
     "totalSeries": 86,
     "totalIndustries": 9,
-    "overallScore": 0.21,
+    "overallScore": 0.42,
     "overallStatus": "Stable",
     "statusCounts": {
       "expanding": 4,
@@ -99,7 +99,7 @@
       "accent": "#2563eb",
       "description": "Core macroeconomic pulse, inflation trajectory, FX competitiveness, and broad SET equity sentiment.",
       "status": "Contracting",
-      "prospectScore": -5.03,
+      "prospectScore": -3.14,
       "seriesCount": 9,
       "primaryKpi": {
         "seriesId": "bot_bsi_m",
@@ -179,7 +179,7 @@
       "accent": "#0891b2",
       "description": "Inbound travel receipts, air transport revenue, leisure pricing, and listed hotel/airport operators.",
       "status": "Expanding",
-      "prospectScore": 5.08,
+      "prospectScore": 5.09,
       "seriesCount": 6,
       "primaryKpi": {
         "seriesId": "bot_tourist_arrivals_m",
@@ -339,7 +339,7 @@
       "accent": "#ea580c",
       "description": "Food & beverage inflation, restaurant receipts (local/BOT), listed restaurant chains, and F&B producers.",
       "status": "Expanding",
-      "prospectScore": 5.11,
+      "prospectScore": 5.07,
       "seriesCount": 8,
       "primaryKpi": {
         "seriesId": "bot_restaurant_sales_m",
@@ -419,7 +419,7 @@
       "accent": "#059669",
       "description": "Merchandise exports, trade balance, corporate capital investment (GFCF), and industrial exporters.",
       "status": "Expanding",
-      "prospectScore": 2.08,
+      "prospectScore": 2.11,
       "seriesCount": 13,
       "primaryKpi": {
         "seriesId": "oie_mpi_sa_m",
@@ -499,7 +499,7 @@
       "accent": "#d97706",
       "description": "Real & nominal residential property prices, housing cost inflation, and property/construction developers.",
       "status": "Contracting",
-      "prospectScore": -2.82,
+      "prospectScore": -2.83,
       "seriesCount": 7,
       "primaryKpi": {
         "seriesId": "bot_construction_inv_m",
@@ -649,7 +649,7 @@
           "value": 2.9
         }
       ],
-      "takeaway": "Positive corporate momentum led by Thai Commercial Banks Prospect Index (+27.2% YoY)."
+      "takeaway": "Positive corporate momentum led by Thai Commercial Banks Prospect Index (+27.4% YoY)."
     },
     {
       "industryId": "personal_debt",
@@ -821,7 +821,7 @@
       "unit": "Index (2021=100)",
       "frequency": "monthly",
       "sourceName": "Office of Industrial Economics (OIE Thailand)",
-      "origin": "Cloud API",
+      "origin": "Local ETL",
       "polarity": "higher_better",
       "weight": 1.9,
       "chartType": "area",
@@ -831,7 +831,7 @@
       "latestYoy": 1.01,
       "latestPop": 0.16,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -1264,7 +1264,7 @@
       "unit": "%",
       "frequency": "monthly",
       "sourceName": "Office of Industrial Economics (OIE Thailand)",
-      "origin": "Cloud API",
+      "origin": "Local ETL",
       "polarity": "higher_better",
       "weight": 1.7,
       "chartType": "area",
@@ -1274,7 +1274,7 @@
       "latestYoy": -1.74,
       "latestPop": -1.54,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -1707,7 +1707,7 @@
       "unit": "Index (2021=100)",
       "frequency": "monthly",
       "sourceName": "Office of Industrial Economics (OIE Thailand)",
-      "origin": "Cloud API",
+      "origin": "Local ETL",
       "polarity": "higher_better",
       "weight": 1.4,
       "chartType": "line",
@@ -1717,7 +1717,7 @@
       "latestYoy": 2.26,
       "latestPop": -2.3,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -2150,7 +2150,7 @@
       "unit": "Index (2021=100)",
       "frequency": "monthly",
       "sourceName": "Office of Industrial Economics (OIE Thailand)",
-      "origin": "Cloud API",
+      "origin": "Local ETL",
       "polarity": "lower_better",
       "weight": 1.0,
       "chartType": "line",
@@ -2160,7 +2160,7 @@
       "latestYoy": 4.14,
       "latestPop": -0.92,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -2593,7 +2593,7 @@
       "unit": "Index (2021=100)",
       "frequency": "monthly",
       "sourceName": "Office of Industrial Economics (OIE Thailand)",
-      "origin": "Cloud API",
+      "origin": "Local ETL",
       "polarity": "higher_better",
       "weight": 1.5,
       "chartType": "area",
@@ -2603,7 +2603,7 @@
       "latestYoy": 10.54,
       "latestPop": -12.36,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -3036,7 +3036,7 @@
       "unit": "Index (2021=100)",
       "frequency": "monthly",
       "sourceName": "Office of Industrial Economics (OIE Thailand)",
-      "origin": "Cloud API",
+      "origin": "Local ETL",
       "polarity": "higher_better",
       "weight": 1.5,
       "chartType": "bar",
@@ -3046,7 +3046,7 @@
       "latestYoy": -33.55,
       "latestPop": -27.26,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -3479,7 +3479,7 @@
       "unit": "%",
       "frequency": "monthly",
       "sourceName": "Office of Industrial Economics (OIE Thailand)",
-      "origin": "Cloud API",
+      "origin": "Local ETL",
       "polarity": "higher_better",
       "weight": 1.2,
       "chartType": "line",
@@ -3489,7 +3489,7 @@
       "latestYoy": -18.08,
       "latestPop": -13.21,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -3922,7 +3922,7 @@
       "unit": "Index (2021=100)",
       "frequency": "monthly",
       "sourceName": "Office of Industrial Economics (OIE Thailand)",
-      "origin": "Cloud API",
+      "origin": "Local ETL",
       "polarity": "higher_better",
       "weight": 1.5,
       "chartType": "area",
@@ -3932,7 +3932,7 @@
       "latestYoy": 4.8,
       "latestPop": 1.11,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -4365,7 +4365,7 @@
       "unit": "Index (2021=100)",
       "frequency": "monthly",
       "sourceName": "Office of Industrial Economics (OIE Thailand)",
-      "origin": "Cloud API",
+      "origin": "Local ETL",
       "polarity": "higher_better",
       "weight": 1.3,
       "chartType": "bar",
@@ -4375,7 +4375,7 @@
       "latestYoy": -2.39,
       "latestPop": 4.29,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -4808,7 +4808,7 @@
       "unit": "Index (2021=100)",
       "frequency": "monthly",
       "sourceName": "Office of Industrial Economics (OIE Thailand)",
-      "origin": "Cloud API",
+      "origin": "Local ETL",
       "polarity": "higher_better",
       "weight": 1.4,
       "chartType": "area",
@@ -4818,7 +4818,7 @@
       "latestYoy": -7.44,
       "latestPop": 0.26,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -5261,7 +5261,7 @@
       "latestYoy": -4.78,
       "latestPop": 5.18,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -6142,7 +6142,7 @@
       "latestYoy": -4.45,
       "latestPop": 3.53,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -7023,7 +7023,7 @@
       "latestYoy": -0.01,
       "latestPop": -0.31,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -7898,7 +7898,7 @@
       "latestYoy": -13.8,
       "latestPop": -0.69,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -8684,6 +8684,881 @@
       ]
     },
     {
+      "id": "bot_set_index_m",
+      "industry": "macro",
+      "title": "SET Composite Index",
+      "subtitle": "Broad Thai corporate equity benchmark (official BOT / SET monthly close)",
+      "unit": "Points",
+      "frequency": "monthly",
+      "sourceName": "Bank of Thailand / SET",
+      "origin": "BOT Open API",
+      "polarity": "higher_better",
+      "weight": 1.2,
+      "chartType": "area",
+      "isRate": false,
+      "latestDate": "2026-10",
+      "latestValue": 1414.44,
+      "latestYoy": 8.01,
+      "latestPop": -9.27,
+      "freshness": "fresh",
+      "updatedAt": "2026-12-21T09:26:44Z",
+      "constituents": [],
+      "observations": [
+        {
+          "date": "2015-01",
+          "value": 1581.25,
+          "yoy": null,
+          "pop": null
+        },
+        {
+          "date": "2015-02",
+          "value": 1587.01,
+          "yoy": null,
+          "pop": 0.36
+        },
+        {
+          "date": "2015-03",
+          "value": 1505.94,
+          "yoy": null,
+          "pop": -5.11
+        },
+        {
+          "date": "2015-04",
+          "value": 1526.74,
+          "yoy": null,
+          "pop": 1.38
+        },
+        {
+          "date": "2015-05",
+          "value": 1496.05,
+          "yoy": null,
+          "pop": -2.01
+        },
+        {
+          "date": "2015-06",
+          "value": 1504.55,
+          "yoy": null,
+          "pop": 0.57
+        },
+        {
+          "date": "2015-07",
+          "value": 1440.12,
+          "yoy": null,
+          "pop": -4.28
+        },
+        {
+          "date": "2015-08",
+          "value": 1382.41,
+          "yoy": null,
+          "pop": -4.01
+        },
+        {
+          "date": "2015-09",
+          "value": 1349.0,
+          "yoy": null,
+          "pop": -2.42
+        },
+        {
+          "date": "2015-10",
+          "value": 1394.94,
+          "yoy": null,
+          "pop": 3.41
+        },
+        {
+          "date": "2015-11",
+          "value": 1359.7,
+          "yoy": null,
+          "pop": -2.53
+        },
+        {
+          "date": "2015-12",
+          "value": 1288.02,
+          "yoy": null,
+          "pop": -5.27
+        },
+        {
+          "date": "2016-01",
+          "value": 1300.98,
+          "yoy": -17.72,
+          "pop": 1.01
+        },
+        {
+          "date": "2016-02",
+          "value": 1332.37,
+          "yoy": -16.05,
+          "pop": 2.41
+        },
+        {
+          "date": "2016-03",
+          "value": 1407.7,
+          "yoy": -6.52,
+          "pop": 5.65
+        },
+        {
+          "date": "2016-04",
+          "value": 1404.61,
+          "yoy": -8.0,
+          "pop": -0.22
+        },
+        {
+          "date": "2016-05",
+          "value": 1424.28,
+          "yoy": -4.8,
+          "pop": 1.4
+        },
+        {
+          "date": "2016-06",
+          "value": 1444.99,
+          "yoy": -3.96,
+          "pop": 1.45
+        },
+        {
+          "date": "2016-07",
+          "value": 1524.07,
+          "yoy": 5.83,
+          "pop": 5.47
+        },
+        {
+          "date": "2016-08",
+          "value": 1548.44,
+          "yoy": 12.01,
+          "pop": 1.6
+        },
+        {
+          "date": "2016-09",
+          "value": 1483.21,
+          "yoy": 9.95,
+          "pop": -4.21
+        },
+        {
+          "date": "2016-10",
+          "value": 1495.72,
+          "yoy": 7.22,
+          "pop": 0.84
+        },
+        {
+          "date": "2016-11",
+          "value": 1510.24,
+          "yoy": 11.07,
+          "pop": 0.97
+        },
+        {
+          "date": "2016-12",
+          "value": 1542.94,
+          "yoy": 19.79,
+          "pop": 2.17
+        },
+        {
+          "date": "2017-01",
+          "value": 1577.31,
+          "yoy": 21.24,
+          "pop": 2.23
+        },
+        {
+          "date": "2017-02",
+          "value": 1559.56,
+          "yoy": 17.05,
+          "pop": -1.13
+        },
+        {
+          "date": "2017-03",
+          "value": 1575.11,
+          "yoy": 11.89,
+          "pop": 1.0
+        },
+        {
+          "date": "2017-04",
+          "value": 1566.32,
+          "yoy": 11.51,
+          "pop": -0.56
+        },
+        {
+          "date": "2017-05",
+          "value": 1561.66,
+          "yoy": 9.65,
+          "pop": -0.3
+        },
+        {
+          "date": "2017-06",
+          "value": 1574.74,
+          "yoy": 8.98,
+          "pop": 0.84
+        },
+        {
+          "date": "2017-07",
+          "value": 1576.08,
+          "yoy": 3.41,
+          "pop": 0.09
+        },
+        {
+          "date": "2017-08",
+          "value": 1616.16,
+          "yoy": 4.37,
+          "pop": 2.54
+        },
+        {
+          "date": "2017-09",
+          "value": 1673.16,
+          "yoy": 12.81,
+          "pop": 3.53
+        },
+        {
+          "date": "2017-10",
+          "value": 1721.37,
+          "yoy": 15.09,
+          "pop": 2.88
+        },
+        {
+          "date": "2017-11",
+          "value": 1697.39,
+          "yoy": 12.39,
+          "pop": -1.39
+        },
+        {
+          "date": "2017-12",
+          "value": 1753.71,
+          "yoy": 13.66,
+          "pop": 3.32
+        },
+        {
+          "date": "2018-01",
+          "value": 1826.86,
+          "yoy": 15.82,
+          "pop": 4.17
+        },
+        {
+          "date": "2018-02",
+          "value": 1830.13,
+          "yoy": 17.35,
+          "pop": 0.18
+        },
+        {
+          "date": "2018-03",
+          "value": 1776.26,
+          "yoy": 12.77,
+          "pop": -2.94
+        },
+        {
+          "date": "2018-04",
+          "value": 1780.11,
+          "yoy": 13.65,
+          "pop": 0.22
+        },
+        {
+          "date": "2018-05",
+          "value": 1726.97,
+          "yoy": 10.59,
+          "pop": -2.99
+        },
+        {
+          "date": "2018-06",
+          "value": 1595.58,
+          "yoy": 1.32,
+          "pop": -7.61
+        },
+        {
+          "date": "2018-07",
+          "value": 1701.79,
+          "yoy": 7.98,
+          "pop": 6.66
+        },
+        {
+          "date": "2018-08",
+          "value": 1721.58,
+          "yoy": 6.52,
+          "pop": 1.16
+        },
+        {
+          "date": "2018-09",
+          "value": 1756.41,
+          "yoy": 4.98,
+          "pop": 2.02
+        },
+        {
+          "date": "2018-10",
+          "value": 1669.09,
+          "yoy": -3.04,
+          "pop": -4.97
+        },
+        {
+          "date": "2018-11",
+          "value": 1641.8,
+          "yoy": -3.28,
+          "pop": -1.64
+        },
+        {
+          "date": "2018-12",
+          "value": 1563.88,
+          "yoy": -10.82,
+          "pop": -4.75
+        },
+        {
+          "date": "2019-01",
+          "value": 1641.73,
+          "yoy": -10.13,
+          "pop": 4.98
+        },
+        {
+          "date": "2019-02",
+          "value": 1653.48,
+          "yoy": -9.65,
+          "pop": 0.72
+        },
+        {
+          "date": "2019-03",
+          "value": 1638.65,
+          "yoy": -7.75,
+          "pop": -0.9
+        },
+        {
+          "date": "2019-04",
+          "value": 1673.52,
+          "yoy": -5.99,
+          "pop": 2.13
+        },
+        {
+          "date": "2019-05",
+          "value": 1620.22,
+          "yoy": -6.18,
+          "pop": -3.18
+        },
+        {
+          "date": "2019-06",
+          "value": 1730.34,
+          "yoy": 8.45,
+          "pop": 6.8
+        },
+        {
+          "date": "2019-07",
+          "value": 1711.97,
+          "yoy": 0.6,
+          "pop": -1.06
+        },
+        {
+          "date": "2019-08",
+          "value": 1654.92,
+          "yoy": -3.87,
+          "pop": -3.33
+        },
+        {
+          "date": "2019-09",
+          "value": 1637.22,
+          "yoy": -6.79,
+          "pop": -1.07
+        },
+        {
+          "date": "2019-10",
+          "value": 1601.49,
+          "yoy": -4.05,
+          "pop": -2.18
+        },
+        {
+          "date": "2019-11",
+          "value": 1590.59,
+          "yoy": -3.12,
+          "pop": -0.68
+        },
+        {
+          "date": "2019-12",
+          "value": 1579.84,
+          "yoy": 1.02,
+          "pop": -0.68
+        },
+        {
+          "date": "2020-01",
+          "value": 1514.14,
+          "yoy": -7.77,
+          "pop": -4.16
+        },
+        {
+          "date": "2020-02",
+          "value": 1340.52,
+          "yoy": -18.93,
+          "pop": -11.47
+        },
+        {
+          "date": "2020-03",
+          "value": 1125.86,
+          "yoy": -31.29,
+          "pop": -16.01
+        },
+        {
+          "date": "2020-04",
+          "value": 1301.66,
+          "yoy": -22.22,
+          "pop": 15.61
+        },
+        {
+          "date": "2020-05",
+          "value": 1342.85,
+          "yoy": -17.12,
+          "pop": 3.16
+        },
+        {
+          "date": "2020-06",
+          "value": 1339.03,
+          "yoy": -22.61,
+          "pop": -0.28
+        },
+        {
+          "date": "2020-07",
+          "value": 1328.53,
+          "yoy": -22.4,
+          "pop": -0.78
+        },
+        {
+          "date": "2020-08",
+          "value": 1310.66,
+          "yoy": -20.8,
+          "pop": -1.35
+        },
+        {
+          "date": "2020-09",
+          "value": 1237.04,
+          "yoy": -24.44,
+          "pop": -5.62
+        },
+        {
+          "date": "2020-10",
+          "value": 1194.95,
+          "yoy": -25.39,
+          "pop": -3.4
+        },
+        {
+          "date": "2020-11",
+          "value": 1408.31,
+          "yoy": -11.46,
+          "pop": 17.86
+        },
+        {
+          "date": "2020-12",
+          "value": 1449.35,
+          "yoy": -8.26,
+          "pop": 2.91
+        },
+        {
+          "date": "2021-01",
+          "value": 1466.98,
+          "yoy": -3.11,
+          "pop": 1.22
+        },
+        {
+          "date": "2021-02",
+          "value": 1496.78,
+          "yoy": 11.66,
+          "pop": 2.03
+        },
+        {
+          "date": "2021-03",
+          "value": 1587.21,
+          "yoy": 40.98,
+          "pop": 6.04
+        },
+        {
+          "date": "2021-04",
+          "value": 1583.13,
+          "yoy": 21.62,
+          "pop": -0.26
+        },
+        {
+          "date": "2021-05",
+          "value": 1593.59,
+          "yoy": 18.67,
+          "pop": 0.66
+        },
+        {
+          "date": "2021-06",
+          "value": 1587.79,
+          "yoy": 18.58,
+          "pop": -0.36
+        },
+        {
+          "date": "2021-07",
+          "value": 1521.92,
+          "yoy": 14.56,
+          "pop": -4.15
+        },
+        {
+          "date": "2021-08",
+          "value": 1638.75,
+          "yoy": 25.03,
+          "pop": 7.68
+        },
+        {
+          "date": "2021-09",
+          "value": 1605.68,
+          "yoy": 29.8,
+          "pop": -2.02
+        },
+        {
+          "date": "2021-10",
+          "value": 1623.43,
+          "yoy": 35.86,
+          "pop": 1.11
+        },
+        {
+          "date": "2021-11",
+          "value": 1568.69,
+          "yoy": 11.39,
+          "pop": -3.37
+        },
+        {
+          "date": "2021-12",
+          "value": 1657.62,
+          "yoy": 14.37,
+          "pop": 5.67
+        },
+        {
+          "date": "2022-01",
+          "value": 1648.81,
+          "yoy": 12.39,
+          "pop": -0.53
+        },
+        {
+          "date": "2022-02",
+          "value": 1685.18,
+          "yoy": 12.59,
+          "pop": 2.21
+        },
+        {
+          "date": "2022-03",
+          "value": 1695.24,
+          "yoy": 6.81,
+          "pop": 0.6
+        },
+        {
+          "date": "2022-04",
+          "value": 1667.44,
+          "yoy": 5.33,
+          "pop": -1.64
+        },
+        {
+          "date": "2022-05",
+          "value": 1663.41,
+          "yoy": 4.38,
+          "pop": -0.24
+        },
+        {
+          "date": "2022-06",
+          "value": 1568.33,
+          "yoy": -1.23,
+          "pop": -5.72
+        },
+        {
+          "date": "2022-07",
+          "value": 1576.41,
+          "yoy": 3.58,
+          "pop": 0.52
+        },
+        {
+          "date": "2022-08",
+          "value": 1638.93,
+          "yoy": 0.01,
+          "pop": 3.97
+        },
+        {
+          "date": "2022-09",
+          "value": 1589.51,
+          "yoy": -1.01,
+          "pop": -3.02
+        },
+        {
+          "date": "2022-10",
+          "value": 1608.76,
+          "yoy": -0.9,
+          "pop": 1.21
+        },
+        {
+          "date": "2022-11",
+          "value": 1635.36,
+          "yoy": 4.25,
+          "pop": 1.65
+        },
+        {
+          "date": "2022-12",
+          "value": 1668.66,
+          "yoy": 0.67,
+          "pop": 2.04
+        },
+        {
+          "date": "2023-01",
+          "value": 1671.46,
+          "yoy": 1.37,
+          "pop": 0.17
+        },
+        {
+          "date": "2023-02",
+          "value": 1622.35,
+          "yoy": -3.73,
+          "pop": -2.94
+        },
+        {
+          "date": "2023-03",
+          "value": 1609.17,
+          "yoy": -5.08,
+          "pop": -0.81
+        },
+        {
+          "date": "2023-04",
+          "value": 1529.12,
+          "yoy": -8.3,
+          "pop": -4.97
+        },
+        {
+          "date": "2023-05",
+          "value": 1533.54,
+          "yoy": -7.81,
+          "pop": 0.29
+        },
+        {
+          "date": "2023-06",
+          "value": 1503.1,
+          "yoy": -4.16,
+          "pop": -1.98
+        },
+        {
+          "date": "2023-07",
+          "value": 1556.06,
+          "yoy": -1.29,
+          "pop": 3.52
+        },
+        {
+          "date": "2023-08",
+          "value": 1565.94,
+          "yoy": -4.45,
+          "pop": 0.63
+        },
+        {
+          "date": "2023-09",
+          "value": 1471.43,
+          "yoy": -7.43,
+          "pop": -6.04
+        },
+        {
+          "date": "2023-10",
+          "value": 1381.83,
+          "yoy": -14.11,
+          "pop": -6.09
+        },
+        {
+          "date": "2023-11",
+          "value": 1380.18,
+          "yoy": -15.6,
+          "pop": -0.12
+        },
+        {
+          "date": "2023-12",
+          "value": 1415.85,
+          "yoy": -15.15,
+          "pop": 2.58
+        },
+        {
+          "date": "2024-01",
+          "value": 1364.52,
+          "yoy": -18.36,
+          "pop": -3.63
+        },
+        {
+          "date": "2024-02",
+          "value": 1370.67,
+          "yoy": -15.51,
+          "pop": 0.45
+        },
+        {
+          "date": "2024-03",
+          "value": 1377.94,
+          "yoy": -14.37,
+          "pop": 0.53
+        },
+        {
+          "date": "2024-04",
+          "value": 1367.95,
+          "yoy": -10.54,
+          "pop": -0.72
+        },
+        {
+          "date": "2024-05",
+          "value": 1345.66,
+          "yoy": -12.25,
+          "pop": -1.63
+        },
+        {
+          "date": "2024-06",
+          "value": 1300.96,
+          "yoy": -13.45,
+          "pop": -3.32
+        },
+        {
+          "date": "2024-07",
+          "value": 1320.86,
+          "yoy": -15.12,
+          "pop": 1.53
+        },
+        {
+          "date": "2024-08",
+          "value": 1359.07,
+          "yoy": -13.21,
+          "pop": 2.89
+        },
+        {
+          "date": "2024-09",
+          "value": 1448.83,
+          "yoy": -1.54,
+          "pop": 6.6
+        },
+        {
+          "date": "2024-10",
+          "value": 1466.04,
+          "yoy": 6.09,
+          "pop": 1.19
+        },
+        {
+          "date": "2024-11",
+          "value": 1427.54,
+          "yoy": 3.43,
+          "pop": -2.63
+        },
+        {
+          "date": "2024-12",
+          "value": 1400.21,
+          "yoy": -1.1,
+          "pop": -1.91
+        },
+        {
+          "date": "2025-01",
+          "value": 1314.5,
+          "yoy": -3.67,
+          "pop": -6.12
+        },
+        {
+          "date": "2025-02",
+          "value": 1203.72,
+          "yoy": -12.18,
+          "pop": -8.43
+        },
+        {
+          "date": "2025-03",
+          "value": 1158.09,
+          "yoy": -15.95,
+          "pop": -3.79
+        },
+        {
+          "date": "2025-04",
+          "value": 1197.26,
+          "yoy": -12.48,
+          "pop": 3.38
+        },
+        {
+          "date": "2025-05",
+          "value": 1149.18,
+          "yoy": -14.6,
+          "pop": -4.02
+        },
+        {
+          "date": "2025-06",
+          "value": 1089.56,
+          "yoy": -16.25,
+          "pop": -5.19
+        },
+        {
+          "date": "2025-07",
+          "value": 1242.35,
+          "yoy": -5.94,
+          "pop": 14.02
+        },
+        {
+          "date": "2025-08",
+          "value": 1236.61,
+          "yoy": -9.01,
+          "pop": -0.46
+        },
+        {
+          "date": "2025-09",
+          "value": 1274.17,
+          "yoy": -12.06,
+          "pop": 3.04
+        },
+        {
+          "date": "2025-10",
+          "value": 1309.5,
+          "yoy": -10.68,
+          "pop": 2.77
+        },
+        {
+          "date": "2025-11",
+          "value": 1256.69,
+          "yoy": -11.97,
+          "pop": -4.03
+        },
+        {
+          "date": "2025-12",
+          "value": 1259.67,
+          "yoy": -10.04,
+          "pop": 0.24
+        },
+        {
+          "date": "2026-01",
+          "value": 1325.62,
+          "yoy": 0.85,
+          "pop": 5.24
+        },
+        {
+          "date": "2026-02",
+          "value": 1528.26,
+          "yoy": 26.96,
+          "pop": 15.29
+        },
+        {
+          "date": "2026-03",
+          "value": 1448.14,
+          "yoy": 25.05,
+          "pop": -5.24
+        },
+        {
+          "date": "2026-04",
+          "value": 1493.69,
+          "yoy": 24.76,
+          "pop": 3.15
+        },
+        {
+          "date": "2026-05",
+          "value": 1568.37,
+          "yoy": 36.48,
+          "pop": 5.0
+        },
+        {
+          "date": "2026-06",
+          "value": 1591.24,
+          "yoy": 46.04,
+          "pop": 1.46
+        },
+        {
+          "date": "2026-07",
+          "value": 1623.64,
+          "yoy": 30.69,
+          "pop": 2.04
+        },
+        {
+          "date": "2026-08",
+          "value": 1595.16,
+          "yoy": 28.99,
+          "pop": -1.75
+        },
+        {
+          "date": "2026-09",
+          "value": 1559.01,
+          "yoy": 22.35,
+          "pop": -2.27
+        },
+        {
+          "date": "2026-10",
+          "value": 1414.44,
+          "yoy": 8.01,
+          "pop": -9.27
+        }
+      ]
+    },
+    {
       "id": "bot_tourist_arrivals_m",
       "industry": "tourism",
       "title": "Foreign Tourist Arrivals (Monthly)",
@@ -8701,7 +9576,7 @@
       "latestYoy": -12.0,
       "latestPop": 13.23,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -9576,7 +10451,7 @@
       "latestYoy": -0.44,
       "latestPop": 4.23,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -10451,7 +11326,7 @@
       "latestYoy": 13.7,
       "latestPop": -32.4,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -10750,7 +11625,7 @@
       "latestYoy": 11.87,
       "latestPop": -4.87,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -11049,7 +11924,7 @@
       "latestYoy": 10.76,
       "latestPop": 1.08,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -11924,7 +12799,7 @@
       "latestYoy": 0.34,
       "latestPop": -0.74,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -12799,7 +13674,7 @@
       "latestYoy": -28.18,
       "latestPop": -7.53,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -13668,7 +14543,7 @@
       "latestYoy": -41.16,
       "latestPop": -5.49,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -14471,7 +15346,7 @@
       "latestYoy": 1.42,
       "latestPop": 1.79,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -15346,7 +16221,7 @@
       "latestYoy": 1.19,
       "latestPop": 11.27,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -16149,7 +17024,7 @@
       "latestYoy": 1.84,
       "latestPop": -4.97,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -17018,7 +17893,7 @@
       "latestYoy": 4.14,
       "latestPop": -1.47,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -17887,7 +18762,7 @@
       "latestYoy": 27.44,
       "latestPop": -4.86,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -18762,7 +19637,7 @@
       "latestYoy": 46.03,
       "latestPop": 12.11,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -19637,7 +20512,7 @@
       "latestYoy": -1422.42,
       "latestPop": -1162.79,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -20512,7 +21387,7 @@
       "latestYoy": 57.43,
       "latestPop": 2.15,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -21171,7 +22046,7 @@
       "latestYoy": 99.08,
       "latestPop": 3.52,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -21830,7 +22705,7 @@
       "latestYoy": -2.2,
       "latestPop": -1.41,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -22489,7 +23364,7 @@
       "latestYoy": 0.95,
       "latestPop": 5.31,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -23292,7 +24167,7 @@
       "latestYoy": -17.64,
       "latestPop": -40.93,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -24095,7 +24970,7 @@
       "latestYoy": -0.1,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -24346,7 +25221,7 @@
       "latestYoy": 7.15,
       "latestPop": -4.22,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -25149,7 +26024,7 @@
       "latestYoy": -1.3,
       "latestPop": -0.8,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -25400,7 +26275,7 @@
       "latestYoy": 0.9,
       "latestPop": -0.1,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -25651,7 +26526,7 @@
       "latestYoy": 3.94,
       "latestPop": 11.16,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -25728,7 +26603,7 @@
       "latestYoy": -2.29,
       "latestPop": 1.55,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -25919,7 +26794,7 @@
       "latestYoy": -0.71,
       "latestPop": -0.01,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -26110,7 +26985,7 @@
       "latestYoy": 2.87,
       "latestPop": 0.72,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -26301,7 +27176,7 @@
       "latestYoy": 0.58,
       "latestPop": -0.07,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -26492,7 +27367,7 @@
       "latestYoy": -6.58,
       "latestPop": -0.56,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -26683,7 +27558,7 @@
       "latestYoy": 40.96,
       "latestPop": 2.09,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -26874,7 +27749,7 @@
       "latestYoy": 6.09,
       "latestPop": 4.56,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -27755,7 +28630,7 @@
       "latestYoy": 0.53,
       "latestPop": 2.72,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -28636,7 +29511,7 @@
       "latestYoy": 0.22,
       "latestPop": 0.09,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -29379,7 +30254,7 @@
       "latestYoy": 0.44,
       "latestPop": 0.03,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -30122,7 +30997,7 @@
       "latestYoy": 5.79,
       "latestPop": -0.88,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -30865,7 +31740,7 @@
       "latestYoy": 5.69,
       "latestPop": -0.97,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -31608,7 +32483,7 @@
       "latestYoy": 37.24,
       "latestPop": 9.49,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -32351,7 +33226,7 @@
       "latestYoy": 6.46,
       "latestPop": 26.04,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -33094,7 +33969,7 @@
       "latestYoy": 0.2,
       "latestPop": 0.28,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -33171,7 +34046,7 @@
       "latestYoy": 3.56,
       "latestPop": -0.66,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -33914,7 +34789,7 @@
       "latestYoy": -0.96,
       "latestPop": -0.71,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -34657,7 +35532,7 @@
       "latestYoy": -0.03,
       "latestPop": 4.11,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -35400,7 +36275,7 @@
       "latestYoy": 3.9,
       "latestPop": 0.94,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -36275,7 +37150,7 @@
       "latestYoy": 4.41,
       "latestPop": 0.48,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -37156,7 +38031,7 @@
       "latestYoy": -4.13,
       "latestPop": -0.58,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -38020,35 +38895,6 @@
       ]
     },
     {
-      "id": "macro_set_index_m",
-      "industry": "macro",
-      "title": "SET Composite Index",
-      "subtitle": "Broad Thai corporate equity benchmark (monthly close)",
-      "unit": "Points",
-      "frequency": "monthly",
-      "sourceName": "Stock Exchange of Thailand (Yahoo Finance)",
-      "origin": "Cloud API",
-      "polarity": "higher_better",
-      "weight": 1.2,
-      "chartType": "area",
-      "isRate": false,
-      "latestDate": "2026-12",
-      "latestValue": 1450.01,
-      "latestYoy": null,
-      "latestPop": null,
-      "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
-      "constituents": [],
-      "observations": [
-        {
-          "date": "2026-12",
-          "value": 1450.01,
-          "yoy": null,
-          "pop": null
-        }
-      ]
-    },
-    {
       "id": "macro_imf_gdp_outlook_a",
       "industry": "macro",
       "title": "Annual Real GDP Growth (Actual & IMF Forecast)",
@@ -38182,11 +39028,11 @@
       "chartType": "area",
       "isRate": false,
       "latestDate": "2026-12",
-      "latestValue": 76.15,
-      "latestYoy": 14.07,
-      "latestPop": -0.59,
+      "latestValue": 76.2,
+      "latestYoy": 14.14,
+      "latestPop": -0.52,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [
         {
           "ticker": "AOT",
@@ -38199,8 +39045,8 @@
           "ticker": "MINT",
           "symbol": "MINT.BK",
           "latestDate": "2026-12",
-          "latestPrice": 23.65,
-          "yoyPct": 6.72
+          "latestPrice": 23.7,
+          "yoyPct": 6.95
         },
         {
           "ticker": "ERW",
@@ -38933,9 +39779,9 @@
         },
         {
           "date": "2026-12",
-          "value": 76.15,
-          "yoy": 14.07,
-          "pop": -0.59
+          "value": 76.2,
+          "yoy": 14.14,
+          "pop": -0.52
         }
       ]
     },
@@ -38953,11 +39799,11 @@
       "chartType": "area",
       "isRate": false,
       "latestDate": "2026-12",
-      "latestValue": 101.12,
-      "latestYoy": 32.39,
-      "latestPop": 0.14,
+      "latestValue": 100.99,
+      "latestYoy": 32.22,
+      "latestPop": 0.01,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [
         {
           "ticker": "CPALL",
@@ -38970,15 +39816,15 @@
           "ticker": "CRC",
           "symbol": "CRC.BK",
           "latestDate": "2026-12",
-          "latestPrice": 29.9,
-          "yoyPct": 60.89
+          "latestPrice": 30.0,
+          "yoyPct": 61.43
         },
         {
           "ticker": "CPN",
           "symbol": "CPN.BK",
           "latestDate": "2026-12",
-          "latestPrice": 64.25,
-          "yoyPct": 15.5
+          "latestPrice": 63.75,
+          "yoyPct": 14.6
         }
       ],
       "observations": [
@@ -39704,9 +40550,9 @@
         },
         {
           "date": "2026-12",
-          "value": 101.12,
-          "yoy": 32.39,
-          "pop": 0.14
+          "value": 100.99,
+          "yoy": 32.22,
+          "pop": 0.01
         }
       ]
     },
@@ -39728,7 +40574,7 @@
       "latestYoy": 0.63,
       "latestPop": 0.02,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -40023,11 +40869,11 @@
       "chartType": "area",
       "isRate": false,
       "latestDate": "2026-12",
-      "latestValue": 65.63,
-      "latestYoy": 8.46,
-      "latestPop": -0.06,
+      "latestValue": 65.44,
+      "latestYoy": 8.15,
+      "latestPop": -0.35,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [
         {
           "ticker": "M",
@@ -40040,8 +40886,8 @@
           "ticker": "AU",
           "symbol": "AU.BK",
           "latestDate": "2026-12",
-          "latestPrice": 3.94,
-          "yoyPct": -15.76
+          "latestPrice": 3.9,
+          "yoyPct": -16.62
         },
         {
           "ticker": "CENTEL",
@@ -40774,9 +41620,9 @@
         },
         {
           "date": "2026-12",
-          "value": 65.63,
-          "yoy": 8.46,
-          "pop": -0.06
+          "value": 65.44,
+          "yoy": 8.15,
+          "pop": -0.35
         }
       ]
     },
@@ -40794,18 +41640,18 @@
       "chartType": "area",
       "isRate": false,
       "latestDate": "2026-12",
-      "latestValue": 112.56,
-      "latestYoy": 25.16,
-      "latestPop": 0.96,
+      "latestValue": 112.64,
+      "latestYoy": 25.25,
+      "latestPop": 1.03,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [
         {
           "ticker": "CPF",
           "symbol": "CPF.BK",
           "latestDate": "2026-12",
-          "latestPrice": 19.15,
-          "yoyPct": -4.47
+          "latestPrice": 19.2,
+          "yoyPct": -4.22
         },
         {
           "ticker": "OSP",
@@ -41545,9 +42391,9 @@
         },
         {
           "date": "2026-12",
-          "value": 112.56,
-          "yoy": 25.16,
-          "pop": 0.96
+          "value": 112.64,
+          "yoy": 25.25,
+          "pop": 1.03
         }
       ]
     },
@@ -41565,32 +42411,32 @@
       "chartType": "area",
       "isRate": false,
       "latestDate": "2026-12",
-      "latestValue": 985.81,
-      "latestYoy": -8.29,
-      "latestPop": 3.18,
+      "latestValue": 991.21,
+      "latestYoy": -7.79,
+      "latestPop": 3.74,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [
         {
           "ticker": "DELTA",
           "symbol": "DELTA.BK",
           "latestDate": "2026-12",
-          "latestPrice": 179.5,
-          "yoyPct": -12.24
+          "latestPrice": 180.5,
+          "yoyPct": -11.75
         },
         {
           "ticker": "SCC",
           "symbol": "SCC.BK",
           "latestDate": "2026-12",
-          "latestPrice": 234.0,
-          "yoyPct": 16.53
+          "latestPrice": 235.0,
+          "yoyPct": 17.02
         },
         {
           "ticker": "HANA",
           "symbol": "HANA.BK",
           "latestDate": "2026-12",
-          "latestPrice": 45.3,
-          "yoyPct": 168.49
+          "latestPrice": 45.5,
+          "yoyPct": 169.67
         }
       ],
       "observations": [
@@ -42316,9 +43162,9 @@
         },
         {
           "date": "2026-12",
-          "value": 985.81,
-          "yoy": -8.29,
-          "pop": 3.18
+          "value": 991.21,
+          "yoy": -7.79,
+          "pop": 3.74
         }
       ]
     },
@@ -42340,7 +43186,7 @@
       "latestYoy": -0.34,
       "latestPop": -2.34,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -42639,7 +43485,7 @@
       "latestYoy": 2.35,
       "latestPop": 0.79,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -42934,32 +43780,32 @@
       "chartType": "area",
       "isRate": false,
       "latestDate": "2026-12",
-      "latestValue": 111.03,
-      "latestYoy": 6.51,
-      "latestPop": -0.39,
+      "latestValue": 110.9,
+      "latestYoy": 6.39,
+      "latestPop": -0.5,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [
         {
           "ticker": "LH",
           "symbol": "LH.BK",
           "latestDate": "2026-12",
-          "latestPrice": 3.64,
-          "yoyPct": -1.35
+          "latestPrice": 3.66,
+          "yoyPct": -0.81
         },
         {
           "ticker": "AP",
           "symbol": "AP.BK",
           "latestDate": "2026-12",
-          "latestPrice": 8.38,
-          "yoyPct": -1.44
+          "latestPrice": 8.34,
+          "yoyPct": -1.91
         },
         {
           "ticker": "CK",
           "symbol": "CK.BK",
           "latestDate": "2026-12",
-          "latestPrice": 17.5,
-          "yoyPct": 43.75
+          "latestPrice": 17.55,
+          "yoyPct": 44.16
         }
       ],
       "observations": [
@@ -43685,9 +44531,9 @@
         },
         {
           "date": "2026-12",
-          "value": 111.03,
-          "yoy": 6.51,
-          "pop": -0.39
+          "value": 110.9,
+          "yoy": 6.39,
+          "pop": -0.5
         }
       ]
     },
@@ -43709,7 +44555,7 @@
       "latestYoy": -0.5,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -44590,7 +45436,7 @@
       "latestYoy": 9.47,
       "latestPop": 6.94,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -44889,7 +45735,7 @@
       "latestYoy": -0.1,
       "latestPop": 0.2,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -45184,11 +46030,11 @@
       "chartType": "area",
       "isRate": false,
       "latestDate": "2026-12",
-      "latestValue": 161.79,
-      "latestYoy": 27.18,
-      "latestPop": 0.63,
+      "latestValue": 162.11,
+      "latestYoy": 27.43,
+      "latestPop": 0.83,
       "freshness": "fresh",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [
         {
           "ticker": "KBANK",
@@ -45201,15 +46047,15 @@
           "ticker": "SCB",
           "symbol": "SCB.BK",
           "latestDate": "2026-12",
-          "latestPrice": 152.0,
-          "yoyPct": 21.45
+          "latestPrice": 152.5,
+          "yoyPct": 21.84
         },
         {
           "ticker": "BBL",
           "symbol": "BBL.BK",
           "latestDate": "2026-12",
-          "latestPrice": 178.0,
-          "yoyPct": 19.55
+          "latestPrice": 178.5,
+          "yoyPct": 19.89
         }
       ],
       "observations": [
@@ -45935,9 +46781,9 @@
         },
         {
           "date": "2026-12",
-          "value": 161.79,
-          "yoy": 27.18,
-          "pop": 0.63
+          "value": 162.11,
+          "yoy": 27.43,
+          "pop": 0.83
         }
       ]
     },
@@ -46079,7 +46925,7 @@
       "latestYoy": 0.65,
       "latestPop": 0.65,
       "freshness": "structural",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -46258,7 +47104,7 @@
       "latestYoy": -0.32,
       "latestPop": -0.32,
       "freshness": "structural",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -46437,7 +47283,7 @@
       "latestYoy": -0.34,
       "latestPop": -0.34,
       "freshness": "structural",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -46616,7 +47462,7 @@
       "latestYoy": -0.01,
       "latestPop": -0.01,
       "freshness": "structural",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -46789,7 +47635,7 @@
       "latestYoy": -7.38,
       "latestPop": -7.38,
       "freshness": "structural",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -46962,7 +47808,7 @@
       "latestYoy": -7.27,
       "latestPop": -7.27,
       "freshness": "structural",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -47135,7 +47981,7 @@
       "latestYoy": 0.18,
       "latestPop": 0.18,
       "freshness": "structural",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -47308,7 +48154,7 @@
       "latestYoy": 0.12,
       "latestPop": 0.12,
       "freshness": "structural",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -47481,7 +48327,7 @@
       "latestYoy": -0.51,
       "latestPop": -0.51,
       "freshness": "structural",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {
@@ -47660,7 +48506,7 @@
       "latestYoy": -0.37,
       "latestPop": -0.37,
       "freshness": "structural",
-      "updatedAt": "2026-12-21T08:27:29Z",
+      "updatedAt": "2026-12-21T09:26:44Z",
       "constituents": [],
       "observations": [
         {

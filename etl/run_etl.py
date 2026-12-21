@@ -334,9 +334,14 @@ def main() -> int:
         for spec in CLOUD_SERIES
         if not (
             bot_api_key
-            and spec.get("provider") == "dbnomics"
-            and not str(spec.get("source_code", "")).startswith("IMF/WEO")
-            and not bool(spec.get("structural_annual", False))
+            and (
+                spec.get("id") == "macro_set_index_m"
+                or (
+                    spec.get("provider") == "dbnomics"
+                    and not str(spec.get("source_code", "")).startswith("IMF/WEO")
+                    and not bool(spec.get("structural_annual", False))
+                )
+            )
         )
     ]
 
@@ -364,9 +369,19 @@ def main() -> int:
                 fetched_cloud[sid] = preserved
             continue
 
+        # Merge with previous history if an upstream API returned a truncated/partial stub
+        scale_val = float(spec.get("scale", 1.0))
+        if sid in previous_map and previous_map[sid].get("observations"):
+            prev_obs = previous_map[sid]["observations"]
+            if len(raw_pts) < len(prev_obs) * 0.6:
+                merged_map = {o["date"]: o["value"] / scale_val for o in prev_obs}
+                for pt in raw_pts:
+                    merged_map[str(pt["date"]).strip()] = float(pt["value"])
+                raw_pts = [{"date": k, "value": merged_map[k]} for k in sorted(merged_map.keys())]
+
         enriched = enrich_observations(
             raw_pts,
-            scale=float(spec.get("scale", 1.0)),
+            scale=scale_val,
             frequency=spec["frequency"],
             is_rate=bool(spec.get("is_rate", False)),
         )

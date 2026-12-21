@@ -830,6 +830,21 @@ BOT_API_SERIES = [
         "chart_type": "line",
         "is_rate": False,
     },
+    {
+        "id": "bot_set_index_m",
+        "industry": "macro",
+        "title": "SET Composite Index",
+        "subtitle": "Broad Thai corporate equity benchmark (official BOT / SET monthly close)",
+        "unit": "Points",
+        "scale": 1.0,
+        "frequency": "monthly",
+        "source_name": "Bank of Thailand / SET",
+        "series_code": "EILEIM00013",
+        "polarity": "higher_better",
+        "weight": 1.2,
+        "chart_type": "area",
+        "is_rate": False,
+    },
     # --- TOURISM & HOSPITALITY ---
     {
         "id": "bot_tourist_arrivals_m",
