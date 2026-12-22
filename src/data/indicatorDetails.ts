@@ -12,6 +12,8 @@ export interface IndicatorDetail {
   specialNote?: string;
   seriesCode: string;
   sourceName: string;
+  sourceUrl?: string;
+  sourceLinkLabel?: string;
   frequency: string;
   origin: string;
   scoringRole: string;
@@ -1016,6 +1018,112 @@ const DETAILS_BY_ID: Record<string, RawDetailSpec> = {
   },
 };
 
+function resolveSourceLink(
+  id: string,
+  seriesCode: string,
+  sourceName: string,
+  origin: string
+): { url: string; label: string } | null {
+  if (id === 'sector_comparison') return null;
+
+  if (id === 'pop_imf_total_a') {
+    return {
+      url: 'https://www.imf.org/external/datamapper/LP@WEO/THA',
+      label: 'IMF WEO DataMapper (Thailand Population)',
+    };
+  }
+  if (id === 'macro_imf_gdp_outlook_a') {
+    return {
+      url: 'https://www.imf.org/external/datamapper/NGDP_RPCH@WEO/THA',
+      label: 'IMF WEO DataMapper (Thailand Real GDP Growth)',
+    };
+  }
+
+  if (id === 'population_pyramid') {
+    return {
+      url: 'https://data.worldbank.org/indicator/SP.POP.TOTL?locations=TH',
+      label: 'World Bank WDI (Thailand Population)',
+    };
+  }
+
+  if (seriesCode.startsWith('WB WDI ')) {
+    const code = seriesCode.replace('WB WDI ', '').trim();
+    return {
+      url: `https://data.worldbank.org/indicator/${encodeURIComponent(code)}?locations=TH`,
+      label: `World Bank WDI (${code})`,
+    };
+  }
+
+  if (seriesCode.startsWith('BIS ') || sourceName.startsWith('BIS')) {
+    const match = seriesCode.match(/BIS\s+(WS_\w+)\s+\(([^)]+)\)/);
+    if (match) {
+      const [, dataset, key] = match;
+      const topicMap: Record<string, { topic: string; version: string }> = {
+        WS_XRU: { topic: 'XRU', version: '1.0' },
+        WS_EER: { topic: 'EER', version: '1.0' },
+        WS_SPP: { topic: 'RPP', version: '1.0' },
+        WS_CBPOL: { topic: 'CBPOL', version: '1.0' },
+        WS_TC: { topic: 'TOTAL_CREDIT', version: '2.0' },
+        WS_DSR: { topic: 'DSR', version: '1.0' },
+      };
+      const meta = topicMap[dataset];
+      if (meta) {
+        return {
+          url: `https://data.bis.org/topics/${meta.topic}/BIS,${dataset},${meta.version}/${key}`,
+          label: `BIS Data Portal (${dataset})`,
+        };
+      }
+    }
+    if (id === 'macro_cpi_m') {
+      return {
+        url: 'https://data.bis.org/topics/CPI',
+        label: 'BIS Consumer Prices Portal',
+      };
+    }
+    return {
+      url: 'https://data.bis.org/',
+      label: 'BIS Data Portal',
+    };
+  }
+
+  if (id === 'vital_births_deaths' || id === 'vital_marriages_divorces') {
+    return {
+      url: 'https://stat.bora.dopa.go.th/',
+      label: 'DOPA Official Civil Registration Portal',
+    };
+  }
+
+  if (seriesCode.startsWith('OIE ') || sourceName.includes('OIE')) {
+    return {
+      url: 'https://index.oie.go.th/',
+      label: 'OIE Industrial Index Portal',
+    };
+  }
+
+  if (id === 'macro_set_index_m') {
+    return {
+      url: 'https://finance.yahoo.com/quote/%5ESET.BK/',
+      label: 'Yahoo Finance (^SET.BK)',
+    };
+  }
+
+  if (sourceName.includes('Yahoo Finance') || sourceName.includes('SET ')) {
+    return {
+      url: 'https://www.set.or.th/en/market/index/set/overview',
+      label: 'Stock Exchange of Thailand (SET)',
+    };
+  }
+
+  if (seriesCode.includes('BOT ') || origin === 'BOT Open API' || sourceName.includes('Bank of Thailand')) {
+    return {
+      url: 'https://www.bot.or.th/en/statistics.html',
+      label: 'Bank of Thailand Statistics Portal',
+    };
+  }
+
+  return null;
+}
+
 function formatScoringRole(polarity: string, weight: number): string {
   if (polarity === 'higher_better') {
     return `Positive driver in sector scorecard (higher YoY = stronger prospect; weight ${weight.toFixed(1)}×)`;
@@ -1028,6 +1136,9 @@ function formatScoringRole(polarity: string, weight: number): string {
 
 export function getSeriesDetail(series: SeriesItem): IndicatorDetail {
   const spec = DETAILS_BY_ID[series.id];
+  const resolvedCode = spec?.seriesCode ?? series.id;
+  const link = resolveSourceLink(series.id, resolvedCode, series.sourceName, series.origin);
+
   if (spec) {
     return {
       id: series.id,
@@ -1035,6 +1146,8 @@ export function getSeriesDetail(series: SeriesItem): IndicatorDetail {
       subtitle: series.subtitle,
       ...spec,
       sourceName: series.sourceName,
+      sourceUrl: link?.url,
+      sourceLinkLabel: link?.label,
       frequency: series.frequency.charAt(0).toUpperCase() + series.frequency.slice(1),
       origin: series.origin,
       scoringRole: formatScoringRole(series.polarity, series.weight),
@@ -1055,6 +1168,8 @@ export function getSeriesDetail(series: SeriesItem): IndicatorDetail {
           : 'Provides important macro and pricing context when interpreting corporate revenue and margin trends.',
     seriesCode: series.id,
     sourceName: series.sourceName,
+    sourceUrl: link?.url,
+    sourceLinkLabel: link?.label,
     frequency: series.frequency.charAt(0).toUpperCase() + series.frequency.slice(1),
     origin: series.origin,
     scoringRole: formatScoringRole(series.polarity, series.weight),
@@ -1078,35 +1193,44 @@ export function getSpecialChartDetail(
     };
   }
   if (id === 'vital_births_deaths') {
+    const link = resolveSourceLink(id, spec.seriesCode, 'DOPA Civil Registry', 'Local ETL');
     return {
       id,
       title: 'Thailand Registered Births & Deaths by Sex',
       subtitle: 'Annual live births & deaths by Male/Female and Natural Population Balance',
       ...spec,
       sourceName: 'DOPA Civil Registry / NSO Statistical Yearbook Thailand',
+      sourceUrl: link?.url,
+      sourceLinkLabel: link?.label,
       frequency: 'Annual',
       origin: 'Local ETL',
       scoringRole: 'Structural demographic context tracking natural population growth/decline',
     };
   }
   if (id === 'vital_marriages_divorces') {
+    const link = resolveSourceLink(id, spec.seriesCode, 'DOPA Civil Registry', 'Local ETL');
     return {
       id,
       title: 'Thailand Registered Marriages vs. Divorces',
       subtitle: 'Annual legal marriage & divorce registrations and Divorce-to-Marriage Ratio (%)',
       ...spec,
       sourceName: 'DOPA Civil Registry / NSO Statistical Yearbook Thailand',
+      sourceUrl: link?.url,
+      sourceLinkLabel: link?.label,
       frequency: 'Annual',
       origin: 'Local ETL',
       scoringRole: 'Structural consumer-household formation context',
     };
   }
+  const link = resolveSourceLink(id, spec.seriesCode, 'World Bank WDI', 'Cloud API');
   return {
     id,
     title: 'Thailand Population Pyramid (Sex & 5-Year Age Groups)',
     subtitle: 'Demographic distribution across 17 five-year age cohorts (2000–2025)',
     ...spec,
     sourceName: 'World Bank WDI (UN Population Division)',
+    sourceUrl: link?.url,
+    sourceLinkLabel: link?.label,
     frequency: 'Annual',
     origin: 'Cloud API',
     scoringRole: 'Structural demographic context for long-term workforce & consumer planning',

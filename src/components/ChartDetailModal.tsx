@@ -4,6 +4,7 @@ import {
   BookOpen,
   Calculator,
   Database,
+  ExternalLink,
   Lightbulb,
   X,
 } from 'lucide-react';
@@ -138,18 +139,49 @@ export const ChartDetailModal: React.FC<ChartDetailModalProps> = ({ detail, onCl
 
           {/* 4. Official Source & Metadata */}
           <section className="rounded-xl border border-slate-200/80 bg-white p-3.5 sm:p-4">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700">
-              <Database className="h-4 w-4 text-slate-500" />
-              <span>Official Source &amp; Reference</span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700">
+                <Database className="h-4 w-4 text-slate-500" />
+                <span>Official Source &amp; Reference</span>
+              </div>
+              {detail.sourceUrl && (
+                <a
+                  href={detail.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700 ring-1 ring-inset ring-blue-200/80 transition-colors hover:bg-blue-100 hover:text-blue-800"
+                  title={detail.sourceLinkLabel ?? detail.sourceUrl}
+                >
+                  <span>Open Official Source</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              )}
             </div>
             <dl className="mt-2.5 grid grid-cols-1 gap-x-4 gap-y-2 text-xs sm:grid-cols-2">
               <div>
                 <dt className="font-medium text-slate-400">Publisher</dt>
-                <dd className="font-semibold text-slate-800">{detail.sourceName}</dd>
+                <dd className="font-semibold text-slate-800">
+                  {detail.sourceUrl ? (
+                    <a
+                      href={detail.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-700 underline-offset-2 hover:text-blue-800 hover:underline"
+                      title={detail.sourceLinkLabel ?? detail.sourceUrl}
+                    >
+                      {detail.sourceName}
+                      <ExternalLink className="ml-1 inline-block h-3 w-3 align-text-bottom" />
+                    </a>
+                  ) : (
+                    detail.sourceName
+                  )}
+                </dd>
               </div>
-              <div>
+              <div className="min-w-0">
                 <dt className="font-medium text-slate-400">Series Code / Identifier</dt>
-                <dd className="font-mono font-semibold text-slate-800">{detail.seriesCode}</dd>
+                <dd className="break-words font-mono font-semibold text-slate-800">
+                  {detail.seriesCode}
+                </dd>
               </div>
               <div>
                 <dt className="font-medium text-slate-400">Frequency &amp; Feed</dt>
