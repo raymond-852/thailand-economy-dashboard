@@ -32,9 +32,24 @@ export function filterByTimeframe(
     '5Y': 5,
   };
   const years = yearsMap[timeframe];
-
-  // Count observations from latest point (keeps forecast years if present cleanly)
   const pointsPerYear = frequency === 'monthly' ? 12 : frequency === 'quarterly' ? 4 : 1;
+
+  // For series containing future forecast years (> current year), anchor the Range window
+  // to the latest N actual years and always append all future forecast points.
+  const currentYear = new Date().getFullYear();
+  const actualObs = observations.filter((o) => Number(o.date.slice(0, 4)) <= currentYear);
+  const forecastObs = observations.filter((o) => Number(o.date.slice(0, 4)) > currentYear);
+
+  if (forecastObs.length > 0 && actualObs.length > 0) {
+    const actualMaxPoints = Math.max(2, years * pointsPerYear + 1);
+    const slicedActual =
+      actualObs.length <= actualMaxPoints
+        ? actualObs
+        : actualObs.slice(actualObs.length - actualMaxPoints);
+    return [...slicedActual, ...forecastObs];
+  }
+
+  // Standard historical series: count observations from latest point
   const maxPoints = Math.max(4, years * pointsPerYear + 1);
   if (observations.length <= maxPoints) return observations;
   return observations.slice(observations.length - maxPoints);

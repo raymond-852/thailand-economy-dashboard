@@ -99,6 +99,16 @@ export default function App() {
     return data.series.filter((s) => s.industry === activeTab);
   }, [data, activeTab]);
 
+  const popTotalSeries = useMemo(() => {
+    if (activeTab !== 'population_labor') return null;
+    return activeSeries.find((s) => s.id === 'pop_imf_total_a') ?? null;
+  }, [activeTab, activeSeries]);
+
+  const displayedSeries = useMemo(() => {
+    if (!popTotalSeries) return activeSeries;
+    return activeSeries.filter((s) => s.id !== popTotalSeries.id);
+  }, [activeSeries, popTotalSeries]);
+
   const activeIndustryConnectors = useMemo(() => {
     if (!data || activeTab === 'overview') return [];
     return data.localConnectors.filter((c) => c.industry === activeTab && !c.active);
@@ -488,6 +498,20 @@ export default function App() {
                     onOpenDetail={() => setSelectedDetail(getSpecialChartDetail('population_pyramid'))}
                   />
                 )}
+                {activeIndustry.id === 'population_labor' && popTotalSeries && (
+                  <SeriesChartCard
+                    key={popTotalSeries.id}
+                    series={popTotalSeries}
+                    accentColor={activeIndustry.accent}
+                    timeframe={timeframe}
+                    viewMode={viewMode}
+                    events={activeIndustryEvents}
+                    showEvents={showEvents}
+                    onSelectEvent={setSelectedEvent}
+                    onOpenDetail={(s) => setSelectedDetail(getSeriesDetail(s))}
+                    className="lg:col-span-2"
+                  />
+                )}
                 {activeIndustry.id === 'population_labor' && data.vitalStats && (
                   <VitalStatsCards
                     vitalStats={data.vitalStats}
@@ -502,7 +526,7 @@ export default function App() {
                     }
                   />
                 )}
-                {activeSeries.map((series) => (
+                {displayedSeries.map((series) => (
                   <SeriesChartCard
                     key={series.id}
                     series={series}

@@ -40,6 +40,7 @@ interface SeriesChartCardProps {
   showEvents: boolean;
   onSelectEvent?: (event: PolicyEvent) => void;
   onOpenDetail: (series: SeriesItem) => void;
+  className?: string;
 }
 
 function buildSeriesOption(params: {
@@ -175,6 +176,32 @@ function buildSeriesOption(params: {
     }
   }
 
+  const currentYear = new Date().getFullYear();
+  const firstForecastIdx = dates.findIndex((d) => Number(d.slice(0, 4)) > currentYear);
+  const hasForecast = firstForecastIdx >= 0;
+
+  if (hasForecast && dates.length > 0) {
+    const forecastZoneStart = isBar
+      ? dates[firstForecastIdx]
+      : dates[Math.max(0, firstForecastIdx - 1)];
+    markAreaData.push([
+      {
+        name: 'IMF Forecast',
+        xAxis: forecastZoneStart,
+        itemStyle: { color: 'rgba(99, 102, 241, 0.08)' },
+        label: {
+          show: true,
+          position: 'insideTop',
+          color: '#4f46e5',
+          fontSize: isCompact ? 9 : 10,
+          fontWeight: 600,
+          padding: [2, 6],
+        },
+      },
+      { xAxis: dates[dates.length - 1] },
+    ]);
+  }
+
   const combinedMarkLine =
     markLineData.length > 0
       ? {
@@ -192,22 +219,22 @@ function buildSeriesOption(params: {
         }
       : undefined;
 
-  const seriesConfig: echarts.SeriesOption = isBar
-    ? {
-        name:
-          viewMode === 'value'
-            ? series.title
-            : viewMode === 'yoy'
-              ? 'YoY Change'
-              : `${popLabel} Change`,
-        type: 'bar',
-        barMaxWidth: isCompact ? 12 : enableDataZoom ? 26 : 20,
-        markLine: combinedMarkLine,
-        markArea: combinedMarkArea,
-        data: values.map((v) => ({
-          value: v,
-          itemStyle: {
-            color:
+  const seriesList: echarts.SeriesOption[] = isBar
+    ? [
+        {
+          name:
+            viewMode === 'value'
+              ? series.title
+              : viewMode === 'yoy'
+                ? 'YoY Change'
+                : `${popLabel} Change`,
+          type: 'bar',
+          barMaxWidth: isCompact ? 12 : enableDataZoom ? 26 : 20,
+          markLine: combinedMarkLine,
+          markArea: combinedMarkArea,
+          data: values.map((v, idx) => {
+            const isForecastPt = hasForecast && idx >= firstForecastIdx;
+            const baseColor =
               v === null || v === undefined
                 ? '#cbd5e1'
                 : isChangeMode
@@ -216,38 +243,107 @@ function buildSeriesOption(params: {
                     : '#f43f5e'
                   : v >= 0
                     ? accentColor
-                    : '#f43f5e',
-            borderRadius: v !== null && v !== undefined && v < 0 ? [0, 0, 3, 3] : [3, 3, 0, 0],
+                    : '#f43f5e';
+            return {
+              value: v,
+              itemStyle: {
+                color: baseColor,
+                opacity: isForecastPt ? 0.58 : 1,
+                borderColor: isForecastPt ? baseColor : undefined,
+                borderWidth: isForecastPt ? 1.5 : 0,
+                borderType: isForecastPt ? 'dashed' : 'solid',
+                borderRadius: v !== null && v !== undefined && v < 0 ? [0, 0, 3, 3] : [3, 3, 0, 0],
+              },
+            };
+          }),
+        },
+      ]
+    : hasForecast && firstForecastIdx > 0
+      ? [
+          {
+            name: `${series.title} (Actual)`,
+            type: 'line',
+            step: series.chartType === 'step' ? 'end' : undefined,
+            smooth: series.chartType === 'step' ? false : 0.2,
+            showSymbol: dates.length <= 16,
+            symbolSize: isCompact ? 4 : 6,
+            lineStyle: {
+              width: isCompact ? 2 : 2.5,
+              color: accentColor,
+            },
+            itemStyle: {
+              color: accentColor,
+            },
+            areaStyle:
+              series.chartType === 'area'
+                ? {
+                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                      { offset: 0, color: `${accentColor}33` },
+                      { offset: 1, color: `${accentColor}03` },
+                    ]),
+                  }
+                : undefined,
+            markLine: combinedMarkLine,
+            markArea: combinedMarkArea,
+            data: values.map((v, idx) => (idx < firstForecastIdx ? v : null)),
           },
-        })),
-      }
-    : {
-        name: series.title,
-        type: 'line',
-        step: series.chartType === 'step' ? 'end' : undefined,
-        smooth: series.chartType === 'step' ? false : 0.2,
-        showSymbol: dates.length <= 16,
-        symbolSize: isCompact ? 4 : 6,
-        lineStyle: {
-          width: isCompact ? 2 : 2.5,
-          color: accentColor,
-        },
-        itemStyle: {
-          color: accentColor,
-        },
-        areaStyle:
-          series.chartType === 'area'
-            ? {
-                color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                  { offset: 0, color: `${accentColor}33` },
-                  { offset: 1, color: `${accentColor}03` },
-                ]),
-              }
-            : undefined,
-        markLine: combinedMarkLine,
-        markArea: combinedMarkArea,
-        data: values,
-      };
+          {
+            name: `${series.title} (IMF Forecast)`,
+            type: 'line',
+            step: series.chartType === 'step' ? 'end' : undefined,
+            smooth: series.chartType === 'step' ? false : 0.2,
+            showSymbol: dates.length <= 16,
+            symbol: 'emptyCircle',
+            symbolSize: isCompact ? 4 : 6,
+            lineStyle: {
+              width: isCompact ? 2 : 2.5,
+              color: accentColor,
+              type: 'dashed',
+            },
+            itemStyle: {
+              color: accentColor,
+            },
+            areaStyle:
+              series.chartType === 'area'
+                ? {
+                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                      { offset: 0, color: `${accentColor}16` },
+                      { offset: 1, color: `${accentColor}02` },
+                    ]),
+                  }
+                : undefined,
+            data: values.map((v, idx) => (idx >= firstForecastIdx - 1 ? v : null)),
+          },
+        ]
+      : [
+          {
+            name: series.title,
+            type: 'line',
+            step: series.chartType === 'step' ? 'end' : undefined,
+            smooth: series.chartType === 'step' ? false : 0.2,
+            showSymbol: dates.length <= 16,
+            symbolSize: isCompact ? 4 : 6,
+            lineStyle: {
+              width: isCompact ? 2 : 2.5,
+              color: accentColor,
+            },
+            itemStyle: {
+              color: accentColor,
+            },
+            areaStyle:
+              series.chartType === 'area'
+                ? {
+                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                      { offset: 0, color: `${accentColor}33` },
+                      { offset: 1, color: `${accentColor}03` },
+                    ]),
+                  }
+                : undefined,
+            markLine: combinedMarkLine,
+            markArea: combinedMarkArea,
+            data: values,
+          },
+        ];
 
   const numericVals = values.filter(
     (v): v is number => v !== null && v !== undefined && !Number.isNaN(v)
@@ -317,8 +413,12 @@ function buildSeriesOption(params: {
               `<div style="margin-top:4px;padding-top:4px;border-top:1px solid rgba(148,163,184,0.25);color:#fde68a;font-size:11px">★ ${ev.title}</div>`
           )
           .join('');
+        const isForecastRow = Number(obs.date.slice(0, 4)) > currentYear;
+        const forecastTag = isForecastRow
+          ? ' <span style="color:#a5b4fc;font-weight:500">(IMF Forecast)</span>'
+          : '';
         return [
-          `<div style="font-weight:600;margin-bottom:4px;color:#e2e8f0">${obs.date}</div>`,
+          `<div style="font-weight:600;margin-bottom:4px;color:#e2e8f0">${obs.date}${forecastTag}</div>`,
           `<div style="display:flex;justify-content:space-between;gap:14px"><span>Level:</span><strong>${valStr}</strong></div>`,
           `<div style="display:flex;justify-content:space-between;gap:14px"><span>YoY:</span><strong style="color:${(obs.yoy ?? 0) >= 0 ? '#34d399' : '#fb7185'}">${yoyStr}</strong></div>`,
           `<div style="display:flex;justify-content:space-between;gap:14px"><span>${popLabel}:</span><strong style="color:${(obs.pop ?? 0) >= 0 ? '#34d399' : '#fb7185'}">${popStr}</strong></div>`,
@@ -392,7 +492,7 @@ function buildSeriesOption(params: {
         },
       },
     },
-    series: [seriesConfig],
+    series: seriesList,
   };
 }
 
@@ -405,6 +505,7 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
   showEvents,
   onSelectEvent,
   onOpenDetail,
+  className = '',
 }) => {
   const chartContainerRef = useRef<HTMLDivElement | null>(null);
   const chartInstanceRef = useRef<echarts.ECharts | null>(null);
@@ -580,7 +681,9 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
 
   return (
     <>
-      <article className="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition-shadow hover:shadow-md sm:p-5">
+      <article
+        className={`flex flex-col rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition-shadow hover:shadow-md sm:p-5 ${className}`}
+      >
         {/* Header row */}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 flex-1">
