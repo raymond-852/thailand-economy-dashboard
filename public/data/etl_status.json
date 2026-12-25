@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-25T07:38:09Z",
-  "runMode": "local",
+  "generatedAt": "2026-12-25T07:55:56Z",
+  "runMode": "cloud",
   "botApiEnabled": true,
   "seriesCount": 86,
   "newDataUpdates": [
-    "Total Fertility Rate (Births per Woman) -> 2022",
-    "Male Adult Mortality Rate (Age 15\u201360) -> 2022",
-    "Female Adult Mortality Rate (Age 15\u201360) -> 2022",
+    "Total Fertility Rate (Births per Woman) -> 2024",
+    "Male Adult Mortality Rate (Age 15\u201360) -> 2024",
+    "Female Adult Mortality Rate (Age 15\u201360) -> 2024",
     "Non-Agriculture Employment (Helper) -> 2026-10",
     "Too Old / Incapable Out of Workforce (Helper) -> 2026-10"
   ],
