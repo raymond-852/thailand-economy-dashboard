@@ -221,6 +221,39 @@ def fetch_bis_series(source_code: str, start_period: str = "2015") -> list[dict[
 
 
 
+def fetch_imf_datamapper_series(
+    indicator_code: str,
+    country_code: str = "THA",
+    min_year: int = 2015,
+) -> list[dict[str, Any]]:
+    """
+    Fetch official IMF World Economic Outlook (WEO) series directly from IMF DataMapper API v1.
+    Falls back to DBnomics only if the direct IMF endpoint is unreachable.
+    """
+    url = f"https://www.imf.org/external/datamapper/api/v1/{indicator_code}/{country_code}"
+    try:
+        raw = http_get(url, headers={"Accept": "application/json"}, timeout=20, retries=2)
+        payload = json.loads(raw)
+        country_vals = payload.get("values", {}).get(indicator_code, {}).get(country_code, {})
+        points: dict[str, float] = {}
+        for yr_str, val in country_vals.items():
+            if val is None:
+                continue
+            try:
+                yr = int(str(yr_str).strip()[:4])
+                if yr < min_year:
+                    continue
+                points[str(yr)] = float(val)
+            except (TypeError, ValueError):
+                continue
+        if points:
+            return [{"date": k, "value": points[k]} for k in sorted(points.keys())]
+    except Exception:
+        pass
+
+    return fetch_dbnomics_series(f"IMF/WEO:latest/{country_code}.{indicator_code}", min_year=min_year)
+
+
 def fetch_dbnomics_series(source_code: str, min_year: int = 2015) -> list[dict[str, Any]]:
     """Fetch official IMF/World Bank time series from DBnomics REST API v22."""
     url = f"https://api.db.nomics.world/v22/series/{source_code}?observations=1"

@@ -26,6 +26,7 @@ from etl.fetchers import (
     fetch_bis_series,
     fetch_bot_api_series,
     fetch_dbnomics_series,
+    fetch_imf_datamapper_series,
     fetch_oie_series,
     fetch_thailand_population_pyramid,
     fetch_worldbank_series,
@@ -166,6 +167,12 @@ def fetch_one_cloud_series(spec: dict[str, Any]) -> tuple[dict[str, Any], list[d
     try:
         if provider == "bis":
             pts = fetch_bis_series(spec["source_code"])
+        elif provider == "imf_datamapper":
+            pts = fetch_imf_datamapper_series(
+                spec["source_code"],
+                country_code="THA",
+                min_year=int(spec.get("min_year", 2015)),
+            )
         elif provider == "dbnomics":
             pts = fetch_dbnomics_series(spec["source_code"], min_year=int(spec.get("min_year", 2015)))
         elif provider == "worldbank":

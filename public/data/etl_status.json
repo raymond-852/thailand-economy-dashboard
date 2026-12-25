@@ -1,27 +1,78 @@
 {
-  "generatedAt": "2026-12-21T09:26:44Z",
+  "generatedAt": "2026-12-25T07:38:09Z",
   "runMode": "local",
   "botApiEnabled": true,
   "seriesCount": 86,
   "newDataUpdates": [
-    "SET Composite Index -> 2026-10",
+    "Total Fertility Rate (Births per Woman) -> 2022",
+    "Male Adult Mortality Rate (Age 15\u201360) -> 2022",
+    "Female Adult Mortality Rate (Age 15\u201360) -> 2022",
     "Non-Agriculture Employment (Helper) -> 2026-10",
     "Too Old / Incapable Out of Workforce (Helper) -> 2026-10"
   ],
   "failedSources": [
     {
-      "id": "macro_imf_gdp_outlook_a",
-      "title": "Annual Real GDP Growth (Actual & IMF Forecast)",
+      "id": "macro_cpi_m",
+      "title": "Headline Consumer Price Index (CPI)",
       "industry": "macro",
-      "provider": "dbnomics",
-      "error": "GET https://api.db.nomics.world/v22/series/IMF/WEO:latest/THA.NGDP_RPCH?observations=1 failed after 3 attempts: HTTP Error 500: INTERNAL SERVER ERROR"
+      "provider": "bis",
+      "error": "GET https://stats.bis.org/api/v2/data/dataflow/BIS/WS_LONG_CPI/1.0/M.TH.628?format=csv&startPeriod=2015 failed after 3 attempts: HTTP Error 503: Service Unavailable"
     },
     {
-      "id": "pop_imf_total_a",
-      "title": "Total Thailand Population (Actual & IMF Forecast)",
-      "industry": "population_labor",
-      "provider": "dbnomics",
-      "error": "GET https://api.db.nomics.world/v22/series/IMF/WEO:latest/THA.LP?observations=1 failed after 3 attempts: HTTP Error 500: INTERNAL SERVER ERROR"
+      "id": "macro_thb_usd_m",
+      "title": "THB / USD Exchange Rate",
+      "industry": "macro",
+      "provider": "bis",
+      "error": "GET https://stats.bis.org/api/v2/data/dataflow/BIS/WS_XRU/1.0/M.TH.THB.A?format=csv&startPeriod=2015 failed after 3 attempts: HTTP Error 503: Service Unavailable"
+    },
+    {
+      "id": "macro_reer_m",
+      "title": "Real Effective Exchange Rate (REER)",
+      "industry": "macro",
+      "provider": "bis",
+      "error": "GET https://stats.bis.org/api/v2/data/dataflow/BIS/WS_EER/1.0/M.R.B.TH?format=csv&startPeriod=2015 failed after 3 attempts: HTTP Error 503: Service Unavailable"
+    },
+    {
+      "id": "retail_hh_credit_q",
+      "title": "Total Household Credit Outstanding",
+      "industry": "personal_debt",
+      "provider": "bis",
+      "error": "GET https://stats.bis.org/api/v2/data/dataflow/BIS/WS_TC/2.0/Q.TH.H.A.M.XDC.A?format=csv&startPeriod=2015 failed after 3 attempts: HTTP Error 503: Service Unavailable"
+    },
+    {
+      "id": "re_real_hpi_q",
+      "title": "Real Residential Property Price Index",
+      "industry": "real_estate",
+      "provider": "bis",
+      "error": "GET https://stats.bis.org/api/v2/data/dataflow/BIS/WS_SPP/1.0/Q.TH.R.628?format=csv&startPeriod=2015 failed after 3 attempts: HTTP Error 503: Service Unavailable"
+    },
+    {
+      "id": "re_nominal_hpi_q",
+      "title": "Nominal Residential Property Price Index",
+      "industry": "real_estate",
+      "provider": "bis",
+      "error": "GET https://stats.bis.org/api/v2/data/dataflow/BIS/WS_SPP/1.0/Q.TH.N.628?format=csv&startPeriod=2015 failed after 3 attempts: HTTP Error 503: Service Unavailable"
+    },
+    {
+      "id": "fin_policy_rate_m",
+      "title": "Bank of Thailand Policy Interest Rate",
+      "industry": "finance",
+      "provider": "bis",
+      "error": "GET https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/M.TH?format=csv&startPeriod=2015 failed after 3 attempts: HTTP Error 503: Service Unavailable"
+    },
+    {
+      "id": "fin_corp_credit_q",
+      "title": "Credit to Non-Financial Corporations",
+      "industry": "finance",
+      "provider": "bis",
+      "error": "GET https://stats.bis.org/api/v2/data/dataflow/BIS/WS_TC/2.0/Q.TH.N.A.M.XDC.A?format=csv&startPeriod=2015 failed after 3 attempts: HTTP Error 503: Service Unavailable"
+    },
+    {
+      "id": "fin_dsr_q",
+      "title": "Private Sector Debt Service Ratio (DSR)",
+      "industry": "finance",
+      "provider": "bis",
+      "error": "GET https://stats.bis.org/api/v2/data/dataflow/BIS/WS_DSR/1.0/Q.TH.P?format=csv&startPeriod=2015 failed after 3 attempts: HTTP Error 503: Service Unavailable"
     }
   ],
   "localActionItems": [],
