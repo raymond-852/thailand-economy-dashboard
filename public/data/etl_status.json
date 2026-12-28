@@ -1,116 +1,20 @@
 {
-  "generatedAt": "2026-12-28T04:53:34Z",
+  "generatedAt": "2026-12-28T13:21:45Z",
   "runMode": "local",
   "botApiEnabled": true,
   "overallStatus": "Stable",
-  "overallScore": 0.07,
-  "seriesCount": 93,
+  "overallScore": 0.03,
+  "seriesCount": 108,
   "newDataUpdates": [
     {
-      "id": "global_us_equities_m",
-      "title": "US Equities: S&P 500 vs. Nasdaq 100",
-      "industry": "global",
-      "previousDate": null,
-      "latestDate": "2026-12",
-      "latestValue": 274.8,
-      "unit": "Index (2019=100)",
-      "latestYoy": 8.55,
-      "isRate": false,
-      "origin": "Cloud API"
-    },
-    {
-      "id": "global_partner_equities_m",
-      "title": "Key Trading-Partner Equities: China CSI 300 vs. Japan Nikkei 225",
-      "industry": "global",
-      "previousDate": null,
-      "latestDate": "2026-12",
-      "latestValue": 123.41,
-      "unit": "Index (2019=100)",
-      "latestYoy": -15.66,
-      "isRate": false,
-      "origin": "Cloud API"
-    },
-    {
-      "id": "global_us_treasury_m",
-      "title": "US Treasury Yields: 10-Year vs. 2-Year (%)",
-      "industry": "global",
-      "previousDate": null,
-      "latestDate": "2026-12",
-      "latestValue": 5.04,
-      "unit": "%",
-      "latestYoy": 0.86,
-      "isRate": true,
-      "origin": "Cloud API"
-    },
-    {
-      "id": "global_brent_oil_m",
-      "title": "Brent Crude Oil (USD/bbl)",
-      "industry": "global",
-      "previousDate": null,
-      "latestDate": "2026-12",
-      "latestValue": 88.23,
-      "unit": "USD/bbl",
-      "latestYoy": 45.0,
-      "isRate": false,
-      "origin": "Cloud API"
-    },
-    {
-      "id": "global_gold_spot_m",
-      "title": "Gold Spot Price (USD/troy oz)",
-      "industry": "global",
-      "previousDate": null,
-      "latestDate": "2026-12",
-      "latestValue": 3625.7,
-      "unit": "USD/oz",
-      "latestYoy": -16.48,
-      "isRate": false,
-      "origin": "Cloud API"
-    },
-    {
-      "id": "global_bitcoin_m",
-      "title": "Bitcoin (BTC/USD)",
-      "industry": "global",
-      "previousDate": null,
-      "latestDate": "2026-12",
-      "latestValue": 48312.64,
-      "unit": "USD",
-      "latestYoy": -44.79,
-      "isRate": false,
-      "origin": "Cloud API"
-    },
-    {
-      "id": "pop_fertility_rate_a",
-      "title": "Total Fertility Rate (Births per Woman)",
-      "industry": "population_labor",
-      "previousDate": "2022",
-      "latestDate": "2024",
-      "latestValue": 1.2,
-      "unit": "Births (2.1=Replacement)",
-      "latestYoy": -0.01,
-      "isRate": true,
-      "origin": "Cloud API"
-    },
-    {
-      "id": "pop_male_mortality_a",
-      "title": "Male Adult Mortality Rate (Age 15\u201360)",
-      "industry": "population_labor",
-      "previousDate": "2022",
-      "latestDate": "2024",
-      "latestValue": 211.11,
-      "unit": "per 1,000",
-      "latestYoy": -7.38,
-      "isRate": false,
-      "origin": "Cloud API"
-    },
-    {
-      "id": "pop_female_mortality_a",
-      "title": "Female Adult Mortality Rate (Age 15\u201360)",
-      "industry": "population_labor",
-      "previousDate": "2022",
-      "latestDate": "2024",
-      "latestValue": 89.94,
-      "unit": "per 1,000",
-      "latestYoy": -7.27,
+      "id": "macro_cpi_m",
+      "title": "Headline Consumer Price Index (CPI)",
+      "industry": "macro",
+      "previousDate": "2026-10",
+      "latestDate": "2026-11",
+      "latestValue": 126.08,
+      "unit": "Index",
+      "latestYoy": 3.13,
       "isRate": false,
       "origin": "Cloud API"
     },
@@ -118,78 +22,325 @@
       "id": "global_fx_pairs_m",
       "title": "Cross-Border FX: THB / CNY vs. THB / 100 JPY",
       "industry": "global",
-      "previousDate": null,
-      "latestDate": "2026-12",
-      "latestValue": 108.48,
+      "previousDate": "2026-12",
+      "latestDate": "2026-11",
+      "latestValue": 108.23,
       "unit": "Index (2019=100)",
-      "latestYoy": 13.3,
+      "latestYoy": 11.29,
       "isRate": false,
       "origin": "Cloud API"
-    }
-  ],
-  "failedSources": [
-    {
-      "id": "macro_cpi_m",
-      "title": "Headline Consumer Price Index (CPI)",
-      "industry": "macro",
-      "provider": "bis",
-      "error": "GET https://stats.bis.org/api/v2/data/dataflow/BIS/WS_LONG_CPI/1.0/M.TH.628?format=csv&startPeriod=2015 failed after 3 attempts: HTTP Error 503: Service Unavailable"
-    },
-    {
-      "id": "macro_thb_usd_m",
-      "title": "THB / USD Exchange Rate",
-      "industry": "macro",
-      "provider": "bis",
-      "error": "GET https://stats.bis.org/api/v2/data/dataflow/BIS/WS_XRU/1.0/M.TH.THB.A?format=csv&startPeriod=2015 failed after 3 attempts: HTTP Error 503: Service Unavailable"
-    },
-    {
-      "id": "macro_reer_m",
-      "title": "Real Effective Exchange Rate (REER)",
-      "industry": "macro",
-      "provider": "bis",
-      "error": "GET https://stats.bis.org/api/v2/data/dataflow/BIS/WS_EER/1.0/M.R.B.TH?format=csv&startPeriod=2015 failed after 3 attempts: HTTP Error 503: Service Unavailable"
-    },
-    {
-      "id": "retail_hh_credit_q",
-      "title": "Total Household Credit Outstanding",
-      "industry": "personal_debt",
-      "provider": "bis",
-      "error": "GET https://stats.bis.org/api/v2/data/dataflow/BIS/WS_TC/2.0/Q.TH.H.A.M.XDC.A?format=csv&startPeriod=2015 failed after 3 attempts: HTTP Error 503: Service Unavailable"
     },
     {
       "id": "re_real_hpi_q",
       "title": "Real Residential Property Price Index",
       "industry": "real_estate",
-      "provider": "bis",
-      "error": "GET https://stats.bis.org/api/v2/data/dataflow/BIS/WS_SPP/1.0/Q.TH.R.628?format=csv&startPeriod=2015 failed after 3 attempts: HTTP Error 503: Service Unavailable"
+      "previousDate": "2026-Q2",
+      "latestDate": "2026-Q3",
+      "latestValue": 149.04,
+      "unit": "Index (2010=100)",
+      "latestYoy": 1.18,
+      "isRate": false,
+      "origin": "Cloud API"
     },
     {
       "id": "re_nominal_hpi_q",
       "title": "Nominal Residential Property Price Index",
       "industry": "real_estate",
-      "provider": "bis",
-      "error": "GET https://stats.bis.org/api/v2/data/dataflow/BIS/WS_SPP/1.0/Q.TH.N.628?format=csv&startPeriod=2015 failed after 3 attempts: HTTP Error 503: Service Unavailable"
+      "previousDate": "2026-Q2",
+      "latestDate": "2026-Q3",
+      "latestValue": 186.62,
+      "unit": "Index (2010=100)",
+      "latestYoy": 3.63,
+      "isRate": false,
+      "origin": "Cloud API"
     },
     {
-      "id": "fin_policy_rate_m",
-      "title": "Bank of Thailand Policy Interest Rate",
-      "industry": "finance",
-      "provider": "bis",
-      "error": "GET https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/M.TH?format=csv&startPeriod=2015 failed after 3 attempts: HTTP Error 503: Service Unavailable"
+      "id": "pop_age_65up_a",
+      "title": "Seniors Population Share (Age 65+)",
+      "industry": "population_labor",
+      "previousDate": "2025",
+      "latestDate": "2023",
+      "latestValue": 15.96,
+      "unit": "%",
+      "latestYoy": 0.75,
+      "isRate": true,
+      "origin": "Cloud API"
     },
     {
-      "id": "fin_corp_credit_q",
-      "title": "Credit to Non-Financial Corporations",
-      "industry": "finance",
-      "provider": "bis",
-      "error": "GET https://stats.bis.org/api/v2/data/dataflow/BIS/WS_TC/2.0/Q.TH.N.A.M.XDC.A?format=csv&startPeriod=2015 failed after 3 attempts: HTTP Error 503: Service Unavailable"
+      "id": "pop_female_mortality_a",
+      "title": "Female Adult Mortality Rate (Age 15\u201360)",
+      "industry": "population_labor",
+      "previousDate": "2024",
+      "latestDate": "2022",
+      "latestValue": 69.8,
+      "unit": "per 1,000",
+      "latestYoy": -0.57,
+      "isRate": false,
+      "origin": "Cloud API"
     },
     {
-      "id": "fin_dsr_q",
-      "title": "Private Sector Debt Service Ratio (DSR)",
+      "id": "pop_female_life_exp_a",
+      "title": "Female Life Expectancy at Birth",
+      "industry": "population_labor",
+      "previousDate": "2024",
+      "latestDate": "2022",
+      "latestValue": 83.93,
+      "unit": "Years",
+      "latestYoy": 0.89,
+      "isRate": true,
+      "origin": "Cloud API"
+    },
+    {
+      "id": "wage_real_nominal_lci_q",
+      "title": "Real vs. Nominal Labour Cost Index (All Industries)",
+      "industry": "wages_income",
+      "previousDate": null,
+      "latestDate": "2026-Q2",
+      "latestValue": 87.35,
+      "unit": "Index (2019=100)",
+      "latestYoy": -2.26,
+      "isRate": false,
+      "origin": "BOT Open API"
+    },
+    {
+      "id": "wage_avg_monthly_q",
+      "title": "Average Monthly Employee Wage (All vs. Private Sector)",
+      "industry": "wages_income",
+      "previousDate": null,
+      "latestDate": "2024-Q4",
+      "latestValue": 15737.61,
+      "unit": "THB/mo",
+      "latestYoy": 2.31,
+      "isRate": false,
+      "origin": "BOT Open API"
+    },
+    {
+      "id": "tourism_lci_q",
+      "title": "Hospitality & Food Service Labour Cost Index",
+      "industry": "tourism",
+      "previousDate": null,
+      "latestDate": "2026-Q2",
+      "latestValue": 126.82,
+      "unit": "Index",
+      "latestYoy": 0.63,
+      "isRate": false,
+      "origin": "BOT Open API"
+    },
+    {
+      "id": "tourism_wage_q",
+      "title": "Hospitality & Food Service Average Monthly Wage",
+      "industry": "tourism",
+      "previousDate": null,
+      "latestDate": "2024-Q4",
+      "latestValue": 12721.13,
+      "unit": "THB/mo",
+      "latestYoy": 4.81,
+      "isRate": false,
+      "origin": "BOT Open API"
+    },
+    {
+      "id": "retail_lci_q",
+      "title": "Wholesale & Retail Trade Labour Cost Index",
+      "industry": "retail",
+      "previousDate": null,
+      "latestDate": "2026-Q2",
+      "latestValue": 115.97,
+      "unit": "Index",
+      "latestYoy": -0.07,
+      "isRate": false,
+      "origin": "BOT Open API"
+    },
+    {
+      "id": "retail_wage_q",
+      "title": "Wholesale & Retail Trade Average Monthly Wage",
+      "industry": "retail",
+      "previousDate": null,
+      "latestDate": "2024-Q4",
+      "latestValue": 14001.64,
+      "unit": "THB/mo",
+      "latestYoy": 2.46,
+      "isRate": false,
+      "origin": "BOT Open API"
+    },
+    {
+      "id": "fb_lci_q",
+      "title": "Food Service & Hospitality Labour Cost Index",
+      "industry": "food_beverage",
+      "previousDate": null,
+      "latestDate": "2026-Q2",
+      "latestValue": 126.82,
+      "unit": "Index",
+      "latestYoy": 0.63,
+      "isRate": false,
+      "origin": "BOT Open API"
+    },
+    {
+      "id": "fb_wage_q",
+      "title": "Food Service & Hospitality Average Monthly Wage",
+      "industry": "food_beverage",
+      "previousDate": null,
+      "latestDate": "2024-Q4",
+      "latestValue": 12721.13,
+      "unit": "THB/mo",
+      "latestYoy": 4.81,
+      "isRate": false,
+      "origin": "BOT Open API"
+    },
+    {
+      "id": "mfg_lci_q",
+      "title": "Manufacturing Labour Cost Index",
+      "industry": "manufacturing",
+      "previousDate": null,
+      "latestDate": "2026-Q2",
+      "latestValue": 116.0,
+      "unit": "Index",
+      "latestYoy": 2.11,
+      "isRate": false,
+      "origin": "BOT Open API"
+    },
+    {
+      "id": "mfg_wage_q",
+      "title": "Manufacturing Average Monthly Wage",
+      "industry": "manufacturing",
+      "previousDate": null,
+      "latestDate": "2024-Q4",
+      "latestValue": 14558.67,
+      "unit": "THB/mo",
+      "latestYoy": 0.84,
+      "isRate": false,
+      "origin": "BOT Open API"
+    },
+    {
+      "id": "re_lci_q",
+      "title": "Construction & Real Estate Labour Cost Index",
+      "industry": "real_estate",
+      "previousDate": null,
+      "latestDate": "2026-Q2",
+      "latestValue": 137.14,
+      "unit": "Index",
+      "latestYoy": 0.79,
+      "isRate": false,
+      "origin": "BOT Open API"
+    },
+    {
+      "id": "re_wage_q",
+      "title": "Real Estate & Construction Average Monthly Wage",
+      "industry": "real_estate",
+      "previousDate": null,
+      "latestDate": "2024-Q4",
+      "latestValue": 15197.68,
+      "unit": "THB/mo",
+      "latestYoy": 1.2,
+      "isRate": false,
+      "origin": "BOT Open API"
+    },
+    {
+      "id": "fin_lci_q",
+      "title": "Financial & Insurance Labour Cost Index",
       "industry": "finance",
-      "provider": "bis",
-      "error": "GET https://stats.bis.org/api/v2/data/dataflow/BIS/WS_DSR/1.0/Q.TH.P?format=csv&startPeriod=2015 failed after 3 attempts: HTTP Error 503: Service Unavailable"
+      "previousDate": null,
+      "latestDate": "2026-Q2",
+      "latestValue": 88.73,
+      "unit": "Index",
+      "latestYoy": 7.83,
+      "isRate": false,
+      "origin": "BOT Open API"
+    },
+    {
+      "id": "fin_wage_q",
+      "title": "Financial & Insurance Average Monthly Wage",
+      "industry": "finance",
+      "previousDate": null,
+      "latestDate": "2024-Q4",
+      "latestValue": 28796.32,
+      "unit": "THB/mo",
+      "latestYoy": 11.96,
+      "isRate": false,
+      "origin": "BOT Open API"
+    },
+    {
+      "id": "wage_household_income_ses_a",
+      "title": "Average Monthly Household Income (NSO SES)",
+      "industry": "wages_income",
+      "previousDate": null,
+      "latestDate": "2025",
+      "latestValue": 28308.0,
+      "unit": "THB/mo",
+      "latestYoy": -2.49,
+      "isRate": false,
+      "origin": "Local ETL"
+    }
+  ],
+  "failedSources": [
+    {
+      "id": "oie_mpi_sa_m",
+      "title": "Manufacturing Production Index (MPI, SA)",
+      "industry": "manufacturing",
+      "provider": "oie_thailand",
+      "error": "OIE workbook Prodidx1_E.xlsx failed: <urlopen error [Errno 8] nodename nor servname provided, or not known>"
+    },
+    {
+      "id": "oie_capu_m",
+      "title": "Factory Capacity Utilization Rate (CapU)",
+      "industry": "manufacturing",
+      "provider": "oie_thailand",
+      "error": "OIE workbook Capidx_E.xlsx failed: <urlopen error [Errno 8] nodename nor servname provided, or not known>"
+    },
+    {
+      "id": "oie_shipments_m",
+      "title": "Industrial Shipment Index (Nationwide)",
+      "industry": "manufacturing",
+      "provider": "oie_thailand",
+      "error": "OIE workbook Shipidx_E.xlsx failed: <urlopen error [Errno 8] nodename nor servname provided, or not known>"
+    },
+    {
+      "id": "oie_inventory_m",
+      "title": "Finished Goods Inventory Index (Nationwide)",
+      "industry": "manufacturing",
+      "provider": "oie_thailand",
+      "error": "OIE workbook Invidx_E.xlsx failed: <urlopen error [Errno 8] nodename nor servname provided, or not known>"
+    },
+    {
+      "id": "oie_mpi_electronics_m",
+      "title": "Electronics & Computer Production Index (TSIC 26)",
+      "industry": "manufacturing",
+      "provider": "oie_thailand",
+      "error": "OIE workbook Prodidx1_E.xlsx failed: <urlopen error [Errno 8] nodename nor servname provided, or not known>"
+    },
+    {
+      "id": "oie_mpi_auto_m",
+      "title": "Automotive & Motor Vehicles Production Index (TSIC 29)",
+      "industry": "manufacturing",
+      "provider": "oie_thailand",
+      "error": "OIE workbook Prodidx1_E.xlsx failed: <urlopen error [Errno 8] nodename nor servname provided, or not known>"
+    },
+    {
+      "id": "oie_capu_auto_m",
+      "title": "Automotive Factory Capacity Utilization (TSIC 29)",
+      "industry": "manufacturing",
+      "provider": "oie_thailand",
+      "error": "OIE workbook Capidx_E.xlsx failed: <urlopen error [Errno 8] nodename nor servname provided, or not known>"
+    },
+    {
+      "id": "oie_mpi_food_m",
+      "title": "Food Products Manufacturing Index (TSIC 10)",
+      "industry": "food_beverage",
+      "provider": "oie_thailand",
+      "error": "OIE workbook Prodidx1_E.xlsx failed: <urlopen error [Errno 8] nodename nor servname provided, or not known>"
+    },
+    {
+      "id": "oie_mpi_beverages_m",
+      "title": "Beverages Manufacturing Index (TSIC 11)",
+      "industry": "food_beverage",
+      "provider": "oie_thailand",
+      "error": "OIE workbook Prodidx1_E.xlsx failed: <urlopen error [Errno 8] nodename nor servname provided, or not known>"
+    },
+    {
+      "id": "oie_mpi_construction_mat_m",
+      "title": "Construction Materials Production Index (TSIC 23)",
+      "industry": "real_estate",
+      "provider": "oie_thailand",
+      "error": "OIE workbook Prodidx1_E.xlsx failed: <urlopen error [Errno 8] nodename nor servname provided, or not known>"
     }
   ],
   "localActionItems": [],

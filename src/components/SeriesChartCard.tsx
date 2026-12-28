@@ -423,15 +423,17 @@ function buildSeriesOption(params: {
   return {
     animationDuration: 350,
     grid: {
-      top: hasOverlays ? (isCompact ? 44 : 38) : 30,
+      top: hasOverlays ? (isCompact ? 54 : 46) : 30,
       right: isCompact ? 18 : 24,
       bottom: enableDataZoom ? 66 : isCompact ? 28 : 32,
       left: isCompact ? 48 : 60,
     },
     legend: hasOverlays
       ? {
+          type: 'scroll',
           top: 2,
           right: isCompact ? 8 : 16,
+          left: isCompact ? 8 : undefined,
           itemWidth: 12,
           itemHeight: 8,
           textStyle: { color: '#475569', fontSize: isCompact ? 10 : 11 },
@@ -874,17 +876,17 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
                   className={`${yoyColor} ${
                     viewMode === 'yoy'
                       ? 'rounded-md bg-white px-1.5 py-0.5 shadow-2xs ring-1 ring-slate-200/90'
-                      : viewMode === 'pop'
+                      : viewMode === 'pop' && series.frequency !== 'annual'
                         ? 'hidden sm:inline'
                         : ''
                   }`}
                 >
                   YoY {formatDelta(series.latestYoy, series.isRate)}
                 </span>
-                {series.latestPop !== null && (
+                {series.frequency !== 'annual' && series.latestPop !== null && (
                   <span className="hidden text-slate-400 sm:inline">·</span>
                 )}
-                {series.latestPop !== null && (
+                {series.frequency !== 'annual' && series.latestPop !== null && (
                   <span
                     className={`${
                       viewMode === 'pop'

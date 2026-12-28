@@ -19,7 +19,8 @@
         "manufacturing",
         "real_estate",
         "finance",
-        "population_labor"
+        "population_labor",
+        "wages_income"
       ],
       "summary": "Thailand closed international borders in April 2020 and maintained phased travel/lockdown restrictions until Thailand Pass was lifted in July 2022.",
       "businessImpact": "Collapsed inbound tourism and hotel/restaurant receipts, accelerated household debt accumulation, paused NSO monthly labor releases (2021–Jul 2022), and triggered Thailand’s 2021 natural population decline crossover."
@@ -92,7 +93,7 @@
       "title": "฿10,000 Cash Stimulus Handout (Phase 1 — 14.5M Recipients)",
       "category": "Fiscal Stimulus",
       "color": "#7c3aed",
-      "industries": ["retail", "food_beverage", "macro"],
+      "industries": ["retail", "food_beverage", "macro", "wages_income"],
       "summary": "Thai government disbursed ~฿145 billion in direct ฿10,000 cash transfers to 14.5 million state welfare cardholders and vulnerable citizens in late September 2024.",
       "businessImpact": "Provided an immediate short-term lift to Private Consumption (PCI), convenience/modern retail turnover, and everyday food & beverage spending in Q4 2024."
     },
@@ -180,6 +181,18 @@
       "industries": ["manufacturing", "macro", "global"],
       "summary": "US reciprocal tariff announcements in April 2025 introduced heightened trade uncertainty for ASEAN export hubs, including Thailand.",
       "businessImpact": "Triggered sharp export front-loading in electronics and manufactured goods ahead of tariff deadlines alongside cautious corporate capex and order-book sentiment."
+    },
+    {
+      "id": "thailand_min_wage_2025",
+      "kind": "point",
+      "date": "2025-01",
+      "shortLabel": "Min Wage Hike",
+      "title": "Thailand Nationwide Daily Minimum Wage Hike (up to ฿400/day)",
+      "category": "Labour Policy",
+      "color": "#16a34a",
+      "industries": ["wages_income", "tourism", "retail", "food_beverage", "manufacturing"],
+      "summary": "Effective January 1, 2025, Thailand raised daily minimum wages nationwide across all provinces—introducing ฿400/day in key tourism & industrial zones (Phuket, Chonburi, Rayong, Chachoengsao, Koh Samui) and lifting other provinces by ฿7–55/day.",
+      "businessImpact": "Supports grassroots household purchasing power while raising baseline payroll costs for labour-intensive hospitality, retail, restaurant, and manufacturing employers."
     }
   ]
 }

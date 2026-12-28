@@ -21,7 +21,18 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from etl.config import BOT_API_SERIES, CLOUD_SERIES, INDUSTRIES, LOCAL_DROP_SERIES, OIE_SERIES
+from etl.config import (
+    BOT_API_SERIES,
+    BOT_WAGE_EDUCATION_MAP,
+    BOT_WAGE_INDUSTRY_MAP,
+    BOT_WAGE_LCI_MAP,
+    BOT_WAGE_OCCUPATION_MAP,
+    CLOUD_SERIES,
+    INDUSTRIES,
+    INDUSTRY_WAGE_PAIRS,
+    LOCAL_DROP_SERIES,
+    OIE_SERIES,
+)
 from etl.fetchers import (
     fetch_bis_cross_fx_pair,
     fetch_bis_series,
@@ -35,6 +46,7 @@ from etl.fetchers import (
     fetch_yahoo_basket,
     fetch_yahoo_dual_rebased,
     fetch_yahoo_single,
+    load_household_income_ses_csv,
     load_local_drop_series,
     load_vital_stats_csvs,
 )
@@ -868,6 +880,403 @@ def main() -> int:
             f"(latest={vital_stats_data['marriagesLatestYear']})"
         )
 
+    # 5b. Official Wages, Salaries & Household Income (BOT Open API + NSO Household SES CSV)
+    prev_wage_analytics = None
+    if DASHBOARD_JSON.exists():
+        try:
+            prev_wage_analytics = json.loads(DASHBOARD_JSON.read_text(encoding="utf-8")).get("wageAnalytics")
+        except Exception:
+            prev_wage_analytics = None
+
+    household_ses_data = load_household_income_ses_csv(LOCAL_DROP_DIR)
+    wage_series_output: list[dict[str, Any]] = []
+    wage_analytics_data: dict[str, Any] | None = prev_wage_analytics
+
+    def _build_wage_card(
+        sid: str,
+        industry: str,
+        title: str,
+        subtitle: str,
+        unit: str,
+        frequency: str,
+        source_name: str,
+        origin: str,
+        polarity: str,
+        weight: float,
+        chart_type: str,
+        primary_pts: list[dict[str, Any]],
+        primary_label: str | None = None,
+        overlay_spec: dict[str, Any] | None = None,
+        structural_annual: bool = False,
+        biennial_yoy: bool = False,
+    ) -> dict[str, Any] | None:
+        if not primary_pts:
+            if sid in previous_map:
+                return dict(previous_map[sid])
+            return None
+        enriched = enrich_observations(primary_pts, scale=1.0, frequency=frequency, is_rate=False)
+        if biennial_yoy:
+            for idx in range(1, len(enriched)):
+                if enriched[idx]["yoy"] is None and enriched[idx]["pop"] is not None:
+                    enriched[idx]["yoy"] = enriched[idx]["pop"]
+        latest = enriched[-1]
+        card: dict[str, Any] = {
+            "id": sid,
+            "industry": industry,
+            "title": title,
+            "subtitle": subtitle,
+            "unit": unit,
+            "frequency": frequency,
+            "sourceName": source_name,
+            "origin": origin,
+            "polarity": polarity,
+            "weight": weight,
+            "chartType": chart_type,
+            "isRate": False,
+            "latestDate": latest["date"],
+            "latestValue": latest["value"],
+            "latestYoy": latest["yoy"],
+            "latestPop": latest["pop"],
+            "freshness": "structural" if structural_annual else compute_freshness(latest["date"], frequency),
+            "updatedAt": now_iso,
+            "constituents": [],
+            "observations": enriched,
+        }
+        if primary_label:
+            card["primaryLabel"] = primary_label
+        if overlay_spec and overlay_spec.get("pts"):
+            ov_enr = enrich_observations(overlay_spec["pts"], scale=1.0, frequency=frequency, is_rate=False)
+            card["overlaySeries"] = [
+                {
+                    "id": overlay_spec["id"],
+                    "name": overlay_spec["name"],
+                    "color": overlay_spec["color"],
+                    "unit": unit,
+                    "isRate": False,
+                    "observations": ov_enr,
+                }
+            ]
+        return card
+
+    if bot_api_key:
+        # Collect unique BOT wage series codes to fetch concurrently
+        wage_codes: list[str] = []
+        for item in BOT_WAGE_LCI_MAP:
+            wage_codes.append(item["code"])
+        for item in BOT_WAGE_INDUSTRY_MAP:
+            wage_codes.append(item["all_code"])
+            wage_codes.append(item["private_code"])
+        for item in BOT_WAGE_OCCUPATION_MAP:
+            wage_codes.append(item["code"])
+        for item in BOT_WAGE_EDUCATION_MAP:
+            wage_codes.append(item["code"])
+        wage_codes = sorted(set(wage_codes))
+        print(f"[ETL] Fetching {len(wage_codes)} Bank of Thailand Open API wage & labour-cost series...")
+
+        def _fetch_wage_code(code: str) -> tuple[str, list[dict[str, Any]]]:
+            try:
+                pts = fetch_bot_api_series({"series_code": code, "frequency": "quarterly"}, bot_api_key)
+                # Filter out 0.0 placeholders from BOT on unpublished cells
+                clean = [p for p in pts if p.get("value") is not None and float(p["value"]) > 0]
+                return code, clean
+            except Exception:
+                return code, []
+
+        wage_raw: dict[str, list[dict[str, Any]]] = {}
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as wage_exec:
+            for code, pts in wage_exec.map(_fetch_wage_code, wage_codes):
+                if pts:
+                    wage_raw[code] = pts
+
+        lci_by_key = {m["key"]: wage_raw.get(m["code"], []) for m in BOT_WAGE_LCI_MAP}
+        ind_all_by_key = {m["key"]: wage_raw.get(m["all_code"], []) for m in BOT_WAGE_INDUSTRY_MAP}
+        ind_priv_by_key = {m["key"]: wage_raw.get(m["private_code"], []) for m in BOT_WAGE_INDUSTRY_MAP}
+        occ_by_key = {m["key"]: wage_raw.get(m["code"], []) for m in BOT_WAGE_OCCUPATION_MAP}
+        edu_by_key = {m["key"]: wage_raw.get(m["code"], []) for m in BOT_WAGE_EDUCATION_MAP}
+
+        # 5b-1. Core Card 1: Real vs. Nominal Labour Cost Index (All Industries, 2019-Q1 = 100)
+        total_lci_pts = lci_by_key.get("total", [])
+        cpi_series = fetched_cloud.get("macro_cpi_m") or previous_map.get("macro_cpi_m")
+        if total_lci_pts and cpi_series and cpi_series.get("observations"):
+            # Compute quarterly average Headline CPI from official monthly CPI
+            cpi_q_buckets: dict[str, list[float]] = {}
+            for o in cpi_series["observations"]:
+                d = o["date"]
+                if len(d) >= 7 and d[4] == "-":
+                    yr = d[:4]
+                    mo = int(d[5:7])
+                    q = (mo - 1) // 3 + 1
+                    cpi_q_buckets.setdefault(f"{yr}-Q{q}", []).append(float(o["value"]))
+            cpi_q_map = {q: sum(vs) / len(vs) for q, vs in cpi_q_buckets.items() if vs}
+
+            nom_map = {p["date"]: float(p["value"]) for p in total_lci_pts}
+            common_q = sorted(set(nom_map.keys()) & set(cpi_q_map.keys()))
+            base_q = "2019-Q1" if "2019-Q1" in common_q else (common_q[0] if common_q else None)
+            if base_q and nom_map[base_q] > 0 and cpi_q_map[base_q] > 0:
+                base_nom = nom_map[base_q]
+                base_real_ratio = nom_map[base_q] / cpi_q_map[base_q]
+                real_lci_pts = [
+                    {"date": q, "value": round(((nom_map[q] / cpi_q_map[q]) / base_real_ratio) * 100.0, 2)}
+                    for q in common_q
+                ]
+                nom_lci_rebased = [
+                    {"date": q, "value": round((nom_map[q] / base_nom) * 100.0, 2)}
+                    for q in common_q
+                ]
+                c1 = _build_wage_card(
+                    sid="wage_real_nominal_lci_q",
+                    industry="wages_income",
+                    title="Real vs. Nominal Labour Cost Index (All Industries)",
+                    subtitle="CPI-adjusted real payroll purchasing power vs. nominal labour cost incl. OT & bonus (2019-Q1 = 100)",
+                    unit="Index (2019=100)",
+                    frequency="quarterly",
+                    source_name="Bank of Thailand Open API / BIS CPI",
+                    origin="BOT Open API",
+                    polarity="higher_better",
+                    weight=1.4,
+                    chart_type="line",
+                    primary_pts=real_lci_pts,
+                    primary_label="Real Labour Cost (CPI-Adj.)",
+                    overlay_spec={
+                        "id": "wage_nominal_lci_overlay_q",
+                        "name": "Nominal Labour Cost Index",
+                        "color": "#f59e0b",
+                        "pts": nom_lci_rebased,
+                    },
+                )
+                if c1:
+                    wage_series_output.append(c1)
+                    print(f"  [WAGE] {'wage_real_nominal_lci_q':28s} | {len(c1['observations']):3d} pts | latest={c1['latestDate']} ({c1['latestValue']})")
+
+        # 5b-2. Core Card 2: Average Monthly Employee Wage (All vs. Private Sector)
+        all_wage_pts = ind_all_by_key.get("total", [])
+        priv_wage_pts = ind_priv_by_key.get("total", [])
+        c2 = _build_wage_card(
+            sid="wage_avg_monthly_q",
+            industry="wages_income",
+            title="Average Monthly Employee Wage (All vs. Private Sector)",
+            subtitle="Official NSO/BOT nationwide quarterly average monthly wage in Thai Baht (excluding OT & bonus)",
+            unit="THB/mo",
+            frequency="quarterly",
+            source_name="Bank of Thailand / NSO Thailand",
+            origin="BOT Open API",
+            polarity="higher_better",
+            weight=1.2,
+            chart_type="line",
+            primary_pts=all_wage_pts,
+            primary_label="All Employees (Whole Kingdom)",
+            overlay_spec={
+                "id": "wage_avg_private_overlay_q",
+                "name": "Private Sector Employees",
+                "color": "#0284c7",
+                "pts": priv_wage_pts,
+            } if priv_wage_pts else None,
+        )
+        if c2:
+            wage_series_output.append(c2)
+            print(f"  [WAGE] {'wage_avg_monthly_q':28s} | {len(c2['observations']):3d} pts | latest={c2['latestDate']} ({c2['latestValue']})")
+
+        # 5b-3. Per-Industry Neutral Wage & Labour-Cost Pairs (inside existing industry tabs)
+        for pair in INDUSTRY_WAGE_PAIRS:
+            lci_pts = lci_by_key.get(pair["lci_key"], [])
+            lci_ov_pts = lci_by_key.get(pair["lci_overlay_key"], [])
+            c_lci = _build_wage_card(
+                sid=pair["lci_id"],
+                industry=pair["industry"],
+                title=pair["lci_title"],
+                subtitle=pair["lci_subtitle"],
+                unit="Index",
+                frequency="quarterly",
+                source_name="Bank of Thailand Open API",
+                origin="BOT Open API",
+                polarity="neutral",
+                weight=0.0,
+                chart_type="line",
+                primary_pts=lci_pts,
+                primary_label=pair["lci_primary_label"],
+                overlay_spec={
+                    "id": f"{pair['lci_id']}_bench",
+                    "name": pair["lci_overlay_label"],
+                    "color": "#64748b",
+                    "pts": lci_ov_pts,
+                } if lci_ov_pts else None,
+            )
+            if c_lci:
+                wage_series_output.append(c_lci)
+                print(f"  [WAGE] {c_lci['id']:28s} | {len(c_lci['observations']):3d} pts | latest={c_lci['latestDate']} ({c_lci['latestValue']})")
+
+            wage_pts = ind_all_by_key.get(pair["wage_key"], [])
+            wage_ov_pts = ind_all_by_key.get(pair["wage_overlay_key"], [])
+            c_wg = _build_wage_card(
+                sid=pair["wage_id"],
+                industry=pair["industry"],
+                title=pair["wage_title"],
+                subtitle=pair["wage_subtitle"],
+                unit="THB/mo",
+                frequency="quarterly",
+                source_name="Bank of Thailand / NSO Thailand",
+                origin="BOT Open API",
+                polarity="neutral",
+                weight=0.0,
+                chart_type="line",
+                primary_pts=wage_pts,
+                primary_label=pair["wage_primary_label"],
+                overlay_spec={
+                    "id": f"{pair['wage_id']}_bench",
+                    "name": pair["wage_overlay_label"],
+                    "color": "#64748b",
+                    "pts": wage_ov_pts,
+                } if wage_ov_pts else None,
+            )
+            if c_wg:
+                wage_series_output.append(c_wg)
+                print(f"  [WAGE] {c_wg['id']:28s} | {len(c_wg['observations']):3d} pts | latest={c_wg['latestDate']} ({c_wg['latestValue']})")
+
+        # 5b-4. Assemble WageAnalyticsData payload for the 4 full-width perspective cards
+        def _latest_and_yoy(pts: list[dict[str, Any]]) -> tuple[str | None, float | None, float | None]:
+            if not pts:
+                return None, None, None
+            enr = enrich_observations(pts, scale=1.0, frequency="quarterly", is_rate=False)
+            lat = enr[-1]
+            return lat["date"], lat["value"], lat["yoy"]
+
+        # Industry earnings (All vs Private scopes — excluding aggregate "total" from bar ranking)
+        ind_all_items = []
+        ind_priv_items = []
+        ind_latest_period = ""
+        for m in BOT_WAGE_INDUSTRY_MAP:
+            if m["key"] == "total":
+                continue
+            d_a, v_a, yoy_a = _latest_and_yoy(ind_all_by_key.get(m["key"], []))
+            d_p, v_p, yoy_p = _latest_and_yoy(ind_priv_by_key.get(m["key"], []))
+            if d_a and v_a is not None:
+                ind_latest_period = max(ind_latest_period, d_a)
+                ind_all_items.append({"code": m["key"], "name": m["name"], "value": v_a, "yoyPct": yoy_a})
+            if d_p and v_p is not None:
+                ind_priv_items.append({"code": m["key"], "name": m["name"], "value": v_p, "yoyPct": yoy_p})
+        ind_all_items.sort(key=lambda x: x["value"], reverse=True)
+        ind_priv_items.sort(key=lambda x: x["value"], reverse=True)
+
+        # Industry LCI latest (2026-Q2) comparison
+        lci_items = []
+        lci_latest_period = ""
+        for m in BOT_WAGE_LCI_MAP:
+            d_l, v_l, yoy_l = _latest_and_yoy(lci_by_key.get(m["key"], []))
+            if d_l and v_l is not None:
+                lci_latest_period = max(lci_latest_period, d_l)
+                lci_items.append(
+                    {
+                        "code": m["key"],
+                        "name": m["name"],
+                        "indexValue": v_l,
+                        "yoyPct": yoy_l,
+                        "isTotal": m["key"] == "total",
+                    }
+                )
+
+        # Occupation earnings (latest + quarterly trend)
+        occ_items = []
+        occ_trend_periods: set[str] = set()
+        by_occ_period: dict[str, dict[str, float]] = {}
+        occ_latest_period = ""
+        for m in BOT_WAGE_OCCUPATION_MAP:
+            pts = occ_by_key.get(m["key"], [])
+            d_o, v_o, yoy_o = _latest_and_yoy(pts)
+            if d_o and v_o is not None:
+                occ_latest_period = max(occ_latest_period, d_o)
+                occ_items.append({"code": m["key"], "name": m["name"], "value": v_o, "yoyPct": yoy_o})
+                pmap = {p["date"]: round(float(p["value"]), 2) for p in pts}
+                by_occ_period[m["key"]] = pmap
+                occ_trend_periods.update(pmap.keys())
+        occ_items.sort(key=lambda x: x["value"], reverse=True)
+
+        # Education earnings (latest + quarterly trend)
+        edu_items = []
+        edu_trend_periods: set[str] = set()
+        by_edu_period: dict[str, dict[str, float]] = {}
+        edu_latest_period = ""
+        for m in BOT_WAGE_EDUCATION_MAP:
+            pts = edu_by_key.get(m["key"], [])
+            d_e, v_e, yoy_e = _latest_and_yoy(pts)
+            if d_e and v_e is not None:
+                edu_latest_period = max(edu_latest_period, d_e)
+                edu_items.append({"code": m["key"], "name": m["name"], "value": v_e, "yoyPct": yoy_e})
+                pmap = {p["date"]: round(float(p["value"]), 2) for p in pts}
+                by_edu_period[m["key"]] = pmap
+                edu_trend_periods.update(pmap.keys())
+        edu_items.sort(key=lambda x: x["value"], reverse=True)
+
+        wage_analytics_data = {
+            "scopeLabels": {
+                "primary": "All Employees",
+                "alternative": "Private Sector",
+                "surveyOnlyNote": "Whole Kingdom (All Employees)",
+            },
+            "householdSes": household_ses_data,
+            "educationEarnings": {
+                "latestPeriod": edu_latest_period,
+                "levels": edu_items,
+                "trendPeriods": sorted(edu_trend_periods),
+                "byLevelPeriod": by_edu_period,
+            },
+            "occupationEarnings": {
+                "latestPeriod": occ_latest_period,
+                "occupations": occ_items,
+                "trendPeriods": sorted(occ_trend_periods),
+                "byOccPeriod": by_occ_period,
+            },
+            "industryEarnings": {
+                "latestPeriod": ind_latest_period,
+                "primary": ind_all_items,
+                "alternative": ind_priv_items,
+            },
+            "industryLci": {
+                "latestPeriod": lci_latest_period,
+                "items": lci_items,
+            },
+        }
+    else:
+        # Preserve previously fetched BOT wage series if BOT_API_KEY is absent
+        for sid in [
+            "wage_real_nominal_lci_q",
+            "wage_avg_monthly_q",
+            *[p["lci_id"] for p in INDUSTRY_WAGE_PAIRS],
+            *[p["wage_id"] for p in INDUSTRY_WAGE_PAIRS],
+        ]:
+            if sid in previous_map:
+                wage_series_output.append(dict(previous_map[sid]))
+        if wage_analytics_data and household_ses_data:
+            wage_analytics_data = dict(wage_analytics_data)
+            wage_analytics_data["householdSes"] = household_ses_data
+
+    # 5b-5. Core Card 3: NSO Household SES Income (always loaded from local CSV so cloud runs preserve it)
+    if household_ses_data and household_ses_data.get("rows"):
+        ses_pts = [
+            {"date": r["year"], "value": r["incomeWholeKingdom"]}
+            for r in household_ses_data["rows"]
+        ]
+        c_ses = _build_wage_card(
+            sid="wage_household_income_ses_a",
+            industry="wages_income",
+            title="Average Monthly Household Income (NSO SES)",
+            subtitle="Official biennial Whole Kingdom average monthly household income in Thai Baht (vs. prior SES cycle)",
+            unit="THB/mo",
+            frequency="annual",
+            source_name="National Statistical Office (NSO Thailand)",
+            origin="Local ETL",
+            polarity="higher_better",
+            weight=1.3,
+            chart_type="bar",
+            primary_pts=ses_pts,
+            structural_annual=True,
+            biennial_yoy=True,
+        )
+        if c_ses:
+            wage_series_output.append(c_ses)
+            print(f"  [LOCAL]{'wage_household_income_ses_a':28s} | {len(c_ses['observations']):3d} pts | latest={c_ses['latestDate']} ({c_ses['latestValue']})")
+
+    all_series_output.extend(wage_series_output)
+
     # 6. Compute Industry Scorecards
     series_by_industry: dict[str, list[dict[str, Any]]] = {ind["id"]: [] for ind in INDUSTRIES}
     for s in all_series_output:
@@ -988,6 +1397,7 @@ def main() -> int:
         "scorecards": scorecards,
         "series": all_series_output,
         "updateLog": update_log,
+        "wageAnalytics": wage_analytics_data,
         "populationPyramid": pyramid_data,
         "vitalStats": vital_stats_data,
         "localConnectors": [
@@ -1000,6 +1410,15 @@ def main() -> int:
                 "active": any(s["id"] == spec["id"] or s["id"] == bot_equivalent.get(spec["id"]) for s in all_series_output),
             }
             for spec in LOCAL_DROP_SERIES
+        ] + [
+            {
+                "id": "local_nso_household_ses",
+                "title": "Household Income & Regional SES (NSO Biennial)",
+                "industry": "wages_income",
+                "filename": "data/local_drop/nso_household_income_ses.csv",
+                "portalUrl": "https://www.nso.go.th/nsoweb/nso/survey_detail/iM",
+                "active": bool(household_ses_data),
+            }
         ],
     }
 

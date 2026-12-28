@@ -36,6 +36,14 @@ export const ChartDetailModal: React.FC<ChartDetailModalProps> = ({ detail, onCl
 
   if (!detail) return null;
 
+  const resolvedLinks =
+    detail.sourceLinks && detail.sourceLinks.length > 0
+      ? detail.sourceLinks
+      : detail.sourceUrl
+        ? [{ label: detail.sourceLinkLabel ?? 'Open Official Source', url: detail.sourceUrl }]
+        : [];
+  const primaryLink = resolvedLinks[0] ?? null;
+
   return (
     <div
       data-stacked-modal="true"
@@ -144,13 +152,13 @@ export const ChartDetailModal: React.FC<ChartDetailModalProps> = ({ detail, onCl
                 <Database className="h-4 w-4 text-slate-500" />
                 <span>Official Source &amp; Reference</span>
               </div>
-              {detail.sourceUrl && (
+              {primaryLink && resolvedLinks.length === 1 && (
                 <a
-                  href={detail.sourceUrl}
+                  href={primaryLink.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700 ring-1 ring-inset ring-blue-200/80 transition-colors hover:bg-blue-100 hover:text-blue-800"
-                  title={detail.sourceLinkLabel ?? detail.sourceUrl}
+                  title={primaryLink.label}
                 >
                   <span>Open Official Source</span>
                   <ExternalLink className="h-3 w-3" />
@@ -161,13 +169,13 @@ export const ChartDetailModal: React.FC<ChartDetailModalProps> = ({ detail, onCl
               <div>
                 <dt className="font-medium text-slate-400">Publisher</dt>
                 <dd className="font-semibold text-slate-800">
-                  {detail.sourceUrl ? (
+                  {primaryLink ? (
                     <a
-                      href={detail.sourceUrl}
+                      href={primaryLink.url}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-blue-700 underline-offset-2 hover:text-blue-800 hover:underline"
-                      title={detail.sourceLinkLabel ?? detail.sourceUrl}
+                      title={primaryLink.label}
                     >
                       {detail.sourceName}
                       <ExternalLink className="ml-1 inline-block h-3 w-3 align-text-bottom" />
@@ -194,6 +202,27 @@ export const ChartDetailModal: React.FC<ChartDetailModalProps> = ({ detail, onCl
                 <dd className="font-semibold text-slate-800">{detail.scoringRole}</dd>
               </div>
             </dl>
+            {resolvedLinks.length > 0 && (
+              <div className="mt-3 border-t border-slate-100 pt-2.5">
+                <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  Direct Source Links
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {resolvedLinks.map((lnk) => (
+                    <a
+                      key={`${lnk.label}-${lnk.url}`}
+                      href={lnk.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700 ring-1 ring-inset ring-blue-200/80 transition-colors hover:bg-blue-100 hover:text-blue-800"
+                    >
+                      <span>{lnk.label}</span>
+                      <ExternalLink className="h-3 w-3 shrink-0" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
           </section>
         </div>
 

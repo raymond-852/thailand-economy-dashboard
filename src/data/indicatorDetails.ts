@@ -1,5 +1,10 @@
 import type { SeriesItem } from '../types';
 
+export interface SourceLink {
+  label: string;
+  url: string;
+}
+
 export interface IndicatorDetail {
   id: string;
   title: string;
@@ -14,6 +19,7 @@ export interface IndicatorDetail {
   sourceName: string;
   sourceUrl?: string;
   sourceLinkLabel?: string;
+  sourceLinks?: SourceLink[];
   frequency: string;
   origin: string;
   scoringRole: string;
@@ -50,11 +56,20 @@ const WB_STRUCTURAL_NOTE =
 const EQUITY_BASKET_NOTE =
   'Equal-weighted monthly adjusted-close index of leading Stock Exchange of Thailand (.BK) bellwethers, normalized to 100 in Jan 2019 (pre-COVID baseline). Market prices are forward-looking and reflect investor expectations plus macro/valuation sentiment.';
 
+const BOT_LFS_WAGE_NOTE =
+  'Official BOT / NSO Labour Force Survey quarterly average monthly wage excludes overtime, bonuses, and non-cash benefits. BOT’s Open API LFS wage series currently extends through 2024-Q4, while BOT’s Labour Cost Index (including OT & bonuses) updates through 2026-Q2.';
+
+const BOT_LCI_NOTE =
+  'Bank of Thailand quarterly Labour Cost Index (including overtime, bonuses, and other wage payments) compiled from enterprise payroll surveys, updated through 2026-Q2.';
+
+const NSO_SES_NOTE =
+  'Thailand’s National Statistical Office (NSO) conducts the full Household Socio-Economic Survey (SES) income module biennially (odd years: 2015, 2017, 2019, 2021, 2023, 2025). Maintained via data/local_drop/nso_household_income_ses.csv using exact published NSO figures with zero interpolation for even years.';
+
 const DETAILS_BY_ID: Record<string, RawDetailSpec> = {
   // === OVERVIEW & SPECIAL CHARTS ===
   sector_comparison: {
     whatItMeasures:
-      'Compares composite corporate business momentum across all 9 Thailand economic sectors on a single standardized scale.',
+      'Compares composite corporate business momentum across all tracked Thailand economic sectors on a single standardized scale.',
     calculationMethod:
       'For each sector, every directional indicator (excluding neutral context metrics) is scored using its latest YoY % change (or percentage-point change for rates). Lower-is-better indicators (e.g., Unemployment, NPLs, Household Debt, Delinquencies, Inventory) are sign-inverted, clamped to [-25, +25] to prevent single-metric distortion, and combined via a weighted average.',
     formula: 'Sector Score = Σ (weight_i × clamp(direction_i × YoY_i, -25, +25)) / Σ weight_i',
@@ -63,7 +78,7 @@ const DETAILS_BY_ID: Record<string, RawDetailSpec> = {
     keyThreshold: '≥ +2.0 Expanding · -2.0 to +2.0 Stable · ≤ -2.0 Contracting',
     specialNote:
       'Annual IMF forecast series are evaluated using the current-year actual/estimate rather than future 2030 projections so the scorecard reflects present operating conditions.',
-    seriesCode: 'Composite (9 Sectors)',
+    seriesCode: 'Composite (All Tracked Sectors)',
   },
   population_pyramid: {
     whatItMeasures:
@@ -1089,7 +1104,268 @@ const DETAILS_BY_ID: Record<string, RawDetailSpec> = {
     specialNote: WB_STRUCTURAL_NOTE,
     seriesCode: 'WB WDI SL.TLF.CACT.MA.ZS',
   },
+
+  // === WAGES, SALARIES & HOUSEHOLD INCOME ===
+  wage_real_nominal_lci_q: {
+    whatItMeasures:
+      'Compares Thailand’s inflation-adjusted (Real) Labour Cost Index against the Nominal Labour Cost Index (including overtime, bonuses, and other wages) across all industries, rebased to 2019-Q1 = 100.',
+    calculationMethod:
+      'Nominal quarterly Labour Cost Index (BOT EILPIMONEYQ00614) is divided by the quarterly average of Thailand’s official Headline CPI (BIS/MOC) and rebased to 2019-Q1 = 100.',
+    formula: 'Real LCI_t = [(Nominal LCI_t / Quarterly CPI_t) / Base_2019Q1] × 100',
+    businessImplication:
+      'Directly contrasts household real purchasing power against corporate payroll cost inflation. When Real LCI rises above 100, workers gain real spending power for retail, dining, and housing; rapid Nominal LCI surges signal margin pressure for labour-intensive firms.',
+    keyThreshold: '100 = 2019-Q1 pre-COVID real payroll baseline',
+    specialNote: BOT_LCI_NOTE,
+    seriesCode: 'BOT EILPIMONEYQ00614 / BIS WS_LONG_CPI',
+  },
+  wage_avg_monthly_q: {
+    whatItMeasures:
+      'Nationwide quarterly average monthly base wage (THB/month) earned by employees across Thailand, contrasting All Employees against Private Sector Employees.',
+    calculationMethod:
+      'Compiled quarterly by the National Statistical Office (NSO) Labour Force Survey and published via Bank of Thailand Open API (EC_RL_014). Represents regular cash/in-kind monthly wages excluding overtime and bonuses.',
+    businessImplication:
+      'Tracks core take-home salary capacity supporting domestic consumption alongside private-sector baseline staffing costs. The spread between All Employees and Private Sector highlights higher average civil-service/SOE pay scales.',
+    specialNote: BOT_LFS_WAGE_NOTE,
+    seriesCode: 'BOT RLLFSWAGEQ01233 (All) & RLLFSWAGEQ01234 (Private)',
+  },
+  wage_household_income_ses_a: {
+    whatItMeasures:
+      'Nationwide average monthly household income (in Thai Baht) across all Thai households, capturing wages/salaries, business/farm profits, property income, and transfers.',
+    calculationMethod:
+      'Published biennially by Thailand’s National Statistical Office (NSO) Household Socio-Economic Survey (SES). Delta shows the exact percentage change versus the prior biennial survey cycle.',
+    businessImplication:
+      'Measures aggregate household cash flow that underpins retail spending, dining out, mortgages, and household debt servicing across Thailand.',
+    specialNote: NSO_SES_NOTE,
+    seriesCode: 'NSO Household SES (data/local_drop/nso_household_income_ses.csv)',
+  },
+  wage_household_ses: {
+    whatItMeasures:
+      'Thailand’s biennial average monthly household income vs. household expenditure (2015–2025) alongside official regional income disparities across Greater Bangkok, Central, South, North, and Northeast.',
+    calculationMethod:
+      'Exact published figures from NSO Thailand’s Household Socio-Economic Survey (SES) Whole Kingdom and Regional summary reports. Monthly surplus equals Average Monthly Income minus Average Monthly Expenditure.',
+    formula: 'Monthly Household Surplus = Average Monthly Income − Average Monthly Expenditure',
+    businessImplication:
+      'Highlights the ~1.7× purchasing-power gap between Greater Bangkok (~฿37.5k/mo) and Northern/Northeastern Thailand (~฿22.5k/mo), guiding store expansion, pricing tiers, and credit underwriting.',
+    specialNote: NSO_SES_NOTE,
+    seriesCode: 'NSO Household SES (2015–2025 Whole Kingdom & 5 Regions)',
+  },
+  wage_education: {
+    whatItMeasures:
+      'Quarterly average monthly employee wages in Thailand classified by highest educational attainment—from No Formal Education through Vocational, Bachelor’s, Master’s, and Doctoral degrees.',
+    calculationMethod:
+      'Direct quarterly Labour Force Survey tabulations published by NSO Thailand and distributed via Bank of Thailand Open API (RLLFSWAGEEDQ01801–01818).',
+    businessImplication:
+      'Quantifies Thailand’s white-collar vs. vocational skill wage premium (~2.3× for Bachelor’s vs. Primary education), helping employers benchmark technical, engineering, and management hiring budgets.',
+    specialNote: BOT_LFS_WAGE_NOTE,
+    seriesCode: 'BOT RLLFSWAGEEDQ01801–01818',
+  },
+  wage_occupation: {
+    whatItMeasures:
+      'Quarterly average monthly wages across all 9 standard ISCO occupational groups in Thailand—from Managers and Professionals to Clerical, Service/Sales, Craft, Machine Operators, and Elementary roles.',
+    calculationMethod:
+      'Direct quarterly NSO Labour Force Survey averages distributed via Bank of Thailand Open API table EC_RL_018 (RLLFSWAGEOCQ01820–01828).',
+    businessImplication:
+      'Reveals exact corporate salary tiers by job function—essential for estimating store/hotel frontline staffing budgets versus specialist and managerial overhead.',
+    specialNote: BOT_LFS_WAGE_NOTE,
+    seriesCode: 'BOT EC_RL_018 (RLLFSWAGEOCQ01820–01828)',
+  },
+  wage_industry_compare: {
+    whatItMeasures:
+      'Cross-industry ranking of Thailand’s 12 major economic sectors by official average monthly employee wage (with All Employees vs. Private Sector toggle) and latest quarterly Labour Cost Index (including OT & bonus).',
+    calculationMethod:
+      'Monthly wages sourced from BOT/NSO EC_RL_014 (RLLFSWAGEQ01236–01291); quarterly Labour Cost Indices sourced from BOT EILPIMONEYQ00598–00614 (updated through 2026-Q2).',
+    businessImplication:
+      'Separates high-wage knowledge sectors (ICT, Finance, Professional Services) from labour-intensive consumer/export industries (Hospitality, Retail, Construction, Manufacturing) most exposed to minimum-wage policy changes.',
+    specialNote: `${BOT_LFS_WAGE_NOTE} ${BOT_LCI_NOTE}`,
+    seriesCode: 'BOT EC_RL_014 (RLLFSWAGEQ*) & LCI (EILPIMONEYQ00598–00614)',
+  },
+
+  // === PER-INDUSTRY NEUTRAL WAGE & LABOUR-COST PAIRS ===
+  tourism_lci_q: {
+    whatItMeasures:
+      'Quarterly Labour Cost Index (including overtime, bonuses, and other wage payments) for Thailand’s Accommodation & Food Service sector compared against the All-Industry Total benchmark.',
+    calculationMethod:
+      'Official Bank of Thailand enterprise payroll cost index for ISIC Section I (EILPIMONEYQ00604) overlaid with All-Industry Total (EILPIMONEYQ00614).',
+    businessImplication:
+      'Tracks staffing-cost pressure facing Thai hotels, resorts, and hospitality venues during peak tourist seasons and minimum-wage adjustments. Neutral in Overview scoring so rising wages do not penalize a booming sector.',
+    specialNote: `${BOT_LCI_NOTE} Under ISIC Rev.4, BOT reports Accommodation and Food Service together as Section I.`,
+    seriesCode: 'BOT EILPIMONEYQ00604 vs. EILPIMONEYQ00614',
+  },
+  tourism_wage_q: {
+    whatItMeasures:
+      'Quarterly average monthly base wage (THB/month) of Accommodation & Food Service employees compared against the Thailand nationwide average.',
+    calculationMethod:
+      'Official NSO/BOT Labour Force Survey quarterly average monthly wage for ISIC Section I (RLLFSWAGEQ01266) overlaid with Whole Kingdom average (RLLFSWAGEQ01233).',
+    businessImplication:
+      'Benchmarks frontline hotel and hospitality pay against the broader Thai labour market—highlighting recruitment competitiveness when tourist arrivals surge.',
+    specialNote: `${BOT_LFS_WAGE_NOTE} Under ISIC Rev.4, Accommodation and Food Service are reported jointly.`,
+    seriesCode: 'BOT RLLFSWAGEQ01266 vs. RLLFSWAGEQ01233',
+  },
+  retail_lci_q: {
+    whatItMeasures:
+      'Quarterly Labour Cost Index (including overtime and bonuses) for Wholesale & Retail Trade and motor-vehicle repair compared against the All-Industry benchmark.',
+    calculationMethod:
+      'Official Bank of Thailand Labour Cost Index for ISIC Section G (EILPIMONEYQ00602) overlaid with All-Industry Total (EILPIMONEYQ00614).',
+    businessImplication:
+      'Monitors store-staff and distribution payroll inflation for Thai department stores, convenience chains, supermarkets, and wholesalers.',
+    specialNote: BOT_LCI_NOTE,
+    seriesCode: 'BOT EILPIMONEYQ00602 vs. EILPIMONEYQ00614',
+  },
+  retail_wage_q: {
+    whatItMeasures:
+      'Quarterly average monthly base wage (THB/month) in Wholesale & Retail Trade compared against the Thailand nationwide average.',
+    calculationMethod:
+      'Official NSO/BOT Labour Force Survey quarterly average wage for ISIC Section G (RLLFSWAGEQ01260) overlaid with Whole Kingdom average (RLLFSWAGEQ01233).',
+    businessImplication:
+      'Tracks store-level labour costs and retail worker purchasing power across modern trade and traditional commerce.',
+    specialNote: BOT_LFS_WAGE_NOTE,
+    seriesCode: 'BOT RLLFSWAGEQ01260 vs. RLLFSWAGEQ01233',
+  },
+  fb_lci_q: {
+    whatItMeasures:
+      'Quarterly Labour Cost Index (including overtime and bonuses) for Food Service & Accommodation businesses (ISIC Section I) compared against All Industries.',
+    calculationMethod:
+      'Official Bank of Thailand Labour Cost Index for ISIC Section I (EILPIMONEYQ00604) overlaid with All-Industry Total (EILPIMONEYQ00614).',
+    businessImplication:
+      'Measures kitchen and front-of-house payroll inflation—a critical operating-margin driver for Thai restaurant chains, cafes, and QSR operators.',
+    specialNote: `${BOT_LCI_NOTE} Under ISIC Rev.4, BOT groups Restaurants & Food Service with Accommodation under Section I.`,
+    seriesCode: 'BOT EILPIMONEYQ00604 vs. EILPIMONEYQ00614',
+  },
+  fb_wage_q: {
+    whatItMeasures:
+      'Quarterly average monthly base wage (THB/month) for Food Service & Hospitality employees compared against the Thailand nationwide average.',
+    calculationMethod:
+      'Official NSO/BOT Labour Force Survey quarterly average wage for ISIC Section I (RLLFSWAGEQ01266) overlaid with Whole Kingdom average (RLLFSWAGEQ01233).',
+    businessImplication:
+      'Benchmarks restaurant and hospitality staff wages against national averages to gauge turnover risk and minimum-wage pass-through.',
+    specialNote: `${BOT_LFS_WAGE_NOTE} Under ISIC Rev.4, Food Service is reported jointly with Accommodation.`,
+    seriesCode: 'BOT RLLFSWAGEQ01266 vs. RLLFSWAGEQ01233',
+  },
+  mfg_lci_q: {
+    whatItMeasures:
+      'Quarterly Labour Cost Index (including overtime, shift allowances, and bonuses) for Thailand’s Manufacturing sector compared against All Industries.',
+    calculationMethod:
+      'Official Bank of Thailand Labour Cost Index for Manufacturing (EILPIMONEYQ00598) overlaid with All-Industry Total (EILPIMONEYQ00614).',
+    businessImplication:
+      'Captures factory overtime surges (rising during export booms) and structural manufacturing wage competitiveness versus regional ASEAN rivals.',
+    specialNote: BOT_LCI_NOTE,
+    seriesCode: 'BOT EILPIMONEYQ00598 vs. EILPIMONEYQ00614',
+  },
+  mfg_wage_q: {
+    whatItMeasures:
+      'Quarterly average monthly base wage (THB/month) of Thai manufacturing employees compared against the nationwide average.',
+    calculationMethod:
+      'Official NSO/BOT Labour Force Survey quarterly average wage for Manufacturing (RLLFSWAGEQ01248) overlaid with Whole Kingdom average (RLLFSWAGEQ01233).',
+    businessImplication:
+      'Tracks baseline industrial wages for electronics, automotive, food-processing, and export factories.',
+    specialNote: BOT_LFS_WAGE_NOTE,
+    seriesCode: 'BOT RLLFSWAGEQ01248 vs. RLLFSWAGEQ01233',
+  },
+  re_lci_q: {
+    whatItMeasures:
+      'Quarterly Labour Cost Index (including overtime and bonuses) contrasting Thailand’s Construction sector against Real Estate Activities.',
+    calculationMethod:
+      'Official Bank of Thailand Labour Cost Index for Construction (EILPIMONEYQ00601) overlaid with Real Estate Activities (EILPIMONEYQ00607).',
+    businessImplication:
+      'Tracks site-labour cost inflation for contractors and property developers alongside brokerage/property-management payroll trends.',
+    specialNote: BOT_LCI_NOTE,
+    seriesCode: 'BOT EILPIMONEYQ00601 & EILPIMONEYQ00607',
+  },
+  re_wage_q: {
+    whatItMeasures:
+      'Quarterly average monthly base wage (THB/month) in Real Estate Activities compared against Construction.',
+    calculationMethod:
+      'Official NSO/BOT Labour Force Survey quarterly average wage for Real Estate Activities (RLLFSWAGEQ01275) overlaid with Construction (RLLFSWAGEQ01257).',
+    businessImplication:
+      'Highlights the wage gap between white-collar property management/sales (~฿15.2k/mo) and physical construction site workers (~฿12.5k/mo).',
+    specialNote: BOT_LFS_WAGE_NOTE,
+    seriesCode: 'BOT RLLFSWAGEQ01275 & RLLFSWAGEQ01257',
+  },
+  fin_lci_q: {
+    whatItMeasures:
+      'Quarterly Labour Cost Index (including bonuses and incentive pay) for Financial & Insurance Activities compared against All Industries.',
+    calculationMethod:
+      'Official Bank of Thailand Labour Cost Index for Financial & Insurance Activities (EILPIMONEYQ00606) overlaid with All-Industry Total (EILPIMONEYQ00614).',
+    businessImplication:
+      'Reflects banking/insurance bonus cycles (typically spiking in Q4/Q1) and talent-cost trends in digital banking, risk, and wealth management.',
+    specialNote: BOT_LCI_NOTE,
+    seriesCode: 'BOT EILPIMONEYQ00606 vs. EILPIMONEYQ00614',
+  },
+  fin_wage_q: {
+    whatItMeasures:
+      'Quarterly average monthly base wage (THB/month) in Financial & Insurance Activities compared against the Thailand nationwide average.',
+    calculationMethod:
+      'Official NSO/BOT Labour Force Survey quarterly average wage for Financial & Insurance Activities (RLLFSWAGEQ01272) overlaid with Whole Kingdom average (RLLFSWAGEQ01233).',
+    businessImplication:
+      'Banking & insurance consistently ranks among Thailand’s highest-paying industries (~1.8× national average), driving prime mortgage and wealth-product demand.',
+    specialNote: BOT_LFS_WAGE_NOTE,
+    seriesCode: 'BOT RLLFSWAGEQ01272 vs. RLLFSWAGEQ01233',
+  },
 };
+
+function resolveSourceLinks(
+  id: string,
+  seriesCode: string,
+  sourceName: string,
+  origin: string
+): SourceLink[] {
+  if (id === 'sector_comparison') return [];
+
+  if (id === 'global_us_equities_m') {
+    return [
+      { label: 'Yahoo Finance: S&P 500 (^GSPC)', url: 'https://finance.yahoo.com/quote/%5EGSPC/' },
+      { label: 'Yahoo Finance: Nasdaq 100 (^NDX)', url: 'https://finance.yahoo.com/quote/%5ENDX/' },
+    ];
+  }
+  if (id === 'global_partner_equities_m') {
+    return [
+      { label: 'Yahoo Finance: CSI 300 ETF (510300.SS)', url: 'https://finance.yahoo.com/quote/510300.SS/' },
+      { label: 'Yahoo Finance: Nikkei 225 (^N225)', url: 'https://finance.yahoo.com/quote/%5EN225/' },
+    ];
+  }
+  if (id === 'global_us_treasury_m') {
+    return [
+      {
+        label: 'U.S. Treasury Par Yield Curve',
+        url: 'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve',
+      },
+    ];
+  }
+  if (id === 'global_fx_pairs_m') {
+    return [
+      { label: 'BIS Bilateral Exchange Rates (WS_XRU)', url: 'https://data.bis.org/topics/XRU' },
+      { label: 'ECB / Frankfurter Official FX API', url: 'https://frankfurter.dev/' },
+    ];
+  }
+  if (id === 'wage_real_nominal_lci_q') {
+    return [
+      { label: 'Bank of Thailand Statistics Portal', url: 'https://www.bot.or.th/en/statistics.html' },
+      { label: 'BIS Consumer Prices (WS_LONG_CPI)', url: 'https://data.bis.org/topics/CPI' },
+    ];
+  }
+  if (id === 'wage_household_income_ses_a' || id === 'wage_household_ses') {
+    return [
+      { label: 'NSO Thailand Household SES', url: 'https://www.nso.go.th/nsoweb/nso/survey_detail/iM' },
+      { label: 'NSO Open Data Catalog', url: 'https://catalog.nso.go.th/' },
+    ];
+  }
+  if (
+    id === 'wage_avg_monthly_q' ||
+    id === 'wage_education' ||
+    id === 'wage_occupation' ||
+    id === 'wage_industry_compare' ||
+    id.endsWith('_lci_q') ||
+    id.endsWith('_wage_q')
+  ) {
+    return [
+      { label: 'Bank of Thailand Statistics Portal', url: 'https://www.bot.or.th/en/statistics.html' },
+      { label: 'NSO Thailand Labour Force Survey', url: 'https://www.nso.go.th/' },
+    ];
+  }
+
+  const single = resolveSourceLink(id, seriesCode, sourceName, origin);
+  return single ? [single] : [];
+}
 
 function resolveSourceLink(
   id: string,
@@ -1253,7 +1529,8 @@ function formatScoringRole(polarity: string, weight: number): string {
 export function getSeriesDetail(series: SeriesItem): IndicatorDetail {
   const spec = DETAILS_BY_ID[series.id];
   const resolvedCode = spec?.seriesCode ?? series.id;
-  const link = resolveSourceLink(series.id, resolvedCode, series.sourceName, series.origin);
+  const links = resolveSourceLinks(series.id, resolvedCode, series.sourceName, series.origin);
+  const link = links[0] ?? null;
 
   if (spec) {
     return {
@@ -1264,6 +1541,7 @@ export function getSeriesDetail(series: SeriesItem): IndicatorDetail {
       sourceName: series.sourceName,
       sourceUrl: link?.url,
       sourceLinkLabel: link?.label,
+      sourceLinks: links,
       frequency: series.frequency.charAt(0).toUpperCase() + series.frequency.slice(1),
       origin: series.origin,
       scoringRole: formatScoringRole(series.polarity, series.weight),
@@ -1286,6 +1564,7 @@ export function getSeriesDetail(series: SeriesItem): IndicatorDetail {
     sourceName: series.sourceName,
     sourceUrl: link?.url,
     sourceLinkLabel: link?.label,
+    sourceLinks: links,
     frequency: series.frequency.charAt(0).toUpperCase() + series.frequency.slice(1),
     origin: series.origin,
     scoringRole: formatScoringRole(series.polarity, series.weight),
@@ -1293,60 +1572,136 @@ export function getSeriesDetail(series: SeriesItem): IndicatorDetail {
 }
 
 export function getSpecialChartDetail(
-  id: 'sector_comparison' | 'population_pyramid' | 'vital_births_deaths' | 'vital_marriages_divorces'
+  id:
+    | 'sector_comparison'
+    | 'population_pyramid'
+    | 'vital_births_deaths'
+    | 'vital_marriages_divorces'
+    | 'wage_household_ses'
+    | 'wage_education'
+    | 'wage_occupation'
+    | 'wage_industry_compare'
 ): IndicatorDetail {
   const spec = DETAILS_BY_ID[id];
   if (id === 'sector_comparison') {
     return {
       id,
       title: 'Cross-Industry Business Prospect Momentum',
-      subtitle: 'Composite momentum ranking across all 9 Thailand economic sectors',
+      subtitle: 'Composite momentum ranking across all tracked Thailand economic sectors',
       ...spec,
-      sourceName: 'Derived from BOT, OIE, BIS, IMF & SET Data',
+      sourceName: 'Derived from BOT, NSO, OIE, BIS, IMF & SET Data',
       frequency: 'Updated on every ETL run',
       origin: 'Dashboard Composite',
       scoringRole: 'Aggregates weighted YoY directional momentum across all tracked sectors',
+      sourceLinks: [],
+    };
+  }
+  if (id === 'wage_household_ses') {
+    const links = resolveSourceLinks(id, spec.seriesCode, 'NSO Thailand', 'Local ETL');
+    return {
+      id,
+      title: 'Household Income & Regional Purchasing Power (NSO SES)',
+      subtitle: 'Biennial Whole Kingdom income vs. expenditure (2015–2025) & regional averages',
+      ...spec,
+      sourceName: 'National Statistical Office (NSO Thailand)',
+      sourceUrl: links[0]?.url,
+      sourceLinkLabel: links[0]?.label,
+      sourceLinks: links,
+      frequency: 'Biennial (Odd Years)',
+      origin: 'Local ETL',
+      scoringRole: 'Household income & regional purchasing-power perspective for Wages & Income',
+    };
+  }
+  if (id === 'wage_education') {
+    const links = resolveSourceLinks(id, spec.seriesCode, 'Bank of Thailand / NSO', 'BOT Open API');
+    return {
+      id,
+      title: 'Average Monthly Wage by Education Level',
+      subtitle: 'Quarterly NSO/BOT employee average wages across 9 educational attainment tiers',
+      ...spec,
+      sourceName: 'Bank of Thailand Open API / NSO Thailand',
+      sourceUrl: links[0]?.url,
+      sourceLinkLabel: links[0]?.label,
+      sourceLinks: links,
+      frequency: 'Quarterly',
+      origin: 'BOT Open API',
+      scoringRole: 'Skill-premium & talent-cost perspective inside Wages & Income',
+    };
+  }
+  if (id === 'wage_occupation') {
+    const links = resolveSourceLinks(id, spec.seriesCode, 'Bank of Thailand / NSO', 'BOT Open API');
+    return {
+      id,
+      title: 'Average Monthly Wage by Occupation (EC_RL_018)',
+      subtitle: 'Quarterly NSO/BOT employee wages across all 9 ISCO occupational categories',
+      ...spec,
+      sourceName: 'Bank of Thailand Open API / NSO Thailand',
+      sourceUrl: links[0]?.url,
+      sourceLinkLabel: links[0]?.label,
+      sourceLinks: links,
+      frequency: 'Quarterly',
+      origin: 'BOT Open API',
+      scoringRole: 'Role-based staffing & white-collar vs. frontline salary perspective',
+    };
+  }
+  if (id === 'wage_industry_compare') {
+    const links = resolveSourceLinks(id, spec.seriesCode, 'Bank of Thailand / NSO', 'BOT Open API');
+    return {
+      id,
+      title: 'Cross-Industry Wage & Labour-Cost Comparison',
+      subtitle: '12 major Thai industries ranked by average monthly wage (All vs. Private) & latest LCI YoY',
+      ...spec,
+      sourceName: 'Bank of Thailand Open API / NSO Thailand',
+      sourceUrl: links[0]?.url,
+      sourceLinkLabel: links[0]?.label,
+      sourceLinks: links,
+      frequency: 'Quarterly',
+      origin: 'BOT Open API',
+      scoringRole: 'Cross-sector labour-cost and wage competitiveness benchmark',
     };
   }
   if (id === 'vital_births_deaths') {
-    const link = resolveSourceLink(id, spec.seriesCode, 'DOPA Civil Registry', 'Local ETL');
+    const links = resolveSourceLinks(id, spec.seriesCode, 'DOPA Civil Registry', 'Local ETL');
     return {
       id,
       title: 'Thailand Registered Births & Deaths by Sex',
       subtitle: 'Annual live births & deaths by Male/Female and Natural Population Balance',
       ...spec,
       sourceName: 'DOPA Civil Registry / NSO Statistical Yearbook Thailand',
-      sourceUrl: link?.url,
-      sourceLinkLabel: link?.label,
+      sourceUrl: links[0]?.url,
+      sourceLinkLabel: links[0]?.label,
+      sourceLinks: links,
       frequency: 'Annual',
       origin: 'Local ETL',
       scoringRole: 'Structural demographic context tracking natural population growth/decline',
     };
   }
   if (id === 'vital_marriages_divorces') {
-    const link = resolveSourceLink(id, spec.seriesCode, 'DOPA Civil Registry', 'Local ETL');
+    const links = resolveSourceLinks(id, spec.seriesCode, 'DOPA Civil Registry', 'Local ETL');
     return {
       id,
       title: 'Thailand Registered Marriages vs. Divorces',
       subtitle: 'Annual legal marriage & divorce registrations and Divorce-to-Marriage Ratio (%)',
       ...spec,
       sourceName: 'DOPA Civil Registry / NSO Statistical Yearbook Thailand',
-      sourceUrl: link?.url,
-      sourceLinkLabel: link?.label,
+      sourceUrl: links[0]?.url,
+      sourceLinkLabel: links[0]?.label,
+      sourceLinks: links,
       frequency: 'Annual',
       origin: 'Local ETL',
       scoringRole: 'Structural consumer-household formation context',
     };
   }
-  const link = resolveSourceLink(id, spec.seriesCode, 'World Bank WDI', 'Cloud API');
+  const links = resolveSourceLinks(id, spec.seriesCode, 'World Bank WDI', 'Cloud API');
   return {
     id,
     title: 'Thailand Population Pyramid (Sex & 5-Year Age Groups)',
     subtitle: 'Demographic distribution across 17 five-year age cohorts (2000–2025)',
     ...spec,
     sourceName: 'World Bank WDI (UN Population Division)',
-    sourceUrl: link?.url,
-    sourceLinkLabel: link?.label,
+    sourceUrl: links[0]?.url,
+    sourceLinkLabel: links[0]?.label,
+    sourceLinks: links,
     frequency: 'Annual',
     origin: 'Cloud API',
     scoringRole: 'Structural demographic context for long-term workforce & consumer planning',

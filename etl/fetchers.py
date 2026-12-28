@@ -42,6 +42,8 @@ _YAHOO_HOST_IDX = 0
 
 _OIE_LOCK = threading.Lock()
 _OIE_BOOK_CACHE: dict[str, dict[str, list[dict[str, Any]]]] = {}
+_BIS_BULK_LOCK = threading.Lock()
+_BIS_BULK_CACHE: dict[str, bytes] = {}
 _OIE_MONTH_MAP = {
     "JAN": 1, "FEB": 2, "MAR": 3, "APR": 4, "MAY": 5, "JUN": 6,
     "JUL": 7, "AUG": 8, "SEP": 9, "OCT": 10, "NOV": 11, "DEC": 12,
@@ -196,27 +198,115 @@ def http_get(
     raise RuntimeError(f"GET {url} failed after {retries} attempts: {last_err}")
 
 
+def http_get_bytes(
+    url: str,
+    headers: dict[str, str] | None = None,
+    timeout: int = 35,
+    retries: int = 2,
+) -> bytes:
+    req_headers = {"User-Agent": USER_AGENT, "Accept": "*/*"}
+    if headers:
+        req_headers.update(headers)
+
+    last_err: Exception | None = None
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(url, headers=req_headers)
+            with urllib.request.urlopen(req, context=SSL_CONTEXT, timeout=timeout) as resp:
+                return resp.read()
+        except urllib.error.HTTPError as exc:
+            last_err = exc
+            if exc.code in (400, 401, 403, 404):
+                raise
+            time.sleep(1.5 * (attempt + 1))
+        except urllib.error.URLError as exc:
+            last_err = exc
+            if "nodename nor servname" in str(exc) or "Temporary failure in name resolution" in str(exc):
+                raise
+            time.sleep(1.5 * (attempt + 1))
+        except Exception as exc:
+            last_err = exc
+            time.sleep(1.5 * (attempt + 1))
+
+    raise RuntimeError(f"GET {url} failed after {retries} attempts: {last_err}")
+
+
+def _fetch_bis_bulk_zip(dataflow: str) -> bytes:
+    with _BIS_BULK_LOCK:
+        if dataflow in _BIS_BULK_CACHE:
+            return _BIS_BULK_CACHE[dataflow]
+    bulk_url = f"https://data.bis.org/static/bulk/{dataflow}_csv_col.zip"
+    raw_zip = http_get_bytes(bulk_url, timeout=45, retries=2)
+    with _BIS_BULK_LOCK:
+        _BIS_BULK_CACHE[dataflow] = raw_zip
+    return raw_zip
+
+
 def fetch_bis_series(source_code: str, start_period: str = "2015") -> list[dict[str, Any]]:
-    """Fetch official time series from BIS SDMX v2 REST API as CSV."""
+    """
+    Fetch official time series from BIS SDMX v2 REST API as CSV, falling back
+    automatically to the official BIS Data Portal Bulk CSV zip when stats.bis.org
+    is in HTTP 503 maintenance.
+    """
     url = (
         f"https://stats.bis.org/api/v2/data/dataflow/BIS/{source_code}"
         f"?format=csv&startPeriod={start_period}"
     )
-    raw = http_get(url)
-    reader = csv.DictReader(io.StringIO(raw))
-    points: dict[str, float] = {}
-    for row in reader:
-        period = (row.get("TIME_PERIOD") or "").strip()
-        val_str = (row.get("OBS_VALUE") or "").strip()
-        if not period or not val_str:
-            continue
-        try:
-            val = float(val_str)
-        except ValueError:
-            continue
-        points[period] = val
+    sdmx_err: Exception | None = None
+    try:
+        raw = http_get(url, timeout=15, retries=1)
+        reader = csv.DictReader(io.StringIO(raw))
+        points: dict[str, float] = {}
+        for row in reader:
+            period = (row.get("TIME_PERIOD") or "").strip()
+            val_str = (row.get("OBS_VALUE") or "").strip()
+            if not period or not val_str:
+                continue
+            try:
+                val = float(val_str)
+            except ValueError:
+                continue
+            points[period] = val
+        if points:
+            return [{"date": k, "value": points[k]} for k in sorted(points.keys())]
+    except Exception as exc:
+        sdmx_err = exc
 
-    return [{"date": k, "value": points[k]} for k in sorted(points.keys())]
+    # Official BIS Data Portal Bulk CSV fallback (pure stdlib zipfile + csv)
+    parts = source_code.split("/", 2)
+    if len(parts) == 3:
+        dataflow, _version, series_key = parts
+        colon_key = series_key.replace(".", ":")
+        raw_zip = _fetch_bis_bulk_zip(dataflow)
+        with zipfile.ZipFile(io.BytesIO(raw_zip)) as zf:
+            csv_names = [n for n in zf.namelist() if n.lower().endswith(".csv")]
+            target_name = csv_names[0] if csv_names else zf.namelist()[0]
+            with zf.open(target_name) as fh:
+                reader = csv.DictReader(io.TextIOWrapper(fh, encoding="utf-8-sig"))
+                period_cols = [
+                    c for c in (reader.fieldnames or [])
+                    if len(c) >= 4 and c[:4].isdigit()
+                ]
+                for row in reader:
+                    row_key = (row.get("Series") or row.get("KEY") or "").strip()
+                    if row_key == colon_key:
+                        out: list[dict[str, Any]] = []
+                        for p in sorted(period_cols):
+                            if p[:4] < start_period[:4]:
+                                continue
+                            val_str = (row.get(p) or "").strip()
+                            if not val_str:
+                                continue
+                            try:
+                                out.append({"date": p, "value": float(val_str)})
+                            except ValueError:
+                                continue
+                        if out:
+                            return out
+
+    if sdmx_err:
+        raise sdmx_err
+    return []
 
 
 
@@ -830,6 +920,78 @@ def load_vital_stats_csvs(local_drop_dir: Path) -> dict[str, Any] | None:
         "marriagesLatestYear": marriages_divorces[-1]["year"] if marriages_divorces else None,
         "birthsDeaths": births_deaths,
         "marriagesDivorces": marriages_divorces,
+    }
+
+
+def load_household_income_ses_csv(local_drop_dir: Path) -> dict[str, Any] | None:
+    """
+    Load verified official NSO Thailand Household Socio-Economic Survey (SES)
+    biennial nationwide and regional average monthly household income & expenditure
+    from data/local_drop/nso_household_income_ses.csv. Blank cells remain None.
+    """
+    fpath = local_drop_dir / "nso_household_income_ses.csv"
+    if not fpath.exists():
+        return None
+
+    lines = [
+        ln
+        for ln in fpath.read_text(encoding="utf-8-sig").splitlines()
+        if ln.strip() and not ln.lstrip().startswith("#")
+    ]
+    if len(lines) < 2:
+        return None
+
+    def _opt_float(val: str | None) -> float | None:
+        if val is None:
+            return None
+        s = val.strip().replace(",", "")
+        if not s:
+            return None
+        try:
+            return float(s)
+        except ValueError:
+            return None
+
+    rows: list[dict[str, Any]] = []
+    for row in csv.DictReader(io.StringIO("\n".join(lines))):
+        yr = (row.get("year") or "").strip()
+        inc_wk = _opt_float(row.get("income_whole_kingdom"))
+        if not yr or inc_wk is None:
+            continue
+        rows.append(
+            {
+                "year": yr,
+                "incomeWholeKingdom": round(inc_wk, 0),
+                "expenditureWholeKingdom": (
+                    round(v, 0) if (v := _opt_float(row.get("expenditure_whole_kingdom"))) is not None else None
+                ),
+                "incomeGreaterBangkok": (
+                    round(v, 0) if (v := _opt_float(row.get("income_greater_bangkok"))) is not None else None
+                ),
+                "incomeCentral": (
+                    round(v, 0) if (v := _opt_float(row.get("income_central"))) is not None else None
+                ),
+                "incomeNorth": (
+                    round(v, 0) if (v := _opt_float(row.get("income_north"))) is not None else None
+                ),
+                "incomeNortheast": (
+                    round(v, 0) if (v := _opt_float(row.get("income_northeast"))) is not None else None
+                ),
+                "incomeSouth": (
+                    round(v, 0) if (v := _opt_float(row.get("income_south"))) is not None else None
+                ),
+            }
+        )
+
+    rows.sort(key=lambda r: r["year"])
+    if not rows:
+        return None
+
+    return {
+        "sourceName": "National Statistical Office (NSO Thailand) — Household SES",
+        "origin": "Local ETL",
+        "latestYear": rows[-1]["year"],
+        "rows": rows,
     }
 
 

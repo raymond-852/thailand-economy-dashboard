@@ -194,6 +194,75 @@ export interface UpdateLogEntry {
   updates: UpdateLogItem[];
 }
 
+export type WageScopeMode = 'primary' | 'alternative';
+
+export interface HouseholdSesRow {
+  year: string;
+  incomeWholeKingdom: number;
+  expenditureWholeKingdom: number | null;
+  incomeGreaterBangkok: number | null;
+  incomeCentral: number | null;
+  incomeNorth: number | null;
+  incomeNortheast: number | null;
+  incomeSouth: number | null;
+}
+
+export interface HouseholdSesData {
+  sourceName: string;
+  origin: string;
+  latestYear: string;
+  rows: HouseholdSesRow[];
+}
+
+export interface WageRankedItem {
+  code: string;
+  name: string;
+  value: number;
+  yoyPct: number | null;
+}
+
+export interface WageEducationData {
+  latestPeriod: string;
+  levels: WageRankedItem[];
+  trendPeriods: string[];
+  byLevelPeriod: Record<string, Record<string, number>>;
+}
+
+export interface WageOccupationData {
+  latestPeriod: string;
+  occupations: WageRankedItem[];
+  trendPeriods: string[];
+  byOccPeriod: Record<string, Record<string, number>>;
+}
+
+export interface WageIndustryLciItem {
+  code: string;
+  name: string;
+  indexValue: number;
+  yoyPct: number | null;
+  isTotal?: boolean;
+}
+
+export interface WageAnalyticsData {
+  scopeLabels?: {
+    primary: string;
+    alternative?: string;
+    surveyOnlyNote?: string;
+  };
+  householdSes?: HouseholdSesData | null;
+  educationEarnings?: WageEducationData | null;
+  occupationEarnings?: WageOccupationData | null;
+  industryEarnings?: {
+    latestPeriod: string;
+    primary: WageRankedItem[];
+    alternative?: WageRankedItem[];
+  } | null;
+  industryLci?: {
+    latestPeriod: string;
+    items: WageIndustryLciItem[];
+  } | null;
+}
+
 export interface DashboardPayload {
   meta: {
     title: string;
@@ -217,6 +286,7 @@ export interface DashboardPayload {
   scorecards: Scorecard[];
   series: SeriesItem[];
   updateLog?: UpdateLogEntry[];
+  wageAnalytics?: WageAnalyticsData | null;
   populationPyramid?: PopulationPyramidData | null;
   vitalStats?: VitalStatsData | null;
   localConnectors: LocalConnector[];

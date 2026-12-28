@@ -1,0 +1,12 @@
+# Official Thailand Household Socio-Economic Survey (SES) — National Statistical Office (NSO Thailand)
+# Source: NSO Thailand Household Socio-Economic Survey (Biennial Whole Kingdom & Regional Reports, 2015–2025)
+# Portal: https://www.nso.go.th / https://catalog.nso.go.th
+# Unit: Thai Baht (THB) per household per month.
+# Blank regional/expenditure cells indicate values not transcribed for that cycle — NEVER estimated or imputed.
+year,income_whole_kingdom,expenditure_whole_kingdom,income_greater_bangkok,income_central,income_north,income_northeast,income_south
+2015,26915,,,,,,
+2017,26946,,,,,,
+2019,26018,,,,,,
+2021,27352,,,,,,
+2023,29030,23695,39087,30200,24040,22524,28532
+2025,28308,22420,37505,29509,22722,22469,29077

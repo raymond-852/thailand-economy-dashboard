@@ -10,7 +10,14 @@ import {
   LayoutGrid,
   RefreshCw,
 } from 'lucide-react';
-import type { DashboardPayload, PolicyEvent, PolicyEventsPayload, Timeframe, ViewMode } from './types';
+import type {
+  DashboardPayload,
+  PolicyEvent,
+  PolicyEventsPayload,
+  Timeframe,
+  ViewMode,
+  WageScopeMode,
+} from './types';
 import {
   formatUtcTimestamp,
   getStatusBadgeClasses,
@@ -27,6 +34,10 @@ import { VitalStatsCards } from './components/VitalStatsCards';
 import { ChartDetailModal } from './components/ChartDetailModal';
 import { EventDetailModal } from './components/EventDetailModal';
 import { UpdateLogView } from './components/UpdateLogView';
+import { WageHouseholdCard } from './components/WageHouseholdCard';
+import { WageEducationCard } from './components/WageEducationCard';
+import { WageOccupationCard } from './components/WageOccupationCard';
+import { WageIndustryCompareCard } from './components/WageIndustryCompareCard';
 import {
   getSeriesDetail,
   getSpecialChartDetail,
@@ -56,6 +67,7 @@ export default function App() {
   const [timeframe, setTimeframe] = useState<Timeframe>('5Y');
   const [viewMode, setViewMode] = useState<ViewMode>('value');
   const [showEvents, setShowEvents] = useState<boolean>(true);
+  const [wageScope, setWageScope] = useState<WageScopeMode>('primary');
   const [pipelineOpen, setPipelineOpen] = useState(false);
   const [selectedDetail, setSelectedDetail] = useState<IndicatorDetail | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<PolicyEvent | null>(null);
@@ -473,6 +485,37 @@ export default function App() {
                       ))}
                     </div>
 
+                    {activeIndustry.id === 'wages_income' &&
+                      data.wageAnalytics?.scopeLabels?.alternative && (
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-xs font-semibold text-emerald-700">Scope:</span>
+                          <div className="inline-flex rounded-xl bg-emerald-50 p-1 ring-1 ring-inset ring-emerald-200/80">
+                            <button
+                              type="button"
+                              onClick={() => setWageScope('primary')}
+                              className={`min-h-[34px] rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
+                                wageScope === 'primary'
+                                  ? 'bg-emerald-600 text-white shadow-2xs'
+                                  : 'text-emerald-800 hover:bg-emerald-100/70'
+                              }`}
+                            >
+                              {data.wageAnalytics.scopeLabels.primary}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setWageScope('alternative')}
+                              className={`min-h-[34px] rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
+                                wageScope === 'alternative'
+                                  ? 'bg-emerald-600 text-white shadow-2xs'
+                                  : 'text-emerald-800 hover:bg-emerald-100/70'
+                              }`}
+                            >
+                              {data.wageAnalytics.scopeLabels.alternative}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
                     {activeIndustryEvents.length > 0 && (
                       <button
                         type="button"
@@ -603,8 +646,44 @@ export default function App() {
                     onSelectEvent={setSelectedEvent}
                     onOpenDetail={(s) => setSelectedDetail(getSeriesDetail(s))}
                     highlighted={highlightedSeriesId === series.id}
+                    className={
+                      series.id === 'wage_real_nominal_lci_q' ? 'lg:col-span-2' : ''
+                    }
                   />
                 ))}
+                {activeIndustry.id === 'wages_income' && data.wageAnalytics?.householdSes && (
+                  <WageHouseholdCard
+                    data={data.wageAnalytics.householdSes}
+                    onOpenDetail={() => setSelectedDetail(getSpecialChartDetail('wage_household_ses'))}
+                  />
+                )}
+                {activeIndustry.id === 'wages_income' && data.wageAnalytics?.industryEarnings && (
+                  <WageIndustryCompareCard
+                    industryEarnings={data.wageAnalytics.industryEarnings}
+                    industryLci={data.wageAnalytics.industryLci}
+                    scope={wageScope}
+                    scopeLabel={
+                      wageScope === 'alternative'
+                        ? data.wageAnalytics.scopeLabels?.alternative ?? 'Private Sector'
+                        : data.wageAnalytics.scopeLabels?.primary ?? 'All Employees'
+                    }
+                    onOpenDetail={() =>
+                      setSelectedDetail(getSpecialChartDetail('wage_industry_compare'))
+                    }
+                  />
+                )}
+                {activeIndustry.id === 'wages_income' && data.wageAnalytics?.occupationEarnings && (
+                  <WageOccupationCard
+                    data={data.wageAnalytics.occupationEarnings}
+                    onOpenDetail={() => setSelectedDetail(getSpecialChartDetail('wage_occupation'))}
+                  />
+                )}
+                {activeIndustry.id === 'wages_income' && data.wageAnalytics?.educationEarnings && (
+                  <WageEducationCard
+                    data={data.wageAnalytics.educationEarnings}
+                    onOpenDetail={() => setSelectedDetail(getSpecialChartDetail('wage_education'))}
+                  />
+                )}
               </section>
             </div>
           )
