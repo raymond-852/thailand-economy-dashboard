@@ -23,14 +23,17 @@ if str(ROOT_DIR) not in sys.path:
 
 from etl.config import BOT_API_SERIES, CLOUD_SERIES, INDUSTRIES, LOCAL_DROP_SERIES, OIE_SERIES
 from etl.fetchers import (
+    fetch_bis_cross_fx_pair,
     fetch_bis_series,
     fetch_bot_api_series,
     fetch_dbnomics_series,
     fetch_imf_datamapper_series,
     fetch_oie_series,
     fetch_thailand_population_pyramid,
+    fetch_us_treasury_yields,
     fetch_worldbank_series,
     fetch_yahoo_basket,
+    fetch_yahoo_dual_rebased,
     fetch_yahoo_single,
     load_local_drop_series,
     load_vital_stats_csvs,
@@ -107,10 +110,13 @@ def enrich_observations(
     """Scale values and calculate YoY and period-over-period changes."""
     # Sort and deduplicate
     by_date: dict[str, float] = {}
+    raw_by_date: dict[str, float] = {}
     for pt in raw_points:
         d = str(pt["date"]).strip()
         v = float(pt["value"]) * scale
         by_date[d] = round(v, 4)
+        if pt.get("rawValue") is not None:
+            raw_by_date[d] = round(float(pt["rawValue"]), 4)
 
     ordered_dates = sorted(by_date.keys())
     enriched: list[dict[str, Any]] = []
@@ -133,14 +139,15 @@ def enrich_observations(
             elif abs(prev_val) > 1e-9:
                 pop = round(((val - prev_val) / abs(prev_val)) * 100.0, 2)
 
-        enriched.append(
-            {
-                "date": d,
-                "value": round(val, 2),
-                "yoy": yoy,
-                "pop": pop,
-            }
-        )
+        obs_row: dict[str, Any] = {
+            "date": d,
+            "value": round(val, 2),
+            "yoy": yoy,
+            "pop": pop,
+        }
+        if d in raw_by_date:
+            obs_row["rawValue"] = round(raw_by_date[d], 3)
+        enriched.append(obs_row)
     return enriched
 
 
@@ -181,6 +188,27 @@ def fetch_one_cloud_series(spec: dict[str, Any]) -> tuple[dict[str, Any], list[d
             pts, extra = fetch_yahoo_single(spec["source_code"])
         elif provider == "yahoo_basket":
             pts, extra = fetch_yahoo_basket(spec["tickers"])
+        elif provider == "yahoo_dual_rebased":
+            pts, extra = fetch_yahoo_dual_rebased(
+                primary_ticker=spec["primary_ticker"],
+                secondary_ticker=spec["secondary_ticker"],
+                primary_label=spec["primary_label"],
+                secondary_label=spec["secondary_label"],
+                secondary_id=spec["secondary_id"],
+                secondary_color=spec.get("secondary_color", "#0ea5e9"),
+            )
+        elif provider == "us_treasury_yields":
+            pts, extra = fetch_us_treasury_yields(start_year=int(spec.get("min_year", 2015)))
+        elif provider == "bis_cross_fx_pair":
+            pts, extra = fetch_bis_cross_fx_pair(
+                base_bis_code=spec["base_bis_code"],
+                pair1_bis_code=spec["pair1_bis_code"],
+                pair2_bis_code=spec["pair2_bis_code"],
+                pair1_label=spec["pair1_label"],
+                pair2_label=spec["pair2_label"],
+                pair2_id=spec["pair2_id"],
+                secondary_color=spec.get("secondary_color", "#f59e0b"),
+            )
         else:
             raise ValueError(f"Unknown provider: {provider}")
         return spec, pts, extra, None
@@ -427,6 +455,31 @@ def main() -> int:
             "constituents": extra.get("constituents", []),
             "observations": enriched,
         }
+        if extra.get("primaryLabel"):
+            item["primaryLabel"] = extra["primaryLabel"]
+        if extra.get("overlaySeries"):
+            enriched_overlays = []
+            for ov in extra["overlaySeries"]:
+                ov_pts = ov.get("rawPoints", [])
+                if ov_pts:
+                    ov_enriched = enrich_observations(
+                        ov_pts,
+                        scale=1.0,
+                        frequency=spec["frequency"],
+                        is_rate=bool(ov.get("isRate", False)),
+                    )
+                    enriched_overlays.append(
+                        {
+                            "id": ov["id"],
+                            "name": ov["name"],
+                            "color": ov["color"],
+                            "unit": ov["unit"],
+                            "isRate": bool(ov.get("isRate", False)),
+                            "observations": ov_enriched,
+                        }
+                    )
+            if enriched_overlays:
+                item["overlaySeries"] = enriched_overlays
         fetched_cloud[sid] = item
         print(f"  [OK]   {sid:28s} | {len(enriched):3d} pts | latest={item['latestDate']} ({item['latestValue']})")
 
@@ -832,6 +885,85 @@ def main() -> int:
     expanding_cnt = sum(1 for sc in scorecards if sc["status"] == "Expanding")
     stable_cnt = sum(1 for sc in scorecards if sc["status"] == "Stable")
     contracting_cnt = sum(1 for sc in scorecards if sc["status"] == "Contracting")
+    overall_status = (
+        "Expanding" if avg_score >= 2.0 else ("Contracting" if avg_score <= -2.0 else "Stable")
+    )
+
+    # 7. Rolling 50-Refresh Update Log Persistence
+    prev_update_log: list[dict[str, Any]] = []
+    if DASHBOARD_JSON.exists():
+        try:
+            prev_payload = json.loads(DASHBOARD_JSON.read_text(encoding="utf-8"))
+            prev_update_log = list(prev_payload.get("updateLog") or [])
+        except Exception:
+            prev_update_log = []
+
+    structured_updates: list[dict[str, Any]] = []
+    for s in all_series_output:
+        if s.get("hidden") or not s.get("latestDate"):
+            continue
+        prev_s = previous_map.get(s["id"])
+        prev_date = prev_s.get("latestDate") if prev_s else None
+        if prev_date != s["latestDate"]:
+            structured_updates.append(
+                {
+                    "id": s["id"],
+                    "title": s["title"],
+                    "industry": s["industry"],
+                    "previousDate": prev_date,
+                    "latestDate": s["latestDate"],
+                    "latestValue": s.get("latestValue"),
+                    "unit": s.get("unit", ""),
+                    "latestYoy": s.get("latestYoy"),
+                    "isRate": bool(s.get("isRate", False)),
+                    "origin": s.get("origin", "Cloud API"),
+                }
+            )
+
+    if structured_updates:
+        log_entry = {
+            "generatedAt": now_iso,
+            "etlMode": args.mode,
+            "overallStatus": overall_status,
+            "overallScore": avg_score,
+            "updatesCount": len(structured_updates),
+            "updates": structured_updates,
+        }
+        update_log = [log_entry, *prev_update_log][:50]
+    elif not prev_update_log:
+        # Seed initial changelog snapshot on first run so Update Log tab is populated immediately
+        seeded = [
+            {
+                "id": s["id"],
+                "title": s["title"],
+                "industry": s["industry"],
+                "previousDate": None,
+                "latestDate": s["latestDate"],
+                "latestValue": s.get("latestValue"),
+                "unit": s.get("unit", ""),
+                "latestYoy": s.get("latestYoy"),
+                "isRate": bool(s.get("isRate", False)),
+                "origin": s.get("origin", "Cloud API"),
+            }
+            for s in all_series_output
+            if not s.get("hidden") and s.get("latestDate")
+        ]
+        update_log = (
+            [
+                {
+                    "generatedAt": now_iso,
+                    "etlMode": args.mode,
+                    "overallStatus": overall_status,
+                    "overallScore": avg_score,
+                    "updatesCount": len(seeded),
+                    "updates": seeded,
+                }
+            ]
+            if seeded
+            else []
+        )
+    else:
+        update_log = prev_update_log[:50]
 
     dashboard_payload = {
         "meta": {
@@ -842,18 +974,20 @@ def main() -> int:
             "totalSeries": len(all_series_output),
             "totalIndustries": len(INDUSTRIES),
             "overallScore": avg_score,
-            "overallStatus": "Expanding" if avg_score >= 2.0 else ("Contracting" if avg_score <= -2.0 else "Stable"),
+            "overallStatus": overall_status,
             "statusCounts": {
                 "expanding": expanding_cnt,
                 "stable": stable_cnt,
                 "contracting": contracting_cnt,
             },
+            "newDataUpdates": structured_updates,
             "failedSourcesCount": len(failed_sources),
             "localPendingCount": len(local_action_items),
         },
         "industries": INDUSTRIES,
         "scorecards": scorecards,
         "series": all_series_output,
+        "updateLog": update_log,
         "populationPyramid": pyramid_data,
         "vitalStats": vital_stats_data,
         "localConnectors": [
@@ -884,8 +1018,10 @@ def main() -> int:
         "generatedAt": now_iso,
         "runMode": args.mode,
         "botApiEnabled": bool(bot_api_key),
+        "overallStatus": overall_status,
+        "overallScore": avg_score,
         "seriesCount": len(all_series_output),
-        "newDataUpdates": new_data_updates,
+        "newDataUpdates": structured_updates,
         "failedSources": failed_sources,
         "localActionItems": local_action_items,
         "needsLocalAttention": needs_local_attention,

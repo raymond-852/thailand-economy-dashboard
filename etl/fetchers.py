@@ -328,10 +328,240 @@ def _fetch_yahoo_monthly_closes(ticker: str, range_str: str = "10y") -> dict[str
     return monthly
 
 
-def fetch_yahoo_single(ticker: str) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    monthly = _fetch_yahoo_monthly_closes(ticker)
-    pts = [{"date": k, "value": round(monthly[k], 2)} for k in sorted(monthly.keys()) if k >= "2015-01"]
+def _sanitize_monthly_series(monthly: dict[str, float]) -> dict[str, float]:
+    """
+    Reject corrupt placeholder/outlier ticks (<= 0, or >5x / <0.2x jump vs prior month)
+    so bad exchange tail-month bars never plot a false crash to zero.
+    """
+    cleaned: dict[str, float] = {}
+    prev_val: float | None = None
+    for ym in sorted(monthly.keys()):
+        val = monthly[ym]
+        if val is None or val <= 0:
+            continue
+        if prev_val is not None and (val < prev_val * 0.2 or val > prev_val * 5.0):
+            continue
+        cleaned[ym] = val
+        prev_val = val
+    return cleaned
+
+
+def fetch_yahoo_single(ticker: str, min_ym: str = "2015-01") -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    monthly = _sanitize_monthly_series(_fetch_yahoo_monthly_closes(ticker))
+    pts = [{"date": k, "value": round(monthly[k], 2)} for k in sorted(monthly.keys()) if k >= min_ym]
     return pts, {"constituents": []}
+
+
+def _rebase_monthly_map(
+    monthly: dict[str, float],
+    base_period: str = "2019-01",
+    min_ym: str = "2015-01",
+) -> list[dict[str, Any]]:
+    if not monthly:
+        return []
+    months = sorted(m for m in monthly.keys() if m >= min_ym and monthly[m] > 0)
+    if not months:
+        return []
+    base_val = monthly.get(base_period)
+    if not base_val or base_val <= 0:
+        candidates = [m for m in months if m >= base_period]
+        base_key = candidates[0] if candidates else months[0]
+        base_val = monthly[base_key]
+    return [
+        {
+            "date": m,
+            "value": round((monthly[m] / base_val) * 100.0, 2),
+            "rawValue": round(monthly[m], 2),
+        }
+        for m in months
+    ]
+
+
+def fetch_yahoo_dual_rebased(
+    primary_ticker: str,
+    secondary_ticker: str,
+    primary_label: str,
+    secondary_label: str,
+    secondary_id: str,
+    secondary_color: str = "#0ea5e9",
+    base_period: str = "2019-01",
+    min_ym: str = "2015-01",
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Fetch two equity benchmarks from Yahoo Finance and rebase both to 2019=100."""
+    m1 = _sanitize_monthly_series(_fetch_yahoo_monthly_closes(primary_ticker))
+    m2 = _sanitize_monthly_series(_fetch_yahoo_monthly_closes(secondary_ticker))
+    pts1 = _rebase_monthly_map(m1, base_period=base_period, min_ym=min_ym)
+    pts2 = _rebase_monthly_map(m2, base_period=base_period, min_ym=min_ym)
+    extra = {
+        "primaryLabel": primary_label,
+        "constituents": [],
+        "overlaySeries": [
+            {
+                "id": secondary_id,
+                "name": secondary_label,
+                "color": secondary_color,
+                "unit": "Index (2019=100)",
+                "isRate": False,
+                "rawPoints": pts2,
+            }
+        ]
+        if pts2
+        else [],
+    }
+    return pts1, extra
+
+
+def fetch_us_treasury_yields(start_year: int = 2015) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """
+    Fetch official U.S. Treasury Daily Par Yield Curve CSVs directly from home.treasury.gov
+    and aggregate to month-end 10-Year (primary) and 2-Year (overlay) yields (%).
+    """
+    current_year = datetime.now(timezone.utc).year
+    monthly_10y: dict[str, tuple[str, float]] = {}
+    monthly_2y: dict[str, tuple[str, float]] = {}
+
+    for yr in range(start_year, current_year + 1):
+        url = (
+            "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+            f"daily-treasury-rates.csv/{yr}/all"
+            f"?type=daily_treasury_yield_curve&field_tdr_date_value={yr}&page&_format=csv"
+        )
+        try:
+            raw = http_get(url, timeout=20, retries=2)
+        except Exception:
+            continue
+        reader = csv.DictReader(io.StringIO(raw))
+        for row in reader:
+            date_str = (row.get("Date") or "").strip()
+            if not date_str:
+                continue
+            try:
+                dt = datetime.strptime(date_str, "%m/%d/%Y")
+            except ValueError:
+                continue
+            iso_day = dt.strftime("%Y-%m-%d")
+            ym = dt.strftime("%Y-%m")
+            y10_str = (row.get("10 Yr") or "").strip()
+            y2_str = (row.get("2 Yr") or "").strip()
+            if y10_str:
+                try:
+                    v10 = float(y10_str)
+                    if ym not in monthly_10y or iso_day > monthly_10y[ym][0]:
+                        monthly_10y[ym] = (iso_day, v10)
+                except ValueError:
+                    pass
+            if y2_str:
+                try:
+                    v2 = float(y2_str)
+                    if ym not in monthly_2y or iso_day > monthly_2y[ym][0]:
+                        monthly_2y[ym] = (iso_day, v2)
+                except ValueError:
+                    pass
+
+    pts_10y = [{"date": ym, "value": round(monthly_10y[ym][1], 2)} for ym in sorted(monthly_10y.keys())]
+    pts_2y = [{"date": ym, "value": round(monthly_2y[ym][1], 2)} for ym in sorted(monthly_2y.keys())]
+
+    extra = {
+        "primaryLabel": "US 10Y Treasury",
+        "constituents": [],
+        "overlaySeries": [
+            {
+                "id": "global_us_2y_yield",
+                "name": "US 2Y Treasury",
+                "color": "#f59e0b",
+                "unit": "%",
+                "isRate": True,
+                "rawPoints": pts_2y,
+            }
+        ]
+        if pts_2y
+        else [],
+    }
+    return pts_10y, extra
+
+
+def _fetch_ecb_monthly_fx(symbols: str = "THB,CNY,JPY", start_date: str = "2015-01-01") -> dict[str, dict[str, float]]:
+    """
+    Fetch official European Central Bank (ECB) daily reference rates via Frankfurter API
+    and aggregate to monthly averages for each currency per USD.
+    """
+    today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    url = f"https://api.frankfurter.dev/v1/{start_date}..{today_str}?base=USD&symbols={symbols}"
+    raw = http_get(url, headers={"Accept": "application/json"}, timeout=25, retries=2)
+    rates_by_day = json.loads(raw).get("rates", {})
+    sums: dict[str, dict[str, float]] = {}
+    counts: dict[str, dict[str, int]] = {}
+    for day_str, cur_map in rates_by_day.items():
+        ym = str(day_str)[:7]
+        for cur, val in cur_map.items():
+            if val is None or val <= 0:
+                continue
+            sums.setdefault(cur, {})[ym] = sums.get(cur, {}).get(ym, 0.0) + float(val)
+            counts.setdefault(cur, {})[ym] = counts.get(cur, {}).get(ym, 0) + 1
+    out: dict[str, dict[str, float]] = {}
+    for cur, ym_map in sums.items():
+        out[cur] = {ym: ym_map[ym] / counts[cur][ym] for ym in ym_map}
+    return out
+
+
+def fetch_bis_cross_fx_pair(
+    base_bis_code: str,
+    pair1_bis_code: str,
+    pair2_bis_code: str,
+    pair1_label: str,
+    pair2_label: str,
+    pair2_id: str,
+    pair1_mult: float = 1.0,
+    pair2_mult: float = 100.0,
+    secondary_color: str = "#f59e0b",
+    base_period: str = "2019-01",
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """
+    Derive two cross-border FX pairs from direct official BIS SDMX v2 WS_XRU monthly USD rates
+    (falling back to official ECB reference rates via Frankfurter when BIS is in maintenance),
+    rebase both to 2019=100 for single-axis comparison, and preserve exact raw Baht rates in rawValue.
+    """
+    try:
+        base_pts = {p["date"]: p["value"] for p in fetch_bis_series(base_bis_code, start_period="2015")}
+        p1_pts = {p["date"]: p["value"] for p in fetch_bis_series(pair1_bis_code, start_period="2015")}
+        p2_pts = {p["date"]: p["value"] for p in fetch_bis_series(pair2_bis_code, start_period="2015")}
+    except Exception:
+        ecb = _fetch_ecb_monthly_fx("THB,CNY,JPY", start_date="2015-01-01")
+        base_pts = ecb.get("THB", {})
+        p1_pts = ecb.get("CNY", {})
+        p2_pts = ecb.get("JPY", {})
+
+    cross1: dict[str, float] = {}
+    for ym, thb_usd in base_pts.items():
+        denom = p1_pts.get(ym)
+        if denom and denom > 0 and thb_usd > 0:
+            cross1[ym] = (thb_usd / denom) * pair1_mult
+
+    cross2: dict[str, float] = {}
+    for ym, thb_usd in base_pts.items():
+        denom = p2_pts.get(ym)
+        if denom and denom > 0 and thb_usd > 0:
+            cross2[ym] = (thb_usd / denom) * pair2_mult
+
+    pts1 = _rebase_monthly_map(cross1, base_period=base_period, min_ym="2015-01")
+    pts2 = _rebase_monthly_map(cross2, base_period=base_period, min_ym="2015-01")
+    extra = {
+        "primaryLabel": pair1_label,
+        "constituents": [],
+        "overlaySeries": [
+            {
+                "id": pair2_id,
+                "name": pair2_label,
+                "color": secondary_color,
+                "unit": "Index (2019=100)",
+                "isRate": False,
+                "rawPoints": pts2,
+            }
+        ]
+        if pts2
+        else [],
+    }
+    return pts1, extra
 
 
 def fetch_yahoo_basket(

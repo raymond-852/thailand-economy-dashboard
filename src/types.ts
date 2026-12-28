@@ -7,6 +7,16 @@ export interface Observation {
   value: number;
   yoy: number | null;
   pop: number | null;
+  rawValue?: number;
+}
+
+export interface OverlaySeries {
+  id: string;
+  name: string;
+  color: string;
+  unit: string;
+  isRate: boolean;
+  observations: Observation[];
 }
 
 export interface Constituent {
@@ -36,7 +46,9 @@ export interface SeriesItem {
   latestPop: number | null;
   freshness: 'fresh' | 'aging' | 'stale' | 'missing' | 'structural';
   updatedAt: string;
+  primaryLabel?: string;
   constituents?: Constituent[];
+  overlaySeries?: OverlaySeries[];
   observations: Observation[];
 }
 
@@ -160,6 +172,28 @@ export interface PolicyEventsPayload {
   events: PolicyEvent[];
 }
 
+export interface UpdateLogItem {
+  id: string;
+  title: string;
+  industry: string;
+  previousDate: string | null;
+  latestDate: string;
+  latestValue: number | null;
+  unit: string;
+  latestYoy: number | null;
+  isRate: boolean;
+  origin: string;
+}
+
+export interface UpdateLogEntry {
+  generatedAt: string;
+  etlMode: string;
+  overallStatus: ProspectStatus;
+  overallScore: number;
+  updatesCount: number;
+  updates: UpdateLogItem[];
+}
+
 export interface DashboardPayload {
   meta: {
     title: string;
@@ -175,12 +209,14 @@ export interface DashboardPayload {
       stable: number;
       contracting: number;
     };
+    newDataUpdates?: UpdateLogItem[];
     failedSourcesCount: number;
     localPendingCount: number;
   };
   industries: IndustryMeta[];
   scorecards: Scorecard[];
   series: SeriesItem[];
+  updateLog?: UpdateLogEntry[];
   populationPyramid?: PopulationPyramidData | null;
   vitalStats?: VitalStatsData | null;
   localConnectors: LocalConnector[];

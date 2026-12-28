@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   AlertCircle,
@@ -6,6 +6,7 @@ import {
   ExternalLink,
   Flag,
   HardDrive,
+  History,
   LayoutGrid,
   RefreshCw,
 } from 'lucide-react';
@@ -25,6 +26,7 @@ import { PopulationPyramidCard } from './components/PopulationPyramidCard';
 import { VitalStatsCards } from './components/VitalStatsCards';
 import { ChartDetailModal } from './components/ChartDetailModal';
 import { EventDetailModal } from './components/EventDetailModal';
+import { UpdateLogView } from './components/UpdateLogView';
 import {
   getSeriesDetail,
   getSpecialChartDetail,
@@ -57,6 +59,8 @@ export default function App() {
   const [pipelineOpen, setPipelineOpen] = useState(false);
   const [selectedDetail, setSelectedDetail] = useState<IndicatorDetail | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<PolicyEvent | null>(null);
+  const [highlightedSeriesId, setHighlightedSeriesId] = useState<string | null>(null);
+  const highlightTimerRef = useRef<number | null>(null);
 
   const loadData = async () => {
     setLoading(true);
@@ -119,10 +123,44 @@ export default function App() {
     return getIndustryEvents(events, activeTab);
   }, [events, activeTab]);
 
+  const latestUpdateCount = useMemo(() => {
+    if (!data) return 0;
+    if (data.updateLog && data.updateLog.length > 0) {
+      return data.updateLog[0].updatesCount;
+    }
+    return data.meta.newDataUpdates?.length ?? 0;
+  }, [data]);
+
   const handleSelectIndustry = (industryId: string) => {
     setActiveTab(industryId);
+    setHighlightedSeriesId(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const handleJumpToSeries = (industryId: string, seriesId: string) => {
+    setActiveTab(industryId);
+    setHighlightedSeriesId(seriesId);
+    if (highlightTimerRef.current !== null) {
+      window.clearTimeout(highlightTimerRef.current);
+    }
+    window.setTimeout(() => {
+      const el = document.getElementById(`series-card-${seriesId}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 90);
+    highlightTimerRef.current = window.setTimeout(() => {
+      setHighlightedSeriesId(null);
+    }, 2600);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (highlightTimerRef.current !== null) {
+        window.clearTimeout(highlightTimerRef.current);
+      }
+    };
+  }, []);
 
   if (loading) {
     return (
@@ -253,6 +291,30 @@ export default function App() {
                 </button>
               );
             })}
+
+            <button
+              type="button"
+              onClick={() => handleSelectIndustry('update_log')}
+              className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition-all ${
+                activeTab === 'update_log'
+                  ? 'bg-emerald-600 text-white shadow-xs'
+                  : 'bg-slate-100/80 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
+              }`}
+            >
+              <History className="h-3.5 w-3.5" />
+              <span>Update Log</span>
+              {latestUpdateCount > 0 && (
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
+                    activeTab === 'update_log'
+                      ? 'bg-white/25 text-white'
+                      : 'bg-emerald-100 text-emerald-700'
+                  }`}
+                >
+                  {latestUpdateCount}
+                </span>
+              )}
+            </button>
           </nav>
         </div>
       </header>
@@ -321,6 +383,8 @@ export default function App() {
               onOpenDetail={() => setSelectedDetail(getSpecialChartDetail('sector_comparison'))}
             />
           </div>
+        ) : activeTab === 'update_log' ? (
+          <UpdateLogView data={data} onJumpToSeries={handleJumpToSeries} />
         ) : (
           activeIndustry && (
             <div className="space-y-5">
@@ -509,6 +573,7 @@ export default function App() {
                     showEvents={showEvents}
                     onSelectEvent={setSelectedEvent}
                     onOpenDetail={(s) => setSelectedDetail(getSeriesDetail(s))}
+                    highlighted={highlightedSeriesId === popTotalSeries.id}
                     className="lg:col-span-2"
                   />
                 )}
@@ -537,6 +602,7 @@ export default function App() {
                     showEvents={showEvents}
                     onSelectEvent={setSelectedEvent}
                     onOpenDetail={(s) => setSelectedDetail(getSeriesDetail(s))}
+                    highlighted={highlightedSeriesId === series.id}
                   />
                 ))}
               </section>

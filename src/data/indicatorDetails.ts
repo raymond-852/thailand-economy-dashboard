@@ -104,6 +104,79 @@ const DETAILS_BY_ID: Record<string, RawDetailSpec> = {
     seriesCode: 'DOPA STATFAM (data/local_drop/dopa_marriages_divorces.csv)',
   },
 
+  // === 1B. GLOBAL ECONOMY IMPACT ===
+  global_us_equities_m: {
+    whatItMeasures:
+      'Monthly performance of the S&P 500 (broad US large-cap corporate benchmark) alongside the Nasdaq 100 (global technology & growth leader), both rebased to Jan 2019 = 100.',
+    calculationMethod:
+      'Each monthly adjusted-close index level is divided by its Jan 2019 base level and multiplied by 100 so both indices plot cleanly on a shared scale.',
+    formula: 'Indexed Level = (Monthly Close / Jan 2019 Close) × 100',
+    businessImplication:
+      'US equity rallies signal global risk-on liquidity and healthier foreign institutional appetite for ASEAN/SET equities, as well as resilient US export demand for Thai electronics and consumer goods.',
+    keyThreshold: '100 = Jan 2019 pre-COVID baseline · Higher YoY = Risk-on global backdrop',
+    seriesCode: 'Yahoo Finance ^GSPC & ^NDX (2019=100)',
+  },
+  global_partner_equities_m: {
+    whatItMeasures:
+      'Monthly equity trends for Thailand’s two largest trade, tourism, and industrial FDI partners: China (CSI 300) and Japan (Nikkei 225), rebased to Jan 2019 = 100.',
+    calculationMethod:
+      'Monthly closing levels of China CSI 300 (510300.SS in CNY) and Tokyo Nikkei 225 (^N225 in JPY) are each normalized to 100 in Jan 2019.',
+    formula: 'Indexed Level = (Partner Index Close / Jan 2019 Close) × 100',
+    businessImplication:
+      'Chinese equity and wealth confidence influences inbound Chinese tourism, Thai agri-food exports, and EV investment; Japanese corporate strength drives automotive and electronics factory FDI across Thailand’s EEC.',
+    keyThreshold: '100 = Jan 2019 baseline · Sustained partner rallies lift Thai export & tourism demand',
+    seriesCode: 'Yahoo Finance 510300.SS & ^N225 (2019=100)',
+  },
+  global_us_treasury_m: {
+    whatItMeasures:
+      'Month-end US 10-Year and 2-Year Treasury Par Yields published directly by the U.S. Department of the Treasury.',
+    calculationMethod:
+      'Extracted from official U.S. Treasury daily par yield curve CSVs and aggregated to the final trading day of each calendar month.',
+    formula: 'Yield Spread (10Y − 2Y) < 0 = Inverted Curve (US recession warning)',
+    businessImplication:
+      'US Treasury yields set the global risk-free benchmark. Higher US yields widen US–Thai interest-rate differentials, pressuring the Baht and raising foreign funding costs for Thai corporates; easing US yields relieve EM outflow pressure.',
+    keyThreshold: 'Lower YoY = Looser global financial conditions · 2Y > 10Y = Yield-curve inversion',
+    seriesCode: 'US Treasury Par Yield Curve (10Y & 2Y)',
+  },
+  global_fx_pairs_m: {
+    whatItMeasures:
+      'Monthly cross-border Thai Baht exchange rates against the Chinese Yuan (THB/CNY) and Japanese Yen (THB/100 JPY), rebased to Jan 2019 = 100 with exact Baht rates shown on hover.',
+    calculationMethod:
+      'Derived from official BIS monthly average USD bilateral rates (WS_XRU): THB/CNY = (THB/USD) ÷ (CNY/USD) and THB/100 JPY = 100 × (THB/USD) ÷ (JPY/USD), then rebased to Jan 2019 = 100.',
+    formula: 'THB/CNY = (THB/USD) / (CNY/USD) · THB/100 JPY = 100 × (THB/USD) / (JPY/USD)',
+    businessImplication:
+      'A stronger Baht vs. JPY makes Japanese auto parts cheaper to import while making Japan a rival destination for Thai tourists; THB vs. CNY directly affects Chinese visitor purchasing power and competitive pricing against Chinese imports.',
+    keyThreshold: '100 = Jan 2019 baseline · > 100 = Weaker Baht vs. partner currency (more competitive exports/tourism)',
+    seriesCode: 'BIS WS_XRU (M.TH.THB.A / M.CN.CNY.A / M.JP.JPY.A)',
+  },
+  global_brent_oil_m: {
+    whatItMeasures:
+      'Monthly ICE Brent Crude Oil price in USD per barrel — the primary crude pricing reference for Asian and Thai refineries.',
+    calculationMethod:
+      'Month-end ICE Brent front-month futures close (BZ=F) sanitized against exchange placeholder outliers.',
+    businessImplication:
+      'Thailand is a net crude oil importer. Spikes in Brent crude raise Thai headline inflation, aviation jet fuel, logistics, and manufacturing energy costs while boosting upstream energy/refinery margins; moderate oil prices support airline, F&B, and retail margins.',
+    seriesCode: 'Yahoo Finance BZ=F (ICE Brent Crude)',
+  },
+  global_gold_spot_m: {
+    whatItMeasures:
+      'Monthly global Gold spot/futures price in USD per troy ounce.',
+    calculationMethod:
+      'Month-end COMEX Gold front-month close (GC=F) sanitized against outlier ticks.',
+    businessImplication:
+      'Gold plays a unique role in Thailand: local households hold large physical gold savings, and domestic gold export/trading flows during sharp gold rallies frequently drive short-term Thai Baht appreciation.',
+    seriesCode: 'Yahoo Finance GC=F (COMEX Gold)',
+  },
+  global_bitcoin_m: {
+    whatItMeasures:
+      'Monthly spot price of Bitcoin (BTC/USD) in US Dollars.',
+    calculationMethod:
+      'Month-end BTC-USD spot close sanitized against outlier ticks.',
+    businessImplication:
+      'Acts as a high-beta gauge of global retail risk appetite and dollar liquidity conditions; useful context alongside US equities and Treasury yields when tracking speculative capital flows.',
+    seriesCode: 'Yahoo Finance BTC-USD (Spot)',
+  },
+
   // === 1. MACRO OVERVIEW ===
   bot_bsi_m: {
     whatItMeasures:
@@ -1025,6 +1098,49 @@ function resolveSourceLink(
   origin: string
 ): { url: string; label: string } | null {
   if (id === 'sector_comparison') return null;
+
+  if (id === 'global_us_treasury_m') {
+    return {
+      url: 'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve',
+      label: 'U.S. Department of the Treasury Yield Curve',
+    };
+  }
+  if (id === 'global_us_equities_m') {
+    return {
+      url: 'https://finance.yahoo.com/quote/%5EGSPC/',
+      label: 'Yahoo Finance (S&P 500 & Nasdaq 100)',
+    };
+  }
+  if (id === 'global_partner_equities_m') {
+    return {
+      url: 'https://finance.yahoo.com/quote/510300.SS/',
+      label: 'Yahoo Finance (CSI 300 & Nikkei 225)',
+    };
+  }
+  if (id === 'global_brent_oil_m') {
+    return {
+      url: 'https://finance.yahoo.com/quote/BZ%3DF/',
+      label: 'Yahoo Finance (ICE Brent Crude)',
+    };
+  }
+  if (id === 'global_gold_spot_m') {
+    return {
+      url: 'https://finance.yahoo.com/quote/GC%3DF/',
+      label: 'Yahoo Finance (Gold Spot / Futures)',
+    };
+  }
+  if (id === 'global_bitcoin_m') {
+    return {
+      url: 'https://finance.yahoo.com/quote/BTC-USD/',
+      label: 'Yahoo Finance (BTC/USD)',
+    };
+  }
+  if (id === 'global_fx_pairs_m') {
+    return {
+      url: 'https://data.bis.org/topics/XRU',
+      label: 'BIS Bilateral Exchange Rates Portal',
+    };
+  }
 
   if (id === 'pop_imf_total_a') {
     return {

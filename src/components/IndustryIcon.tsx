@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Building2,
+  Compass,
   CreditCard,
   Factory,
   Landmark,
@@ -21,6 +22,8 @@ export const IndustryIcon: React.FC<IndustryIconProps> = ({ name, className = 'h
   switch (name) {
     case 'TrendingUp':
       return <TrendingUp className={className} />;
+    case 'Compass':
+      return <Compass className={className} />;
     case 'Plane':
       return <Plane className={className} />;
     case 'ShoppingBag':

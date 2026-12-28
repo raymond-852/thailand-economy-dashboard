@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as echarts from 'echarts';
 import { Cloud, GitCompareArrows, Info, Maximize2 } from 'lucide-react';
 import type { PopulationPyramidData, PyramidYearSnapshot } from '../types';
@@ -20,6 +20,8 @@ function buildPyramidOption(params: {
   unit: PyramidUnit;
   compareBaseline: boolean;
   isCompact: boolean;
+  fixedBoundM: number;
+  fixedBoundPct: number;
 }): echarts.EChartsOption {
   const {
     snapshot,
@@ -29,6 +31,8 @@ function buildPyramidOption(params: {
     unit,
     compareBaseline,
     isCompact,
+    fixedBoundM,
+    fixedBoundPct,
   } = params;
 
   const ageLabels = snapshot.brackets.map((b) => b.ageGroup);
@@ -43,15 +47,9 @@ function buildPyramidOption(params: {
     ? baseSnap!.brackets.map((b) => (unit === 'millions' ? b.femaleM : b.femalePct))
     : [];
 
-  const allAbs = [
-    ...maleVals.map(Math.abs),
-    ...femaleVals.map(Math.abs),
-    ...baseMaleVals.map(Math.abs),
-    ...baseFemaleVals.map(Math.abs),
-  ];
-  const maxVal = Math.max(...allAbs, 1);
-  const axisBound =
-    unit === 'millions' ? Math.ceil(maxVal * 1.15 * 2) / 2 : Math.ceil(maxVal * 1.15);
+  const axisBound = unit === 'millions' ? fixedBoundM : fixedBoundPct;
+  const xInterval =
+    unit === 'millions' ? (axisBound <= 3.5 ? 0.5 : 1) : axisBound <= 6 ? 1 : 2;
 
   const seriesList: echarts.SeriesOption[] = [
     {
@@ -156,6 +154,7 @@ function buildPyramidOption(params: {
       type: 'value',
       min: -axisBound,
       max: axisBound,
+      interval: xInterval,
       splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } },
       axisLabel: {
         color: '#64748b',
@@ -207,6 +206,22 @@ export const PopulationPyramidCard: React.FC<PopulationPyramidCardProps> = ({
   const baseSnap = pyramid.byYear[baselineYear];
   const modalSnapshot = pyramid.byYear[modalYear] ?? pyramid.byYear[pyramid.latestYear];
 
+  // Uniform global X-axis bounds across all snapshot years so toggling years keeps axis stationary
+  const { fixedBoundM, fixedBoundPct } = useMemo(() => {
+    let maxM = 1;
+    let maxPct = 1;
+    for (const snap of Object.values(pyramid.byYear)) {
+      for (const b of snap.brackets) {
+        maxM = Math.max(maxM, b.maleM, b.femaleM);
+        maxPct = Math.max(maxPct, b.malePct, b.femalePct);
+      }
+    }
+    return {
+      fixedBoundM: Math.ceil(maxM * 1.12 * 2) / 2,
+      fixedBoundPct: Math.ceil(maxPct * 1.12),
+    };
+  }, [pyramid.byYear]);
+
   const openExpanded = useCallback(() => {
     setModalYear(selectedYear);
     setModalUnit(unit);
@@ -248,10 +263,12 @@ export const PopulationPyramidCard: React.FC<PopulationPyramidCardProps> = ({
         unit,
         compareBaseline,
         isCompact,
+        fixedBoundM,
+        fixedBoundPct,
       }),
       true
     );
-  }, [snapshot, baseSnap, selectedYear, baselineYear, unit, compareBaseline, isCompact]);
+  }, [snapshot, baseSnap, selectedYear, baselineYear, unit, compareBaseline, isCompact, fixedBoundM, fixedBoundPct]);
 
   // Enlarged Modal ECharts lifecycle
   useEffect(() => {
@@ -290,10 +307,12 @@ export const PopulationPyramidCard: React.FC<PopulationPyramidCardProps> = ({
         unit: modalUnit,
         compareBaseline: modalCompare,
         isCompact: modalCompact,
+        fixedBoundM,
+        fixedBoundPct,
       }),
       true
     );
-  }, [expanded, modalSnapshot, baseSnap, modalYear, baselineYear, modalUnit, modalCompare, modalCompact]);
+  }, [expanded, modalSnapshot, baseSnap, modalYear, baselineYear, modalUnit, modalCompare, modalCompact, fixedBoundM, fixedBoundPct]);
 
   if (!snapshot) return null;
 

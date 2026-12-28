@@ -18,7 +18,7 @@ jobs:
   refresh-data:
     runs-on: ubuntu-latest
     outputs:
-      data_changed: ${{ steps.commit.outputs.changed }}
+      data_changed: ${{ steps.status.outputs.changed }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -34,15 +34,16 @@ jobs:
         run: python3 etl/run_etl.py --mode cloud
 
       - name: Check for meaningful data updates and commit
-        id: commit
+        id: status
         run: |
-          HAS_NEW=$(python3 -c "
+          NEW_COUNT=$(python3 -c "
           import json
           with open('public/data/etl_status.json') as f:
               s = json.load(f)
-          print('true' if (len(s.get('newDataUpdates', [])) > 0 or '${{ github.event_name }}' == 'workflow_dispatch') else 'false')
+          print(len(s.get('newDataUpdates', [])))
           ")
-          if [[ "$HAS_NEW" == "true" ]]; then
+          echo "new_updates=$NEW_COUNT" >> "$GITHUB_OUTPUT"
+          if [[ "$NEW_COUNT" -gt 0 || "${{ github.event_name }}" == "workflow_dispatch" ]]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add public/data/dashboard.json public/data/etl_status.json
@@ -57,6 +58,114 @@ jobs:
             echo "No new economic observations since last run."
             echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Notify owner of new data updates (data-update-log)
+        if: steps.status.outputs.new_updates > 0
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const status = JSON.parse(fs.readFileSync('public/data/etl_status.json', 'utf8'));
+            const dashboard = JSON.parse(fs.readFileSync('public/data/dashboard.json', 'utf8'));
+            const updates = Array.isArray(status.newDataUpdates) ? status.newDataUpdates : [];
+            if (updates.length === 0) return;
+
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const labelName = 'data-update-log';
+            const issueTitle = 'Data Update Log: Thailand Economy Pulse';
+
+            try {
+              await github.rest.issues.createLabel({
+                owner,
+                repo,
+                name: labelName,
+                color: '059669',
+                description: 'Automated changelog & email notifications for newly published Thailand economic data'
+              });
+            } catch (_) {
+              // Label already exists
+            }
+
+            const openIssues = await github.rest.issues.listForRepo({
+              owner,
+              repo,
+              state: 'open',
+              labels: labelName
+            });
+
+            let issueNumber;
+            if (openIssues.data.length > 0) {
+              issueNumber = openIssues.data[0].number;
+            } else {
+              const created = await github.rest.issues.create({
+                owner,
+                repo,
+                title: issueTitle,
+                body: `Ongoing automated changelog of newly published official Thailand & global economic releases for **Thailand Economy Pulse**.\n\nLive Dashboard: https://${owner}.github.io/${repo}/`,
+                labels: [labelName],
+                assignees: [owner]
+              });
+              issueNumber = created.data.number;
+            }
+
+            const industryNameMap = new Map(
+              (dashboard.industries || []).map((ind) => [ind.id, ind.name])
+            );
+            const grouped = new Map();
+            for (const u of updates) {
+              const secName = industryNameMap.get(u.industry) || u.industry || 'Other';
+              if (!grouped.has(secName)) grouped.set(secName, []);
+              grouped.get(secName).push(u);
+            }
+
+            const score = Number(status.overallScore ?? dashboard.meta?.overallScore ?? 0);
+            const scoreStr = `${score > 0 ? '+' : ''}${score.toFixed(1)}`;
+            const overallStatus = status.overallStatus || dashboard.meta?.overallStatus || 'Stable';
+
+            const fmtVal = (v, unit) => {
+              if (v === null || v === undefined) return '—';
+              const num = Number(v);
+              if (unit === '%') return `${num.toFixed(2)}%`;
+              return `${num.toLocaleString('en-US', { maximumFractionDigits: 2 })} ${unit || ''}`.trim();
+            };
+            const fmtYoy = (yoy, isRate) => {
+              if (yoy === null || yoy === undefined) return 'N/A';
+              const num = Number(yoy);
+              const sign = num > 0 ? '+' : '';
+              return isRate ? `${sign}${num.toFixed(1)} pp` : `${sign}${num.toFixed(1)}%`;
+            };
+
+            const lines = [
+              `@${owner} — **${updates.length} new economic data release${updates.length === 1 ? '' : 's'}** published.`,
+              '',
+              `- **Overall Outlook:** ${overallStatus} (${scoreStr})`,
+              `- **Refreshed (UTC):** ${status.generatedAt}`,
+              `- **Live Dashboard:** https://${owner}.github.io/${repo}/`,
+              ''
+            ];
+
+            for (const [secName, items] of grouped.entries()) {
+              lines.push(`#### ${secName} (${items.length})`);
+              lines.push('| Indicator | Period Update | Latest Value | YoY |');
+              lines.push('| --- | --- | --- | --- |');
+              for (const item of items) {
+                const periodStr = item.previousDate
+                  ? `${item.previousDate} → **${item.latestDate}**`
+                  : `New → **${item.latestDate}**`;
+                lines.push(
+                  `| ${item.title} | ${periodStr} | ${fmtVal(item.latestValue, item.unit)} | ${fmtYoy(item.latestYoy, item.isRate)} |`
+                );
+              }
+              lines.push('');
+            }
+
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: issueNumber,
+              body: lines.join('\n')
+            });
 
       - name: Notify owner via GitHub Issue if local MacBook ETL is needed
         uses: actions/github-script@v7

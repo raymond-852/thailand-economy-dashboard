@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as echarts from 'echarts';
 import { Cloud, Database, Flag, HardDrive, Info, Maximize2 } from 'lucide-react';
-import type { Observation, PolicyEvent, SeriesItem, Timeframe, ViewMode } from '../types';
+import type { Observation, OverlaySeries, PolicyEvent, SeriesItem, Timeframe, ViewMode } from '../types';
 import {
   filterByTimeframe,
   formatDelta,
@@ -40,12 +40,14 @@ interface SeriesChartCardProps {
   showEvents: boolean;
   onSelectEvent?: (event: PolicyEvent) => void;
   onOpenDetail: (series: SeriesItem) => void;
+  highlighted?: boolean;
   className?: string;
 }
 
 function buildSeriesOption(params: {
   series: SeriesItem;
   observations: Observation[];
+  filteredOverlays: OverlaySeries[];
   accentColor: string;
   viewMode: ViewMode;
   events: NumberedPolicyEvent[];
@@ -56,6 +58,7 @@ function buildSeriesOption(params: {
   const {
     series,
     observations,
+    filteredOverlays,
     accentColor,
     viewMode,
     events,
@@ -64,12 +67,28 @@ function buildSeriesOption(params: {
     enableDataZoom,
   } = params;
 
-  const dates = observations.map((o) => o.date);
-  const values = observations.map((o) => {
-    if (viewMode === 'yoy') return o.yoy;
-    if (viewMode === 'pop') return o.pop;
-    return o.value;
-  });
+  const hasOverlays = filteredOverlays.length > 0;
+  const primaryByDate = new Map(observations.map((o) => [o.date, o]));
+  const overlayMaps = filteredOverlays.map((ov) => new Map(ov.observations.map((o) => [o.date, o])));
+
+  const dates = hasOverlays
+    ? Array.from(
+        new Set([
+          ...observations.map((o) => o.date),
+          ...filteredOverlays.flatMap((ov) => ov.observations.map((o) => o.date)),
+        ])
+      ).sort()
+    : observations.map((o) => o.date);
+
+  const pickVal = (obs: Observation | undefined) => {
+    if (!obs) return null;
+    if (viewMode === 'yoy') return obs.yoy;
+    if (viewMode === 'pop') return obs.pop;
+    return obs.value;
+  };
+
+  const values = dates.map((d) => pickVal(primaryByDate.get(d)));
+  const overlayValueArrays = overlayMaps.map((m) => dates.map((d) => pickVal(m.get(d))));
 
   const isChangeMode = viewMode !== 'value';
   const popLabel =
@@ -84,7 +103,7 @@ function buildSeriesOption(params: {
       : '%'
     : series.unit;
 
-  const isBar = isChangeMode || series.chartType === 'bar';
+  const isBar = !hasOverlays && (isChangeMode || series.chartType === 'bar');
   const hasNeutral50 = !isChangeMode && series.unit.includes('50=Neutral');
   const hasReplacement21 = !isChangeMode && series.unit.includes('2.1=Replacement');
 
@@ -202,6 +221,14 @@ function buildSeriesOption(params: {
     ]);
   }
 
+  if (hasOverlays && isChangeMode) {
+    markLineData.push({
+      yAxis: 0,
+      lineStyle: { color: '#94a3b8', width: 1.25, type: 'dotted' },
+      label: { show: false },
+    });
+  }
+
   const combinedMarkLine =
     markLineData.length > 0
       ? {
@@ -219,7 +246,34 @@ function buildSeriesOption(params: {
         }
       : undefined;
 
-  const seriesList: echarts.SeriesOption[] = isBar
+  const primarySeriesName = series.primaryLabel || series.title;
+
+  const seriesList: echarts.SeriesOption[] = hasOverlays
+    ? [
+        {
+          name: primarySeriesName,
+          type: 'line',
+          smooth: 0.2,
+          showSymbol: dates.length <= 16,
+          symbolSize: isCompact ? 4 : 6,
+          lineStyle: { width: isCompact ? 2 : 2.5, color: accentColor },
+          itemStyle: { color: accentColor },
+          markLine: combinedMarkLine,
+          markArea: combinedMarkArea,
+          data: values,
+        },
+        ...filteredOverlays.map((ov, idx) => ({
+          name: ov.name,
+          type: 'line' as const,
+          smooth: 0.2,
+          showSymbol: dates.length <= 16,
+          symbolSize: isCompact ? 4 : 6,
+          lineStyle: { width: isCompact ? 2 : 2.25, color: ov.color },
+          itemStyle: { color: ov.color },
+          data: overlayValueArrays[idx],
+        })),
+      ]
+    : isBar
     ? [
         {
           name:
@@ -345,7 +399,10 @@ function buildSeriesOption(params: {
           },
         ];
 
-  const numericVals = values.filter(
+  const allPlottedValues = hasOverlays
+    ? [...values, ...overlayValueArrays.flat()]
+    : values;
+  const numericVals = allPlottedValues.filter(
     (v): v is number => v !== null && v !== undefined && !Number.isNaN(v)
   );
   const yMinVal = numericVals.length ? Math.min(...numericVals) : 0;
@@ -366,11 +423,20 @@ function buildSeriesOption(params: {
   return {
     animationDuration: 350,
     grid: {
-      top: 30,
+      top: hasOverlays ? (isCompact ? 44 : 38) : 30,
       right: isCompact ? 18 : 24,
       bottom: enableDataZoom ? 66 : isCompact ? 28 : 32,
       left: isCompact ? 48 : 60,
     },
+    legend: hasOverlays
+      ? {
+          top: 2,
+          right: isCompact ? 8 : 16,
+          itemWidth: 12,
+          itemHeight: 8,
+          textStyle: { color: '#475569', fontSize: isCompact ? 10 : 11 },
+        }
+      : undefined,
     dataZoom: enableDataZoom
       ? [
           { type: 'inside', xAxisIndex: 0 },
@@ -401,18 +467,54 @@ function buildSeriesOption(params: {
         const arr = Array.isArray(params) ? params : [params];
         const first = arr[0] as { dataIndex?: number; axisValue?: string } | undefined;
         if (!first || first.dataIndex === undefined) return '';
-        const obs = observations[first.dataIndex];
-        if (!obs) return '';
-        const valStr = `${formatValue(obs.value, series.unit)} ${series.unit === '%' ? '' : series.unit}`.trim();
-        const yoyStr = formatDelta(obs.yoy, series.isRate);
-        const popStr = formatDelta(obs.pop, series.isRate);
-        const hitEvents = eventsAtDate.get(obs.date) ?? [];
+        const dateKey = dates[first.dataIndex];
+        if (!dateKey) return '';
+        const hitEvents = eventsAtDate.get(dateKey) ?? [];
         const eventLines = hitEvents
           .map(
             (ev) =>
               `<div style="margin-top:4px;padding-top:4px;border-top:1px solid rgba(148,163,184,0.25);color:#fde68a;font-size:11px">★ ${ev.title}</div>`
           )
           .join('');
+
+        if (hasOverlays) {
+          const rows: string[] = [
+            `<div style="font-weight:600;margin-bottom:5px;color:#e2e8f0">${dateKey}</div>`,
+          ];
+          const pObs = primaryByDate.get(dateKey);
+          if (pObs) {
+            const pVal = `${formatValue(pObs.value, series.unit)}${series.unit === '%' ? '' : ` ${series.unit}`}`.trim();
+            const rawHint =
+              pObs.rawValue !== undefined && series.unit.includes('2019=100')
+                ? ` <span style="color:#94a3b8;font-weight:400">(${pObs.rawValue.toLocaleString('en-US', { maximumFractionDigits: 2 })})</span>`
+                : '';
+            const pYoy = formatDelta(pObs.yoy, series.isRate);
+            rows.push(
+              `<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:2px"><span style="display:inline-flex;align-items:center;gap:6px;color:#e2e8f0"><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:${accentColor};border:1px solid rgba(255,255,255,0.5)"></span>${primarySeriesName}</span><span><strong>${pVal}</strong>${rawHint} <span style="color:${(pObs.yoy ?? 0) >= 0 ? '#34d399' : '#fb7185'};font-weight:600">(${pYoy})</span></span></div>`
+            );
+          }
+          filteredOverlays.forEach((ov, idx) => {
+            const oObs = overlayMaps[idx].get(dateKey);
+            if (!oObs) return;
+            const oVal = `${formatValue(oObs.value, ov.unit)}${ov.unit === '%' ? '' : ` ${ov.unit}`}`.trim();
+            const rawHint =
+              oObs.rawValue !== undefined && ov.unit.includes('2019=100')
+                ? ` <span style="color:#94a3b8;font-weight:400">(${oObs.rawValue.toLocaleString('en-US', { maximumFractionDigits: 2 })})</span>`
+                : '';
+            const oYoy = formatDelta(oObs.yoy, ov.isRate);
+            rows.push(
+              `<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:2px"><span style="display:inline-flex;align-items:center;gap:6px;color:#e2e8f0"><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:${ov.color};border:1px solid rgba(255,255,255,0.5)"></span>${ov.name}</span><span><strong>${oVal}</strong>${rawHint} <span style="color:${(oObs.yoy ?? 0) >= 0 ? '#34d399' : '#fb7185'};font-weight:600">(${oYoy})</span></span></div>`
+            );
+          });
+          rows.push(eventLines);
+          return rows.join('');
+        }
+
+        const obs = primaryByDate.get(dateKey);
+        if (!obs) return '';
+        const valStr = `${formatValue(obs.value, series.unit)} ${series.unit === '%' ? '' : series.unit}`.trim();
+        const yoyStr = formatDelta(obs.yoy, series.isRate);
+        const popStr = formatDelta(obs.pop, series.isRate);
         const isForecastRow = Number(obs.date.slice(0, 4)) > currentYear;
         const forecastTag = isForecastRow
           ? ' <span style="color:#a5b4fc;font-weight:500">(IMF Forecast)</span>'
@@ -505,6 +607,7 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
   showEvents,
   onSelectEvent,
   onOpenDetail,
+  highlighted = false,
   className = '',
 }) => {
   const chartContainerRef = useRef<HTMLDivElement | null>(null);
@@ -532,9 +635,27 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
     [series.observations, timeframe, series.frequency]
   );
 
+  const filteredOverlays = useMemo(
+    () =>
+      (series.overlaySeries ?? []).map((ov) => ({
+        ...ov,
+        observations: filterByTimeframe(ov.observations, timeframe, series.frequency),
+      })),
+    [series.overlaySeries, timeframe, series.frequency]
+  );
+
   const modalFilteredObs = useMemo(
     () => filterByTimeframe(series.observations, modalTimeframe, series.frequency),
     [series.observations, modalTimeframe, series.frequency]
+  );
+
+  const modalFilteredOverlays = useMemo(
+    () =>
+      (series.overlaySeries ?? []).map((ov) => ({
+        ...ov,
+        observations: filterByTimeframe(ov.observations, modalTimeframe, series.frequency),
+      })),
+    [series.overlaySeries, modalTimeframe, series.frequency]
   );
 
   // Card ECharts lifecycle
@@ -568,6 +689,7 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
       buildSeriesOption({
         series,
         observations: filteredObs,
+        filteredOverlays,
         accentColor,
         viewMode,
         events,
@@ -577,7 +699,7 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
       }),
       true
     );
-  }, [filteredObs, viewMode, accentColor, series, isCompact, events, showEvents]);
+  }, [filteredObs, filteredOverlays, viewMode, accentColor, series, isCompact, events, showEvents]);
 
   // Enlarged Modal ECharts lifecycle
   useEffect(() => {
@@ -612,6 +734,7 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
       buildSeriesOption({
         series,
         observations: modalFilteredObs,
+        filteredOverlays: modalFilteredOverlays,
         accentColor,
         viewMode: modalViewMode,
         events,
@@ -624,6 +747,7 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
   }, [
     expanded,
     modalFilteredObs,
+    modalFilteredOverlays,
     modalViewMode,
     accentColor,
     series,
@@ -672,6 +796,41 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
 
   const handleDownloadCsv = () => {
     const deltaUnit = series.isRate ? 'pp' : '%';
+    if (modalFilteredOverlays.length > 0) {
+      const pName = series.primaryLabel || series.title;
+      const pMap = new Map(modalFilteredObs.map((o) => [o.date, o]));
+      const ovMaps = modalFilteredOverlays.map((ov) => new Map(ov.observations.map((o) => [o.date, o])));
+      const allDates = Array.from(
+        new Set([
+          ...modalFilteredObs.map((o) => o.date),
+          ...modalFilteredOverlays.flatMap((ov) => ov.observations.map((o) => o.date)),
+        ])
+      ).sort();
+      const headers = [
+        'Date',
+        `${pName} (${series.unit})`,
+        `${pName} YoY (${deltaUnit})`,
+        ...modalFilteredOverlays.flatMap((ov) => [
+          `${ov.name} (${ov.unit})`,
+          `${ov.name} YoY (${ov.isRate ? 'pp' : '%'})`,
+        ]),
+      ];
+      const rows = allDates.map((d) => {
+        const p = pMap.get(d);
+        return [
+          d,
+          p?.value ?? '',
+          p?.yoy ?? '',
+          ...ovMaps.flatMap((m) => {
+            const o = m.get(d);
+            return [o?.value ?? '', o?.yoy ?? ''];
+          }),
+        ];
+      });
+      downloadCsv(headers, rows, series.title);
+      return;
+    }
+
     downloadCsv(
       ['Date', `Level (${series.unit})`, `YoY (${deltaUnit})`, `${popShort} (${deltaUnit})`],
       modalFilteredObs.map((o) => [o.date, o.value, o.yoy, o.pop]),
@@ -682,7 +841,10 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
   return (
     <>
       <article
-        className={`flex flex-col rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition-shadow hover:shadow-md sm:p-5 ${className}`}
+        id={`series-card-${series.id}`}
+        className={`scroll-mt-32 flex flex-col rounded-2xl border bg-white p-4 shadow-xs transition-all hover:shadow-md sm:p-5 ${
+          highlighted ? 'border-blue-500 ring-2 ring-blue-500/30' : 'border-slate-200/80'
+        } ${className}`}
       >
         {/* Header row */}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
