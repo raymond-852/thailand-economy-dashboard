@@ -43,6 +43,7 @@ import { WageEducationCard } from './components/WageEducationCard';
 import { WageOccupationCard } from './components/WageOccupationCard';
 import { WageIndustryCompareCard } from './components/WageIndustryCompareCard';
 import { ScoreBreakdownModal, type ScoreModalTarget } from './components/ScoreBreakdownModal';
+import { FeedbackModal } from './components/FeedbackModal';
 import {
   getSeriesDetail,
   getSpecialChartDetail,
@@ -75,6 +76,7 @@ export default function App() {
   const [showEvents, setShowEvents] = useState<boolean>(true);
   const [wageScope, setWageScope] = useState<WageScopeMode>('primary');
   const [pipelineOpen, setPipelineOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [selectedDetail, setSelectedDetail] = useState<IndicatorDetail | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<PolicyEvent | null>(null);
   const [scoreModalTarget, setScoreModalTarget] = useState<ScoreModalTarget | null>(null);
@@ -302,6 +304,22 @@ export default function App() {
                 <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
                   {data.meta.totalSeries}
                 </span>
+              </button>
+
+              {/* Private Contact & Feedback Trigger */}
+              <button
+                type="button"
+                onClick={() => setFeedbackOpen(true)}
+                className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs transition-colors hover:bg-slate-50 active:bg-slate-100 sm:px-3"
+                title={t.feedbackTitle}
+                aria-label={t.feedbackTitle}
+              >
+                <img
+                  src={`${import.meta.env.BASE_URL}images/feedback-logo.png`}
+                  alt=""
+                  className="h-4 w-4 shrink-0 rounded-sm object-contain"
+                />
+                <span className="hidden sm:inline">{t.feedbackBtn}</span>
               </button>
             </div>
           </div>
@@ -782,14 +800,31 @@ export default function App() {
 
       {/* Clean Footer */}
       <footer className="mt-10 border-t border-slate-200/80 bg-white py-5 text-xs text-slate-500">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-2 px-3.5 sm:flex-row sm:items-center sm:px-6 lg:px-8">
-          <div>
-            {t.footerUpdated}{' '}
-            <strong className="text-slate-700">{formatUtcTimestamp(data.meta.generatedAt, lang)}</strong>
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-3 px-3.5 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-1">
+            <div>
+              {t.footerUpdated}{' '}
+              <strong className="text-slate-700">{formatUtcTimestamp(data.meta.generatedAt, lang)}</strong>
+            </div>
+            <div>{t.footerSources}</div>
           </div>
-          <div>{t.footerSources}</div>
+          <button
+            type="button"
+            onClick={() => setFeedbackOpen(true)}
+            className="inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-white hover:text-slate-900"
+          >
+            <img
+              src={`${import.meta.env.BASE_URL}images/feedback-logo.png`}
+              alt=""
+              className="h-4 w-4 shrink-0 rounded-sm object-contain"
+            />
+            <span>{t.feedbackTitle}</span>
+          </button>
         </div>
       </footer>
+
+      {/* Private Contact & Feedback Modal (Google Forms) */}
+      <FeedbackModal open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
 
       {/* Data Pipeline & Hybrid Local ETL Status Modal */}
       <DataPipelineModal

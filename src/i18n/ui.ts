@@ -300,6 +300,18 @@ export const UI_TEXT = {
     colLatestValue: 'Latest Value',
     colYoy: 'YoY',
     viewArrow: 'View →',
+    // Feedback Modal
+    feedbackBtn: 'Feedback',
+    feedbackTitle: 'Contact & Feedback',
+    feedbackSubtitle:
+      'Leave a private message, comment, or data question for the dashboard author.',
+    feedbackOpenGoogleForms: 'Open in Google Forms',
+    feedbackPrivacyBanner:
+      'Private submission via Google Forms — responses are visible only to the dashboard owner.',
+    feedbackLoading: 'Loading feedback form…',
+    feedbackReadyTitle: 'Google Form Ready to Connect',
+    feedbackReadyDescPrefix: 'Paste your published Google Form responder link into',
+    feedbackReadyDescSuffix: 'to activate the live private inbox.',
   },
   th: {
     brandTitle: 'ชีพจรเศรษฐกิจไทย',
@@ -600,6 +612,18 @@ export const UI_TEXT = {
     colLatestValue: 'ค่าล่าสุด',
     colYoy: 'YoY',
     viewArrow: 'ดูกราฟ →',
+    // Feedback Modal
+    feedbackBtn: 'ติชม',
+    feedbackTitle: 'ติดต่อและเสนอแนะ',
+    feedbackSubtitle:
+      'ส่งข้อความ ข้อเสนอแนะ หรือคำถามเกี่ยวกับข้อมูลแบบส่วนตัวถึงผู้จัดทำแดชบอร์ด',
+    feedbackOpenGoogleForms: 'เปิดใน Google Forms',
+    feedbackPrivacyBanner:
+      'ส่งข้อมูลแบบส่วนตัวผ่าน Google Forms — ข้อความจะมองเห็นได้เฉพาะผู้ดูแลแดชบอร์ดเท่านั้น',
+    feedbackLoading: 'กำลังโหลดแบบฟอร์ม…',
+    feedbackReadyTitle: 'พร้อมเชื่อมต่อ Google Form',
+    feedbackReadyDescPrefix: 'วางลิงก์แบบฟอร์ม Google Form ที่เผยแพร่แล้วลงในไฟล์',
+    feedbackReadyDescSuffix: 'เพื่อเปิดใช้งานกล่องข้อความส่วนตัว',
   },
 } as const;
 
