@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Info } from 'lucide-react';
 import type { Scorecard } from '../types';
 import {
   formatDelta,
@@ -13,11 +13,13 @@ import { Sparkline } from './Sparkline';
 interface ScorecardGridProps {
   scorecards: Scorecard[];
   onSelectIndustry: (industryId: string) => void;
+  onOpenScoreBreakdown: (industryId: string) => void;
 }
 
 export const ScorecardGrid: React.FC<ScorecardGridProps> = ({
   scorecards,
   onSelectIndustry,
+  onOpenScoreBreakdown,
 }) => {
   return (
     <section aria-label="Industry Business Prospect Scorecard">
@@ -38,11 +40,18 @@ export const ScorecardGrid: React.FC<ScorecardGridProps> = ({
           const yoyPos = (kpi?.yoy ?? 0) >= 0;
 
           return (
-            <button
+            <div
               key={sc.industryId}
-              type="button"
+              role="button"
+              tabIndex={0}
               onClick={() => onSelectIndustry(sc.industryId)}
-              className="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-4 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-[0.99]"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onSelectIndustry(sc.industryId);
+                }
+              }}
+              className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-4 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 active:scale-[0.99]"
             >
               <div>
                 {/* Top row: Icon + Name + Status badge */}
@@ -109,17 +118,34 @@ export const ScorecardGrid: React.FC<ScorecardGridProps> = ({
                 </p>
               </div>
 
-              {/* Footer link */}
-              <div className="mt-3.5 flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs font-semibold text-blue-600 group-hover:text-blue-700">
-                <span>
-                  Score: {sc.prospectScore > 0 ? `+${sc.prospectScore.toFixed(1)}` : sc.prospectScore.toFixed(1)}
-                </span>
-                <span className="inline-flex items-center gap-1">
+              {/* Footer link + Interactive Score Breakdown Pill */}
+              <div className="mt-3.5 flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs font-semibold">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onOpenScoreBreakdown(sc.industryId);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.stopPropagation();
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg bg-slate-50 px-2 py-1 text-slate-700 ring-1 ring-inset ring-slate-200/90 transition-colors hover:bg-blue-50 hover:text-blue-700 hover:ring-blue-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                  title={`Inspect live score formula & component weights for ${sc.name}`}
+                  aria-label={`Inspect score formula for ${sc.name}`}
+                >
+                  <span>
+                    Score: {sc.prospectScore > 0 ? `+${sc.prospectScore.toFixed(1)}` : sc.prospectScore.toFixed(1)}
+                  </span>
+                  <Info className="h-3 w-3 shrink-0 text-slate-400" />
+                </button>
+                <span className="inline-flex items-center gap-1 text-blue-600 group-hover:text-blue-700">
                   Explore {sc.shortName}
                   <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                 </span>
               </div>
-            </button>
+            </div>
           );
         })}
       </div>

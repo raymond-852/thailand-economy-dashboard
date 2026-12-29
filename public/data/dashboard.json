@@ -6,7 +6,7 @@
     "botApiEnabled": true,
     "totalSeries": 108,
     "totalIndustries": 11,
-    "overallScore": 0.03,
+    "overallScore": 0.71,
     "overallStatus": "Stable",
     "statusCounts": {
       "expanding": 4,
@@ -701,7 +701,7 @@
       "accent": "#ea580c",
       "description": "Food & beverage inflation, restaurant receipts (local/BOT), listed restaurant chains, and F&B producers.",
       "status": "Expanding",
-      "prospectScore": 4.92,
+      "prospectScore": 5.6,
       "seriesCount": 10,
       "primaryKpi": {
         "seriesId": "bot_restaurant_sales_m",
@@ -781,7 +781,7 @@
       "accent": "#059669",
       "description": "Merchandise exports, trade balance, corporate capital investment (GFCF), and industrial exporters.",
       "status": "Expanding",
-      "prospectScore": 2.43,
+      "prospectScore": 9.08,
       "seriesCount": 15,
       "primaryKpi": {
         "seriesId": "oie_mpi_sa_m",
@@ -861,7 +861,7 @@
       "accent": "#d97706",
       "description": "Real & nominal residential property prices, housing cost inflation, and property/construction developers.",
       "status": "Contracting",
-      "prospectScore": -2.58,
+      "prospectScore": -2.37,
       "seriesCount": 9,
       "primaryKpi": {
         "seriesId": "bot_construction_inv_m",

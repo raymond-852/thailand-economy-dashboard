@@ -1,17 +1,24 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as echarts from 'echarts';
 import { Info, Maximize2 } from 'lucide-react';
-import type { Scorecard } from '../types';
+import type { Scorecard, SeriesItem } from '../types';
 import { downloadChartPng, downloadCsv } from '../utils/export';
+import { computeSectorScoreBreakdown, type SectorScoreBreakdown } from '../utils/scoring';
 import { ChartModalShell } from './ChartModalShell';
 
 interface SectorComparisonChartProps {
   scorecards: Scorecard[];
+  series: SeriesItem[];
+  referenceYear?: number;
   onSelectIndustry: (industryId: string) => void;
   onOpenDetail: () => void;
 }
 
-function buildComparisonOption(sorted: Scorecard[], isCompact: boolean): echarts.EChartsOption {
+function buildComparisonOption(
+  sorted: Scorecard[],
+  breakdownMap: Map<string, SectorScoreBreakdown>,
+  isCompact: boolean
+): echarts.EChartsOption {
   return {
     animationDuration: 400,
     grid: {
@@ -33,11 +40,30 @@ function buildComparisonOption(sorted: Scorecard[], isCompact: boolean): echarts
         const item = arr[0] as { dataIndex?: number } | undefined;
         if (!item || item.dataIndex === undefined) return '';
         const sc = sorted[item.dataIndex];
+        const bd = breakdownMap.get(sc.industryId);
+        const topDrivers = bd ? bd.scoredItems.slice(0, 3) : [];
+        const driverHtml =
+          topDrivers.length > 0
+            ? `<div style="margin-top:6px;padding-top:5px;border-top:1px solid rgba(148,163,184,0.25);font-size:11px">` +
+              `<div style="color:#94a3b8;margin-bottom:3px">Top Contributors (Σw = ${bd!.totalWeight.toFixed(1)}):</div>` +
+              topDrivers
+                .map((d) => {
+                  const pos = d.weightedContribution >= 0;
+                  const shortTitle =
+                    d.series.title.length > 30
+                      ? `${d.series.title.slice(0, 29)}…`
+                      : d.series.title;
+                  return `<div style="display:flex;justify-content:space-between;gap:12px;color:#e2e8f0"><span>${shortTitle} <span style="color:#94a3b8">(${d.weight.toFixed(1)}×)</span></span><strong style="color:${pos ? '#34d399' : '#fb7185'}">${pos ? '+' : ''}${d.weightedContribution.toFixed(1)}</strong></div>`;
+                })
+                .join('') +
+              `</div>`
+            : '';
+
         return `
-          <div style="font-weight:700;margin-bottom:4px">${sc.name}</div>
-          <div>Status: <strong>${sc.status}</strong></div>
-          <div>Momentum Score: <strong>${sc.prospectScore > 0 ? '+' : ''}${sc.prospectScore.toFixed(1)}</strong></div>
-          <div style="margin-top:4px;max-width:220px;white-space:normal;color:#cbd5e1;font-size:11px">${sc.takeaway}</div>
+          <div style="font-weight:700;margin-bottom:4px;color:#f8fafc">${sc.name}</div>
+          <div style="color:#e2e8f0">Status: <strong>${sc.status}</strong> · Score: <strong>${sc.prospectScore > 0 ? '+' : ''}${sc.prospectScore.toFixed(2)}</strong></div>
+          ${driverHtml}
+          <div style="margin-top:5px;max-width:260px;white-space:normal;color:#cbd5e1;font-size:11px">${sc.takeaway}</div>
         `;
       },
     },
@@ -93,6 +119,8 @@ function buildComparisonOption(sorted: Scorecard[], isCompact: boolean): echarts
 
 export const SectorComparisonChart: React.FC<SectorComparisonChartProps> = ({
   scorecards,
+  series,
+  referenceYear,
   onSelectIndustry,
   onOpenDetail,
 }) => {
@@ -109,6 +137,14 @@ export const SectorComparisonChart: React.FC<SectorComparisonChartProps> = ({
     () => [...scorecards].sort((a, b) => a.prospectScore - b.prospectScore),
     [scorecards]
   );
+
+  const breakdownMap = useMemo(() => {
+    const map = new Map<string, SectorScoreBreakdown>();
+    for (const sc of scorecards) {
+      map.set(sc.industryId, computeSectorScoreBreakdown(sc.industryId, series, referenceYear));
+    }
+    return map;
+  }, [scorecards, series, referenceYear]);
 
   // Card ECharts lifecycle
   useEffect(() => {
@@ -158,8 +194,8 @@ export const SectorComparisonChart: React.FC<SectorComparisonChartProps> = ({
   useEffect(() => {
     const chart = chartRef.current;
     if (!chart) return;
-    chart.setOption(buildComparisonOption(sorted, isCompact), true);
-  }, [sorted, isCompact]);
+    chart.setOption(buildComparisonOption(sorted, breakdownMap, isCompact), true);
+  }, [sorted, breakdownMap, isCompact]);
 
   // Enlarged Modal ECharts lifecycle
   useEffect(() => {
@@ -214,8 +250,8 @@ export const SectorComparisonChart: React.FC<SectorComparisonChartProps> = ({
     if (!expanded) return;
     const chart = modalChartRef.current;
     if (!chart) return;
-    chart.setOption(buildComparisonOption(sorted, modalCompact), true);
-  }, [expanded, sorted, modalCompact]);
+    chart.setOption(buildComparisonOption(sorted, breakdownMap, modalCompact), true);
+  }, [expanded, sorted, breakdownMap, modalCompact]);
 
   const handleDownloadCsv = () => {
     downloadCsv(

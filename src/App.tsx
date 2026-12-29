@@ -7,6 +7,7 @@ import {
   Flag,
   HardDrive,
   History,
+  Info,
   LayoutGrid,
   RefreshCw,
 } from 'lucide-react';
@@ -38,6 +39,7 @@ import { WageHouseholdCard } from './components/WageHouseholdCard';
 import { WageEducationCard } from './components/WageEducationCard';
 import { WageOccupationCard } from './components/WageOccupationCard';
 import { WageIndustryCompareCard } from './components/WageIndustryCompareCard';
+import { ScoreBreakdownModal, type ScoreModalTarget } from './components/ScoreBreakdownModal';
 import {
   getSeriesDetail,
   getSpecialChartDetail,
@@ -71,6 +73,7 @@ export default function App() {
   const [pipelineOpen, setPipelineOpen] = useState(false);
   const [selectedDetail, setSelectedDetail] = useState<IndicatorDetail | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<PolicyEvent | null>(null);
+  const [scoreModalTarget, setScoreModalTarget] = useState<ScoreModalTarget | null>(null);
   const [highlightedSeriesId, setHighlightedSeriesId] = useState<string | null>(null);
   const highlightTimerRef = useRef<number | null>(null);
 
@@ -233,16 +236,22 @@ export default function App() {
             </button>
 
             <div className="flex shrink-0 items-center gap-2">
-              {/* Overall pulse badge */}
-              <span
-                className={`hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold md:inline-flex ${getStatusBadgeClasses(data.meta.overallStatus)}`}
+              {/* Overall pulse badge (clickable to open Overall Score Formula) */}
+              <button
+                type="button"
+                onClick={() => setScoreModalTarget({ mode: 'overall' })}
+                className={`hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 md:inline-flex ${getStatusBadgeClasses(data.meta.overallStatus)}`}
+                title="Inspect overall business prospect score formula"
               >
                 <span
                   className={`h-2 w-2 rounded-full ${getStatusDotColor(data.meta.overallStatus)}`}
                 />
-                Overall: {data.meta.overallStatus} ({data.meta.overallScore > 0 ? '+' : ''}
-                {data.meta.overallScore.toFixed(1)})
-              </span>
+                <span>
+                  Overall: {data.meta.overallStatus} ({data.meta.overallScore > 0 ? '+' : ''}
+                  {data.meta.overallScore.toFixed(1)})
+                </span>
+                <Info className="h-3 w-3 opacity-70" />
+              </button>
 
               {/* Pipeline Status Button */}
               <button
@@ -339,12 +348,22 @@ export default function App() {
             <section className="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 p-5 text-white shadow-sm sm:p-6">
               <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                 <div className="max-w-2xl">
-                  <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-blue-200">
+                  <button
+                    type="button"
+                    onClick={() => setScoreModalTarget({ mode: 'overall' })}
+                    className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-blue-200 transition-colors hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                    title="Inspect live overall outlook score formula across all sectors"
+                  >
                     <span
                       className={`h-2 w-2 rounded-full ${getStatusDotColor(data.meta.overallStatus)}`}
                     />
-                    Thailand Corporate Outlook: {data.meta.overallStatus}
-                  </div>
+                    <span>
+                      Thailand Corporate Outlook: {data.meta.overallStatus} (
+                      {data.meta.overallScore > 0 ? '+' : ''}
+                      {data.meta.overallScore.toFixed(1)})
+                    </span>
+                    <Info className="h-3 w-3 opacity-80" />
+                  </button>
                   <h2 className="mt-2.5 text-xl font-extrabold tracking-tight sm:text-2xl lg:text-3xl">
                     Thailand Economy &amp; Industry Business Prospects
                   </h2>
@@ -382,17 +401,22 @@ export default function App() {
               </div>
             </section>
 
-            {/* 7-Industry Scorecard Grid */}
+            {/* Industry Scorecard Grid */}
             <ScorecardGrid
               scorecards={data.scorecards}
               onSelectIndustry={handleSelectIndustry}
+              onOpenScoreBreakdown={(industryId) =>
+                setScoreModalTarget({ mode: 'sector', industryId })
+              }
             />
 
             {/* Cross-Sector Momentum Bar Chart */}
             <SectorComparisonChart
               scorecards={data.scorecards}
+              series={data.series}
+              referenceYear={Number(data.meta.generatedAt.slice(0, 4)) || undefined}
               onSelectIndustry={handleSelectIndustry}
-              onOpenDetail={() => setSelectedDetail(getSpecialChartDetail('sector_comparison'))}
+              onOpenDetail={() => setScoreModalTarget({ mode: 'overall' })}
             />
           </div>
         ) : activeTab === 'update_log' ? (
@@ -416,16 +440,27 @@ export default function App() {
                           {activeIndustry.name}
                         </h2>
                         {activeScorecard && (
-                          <span
-                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${getStatusBadgeClasses(activeScorecard.status)}`}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setScoreModalTarget({
+                                mode: 'sector',
+                                industryId: activeIndustry.id,
+                              })
+                            }
+                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${getStatusBadgeClasses(activeScorecard.status)}`}
+                            title={`Inspect live score formula & component weights for ${activeIndustry.name}`}
                           >
                             <span
                               className={`h-1.5 w-1.5 rounded-full ${getStatusDotColor(activeScorecard.status)}`}
                             />
-                            {activeScorecard.status} (
-                            {activeScorecard.prospectScore > 0 ? '+' : ''}
-                            {activeScorecard.prospectScore.toFixed(1)})
-                          </span>
+                            <span>
+                              {activeScorecard.status} (
+                              {activeScorecard.prospectScore > 0 ? '+' : ''}
+                              {activeScorecard.prospectScore.toFixed(1)})
+                            </span>
+                            <Info className="h-3 w-3 opacity-75" />
+                          </button>
                         )}
                       </div>
                       <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm">
@@ -719,6 +754,18 @@ export default function App() {
       <EventDetailModal
         event={selectedEvent}
         onClose={() => setSelectedEvent(null)}
+      />
+
+      {/* Live Score Formula & Weight Breakdown Modal */}
+      <ScoreBreakdownModal
+        target={scoreModalTarget}
+        scorecards={data.scorecards}
+        series={data.series}
+        referenceYear={Number(data.meta.generatedAt.slice(0, 4)) || undefined}
+        onClose={() => setScoreModalTarget(null)}
+        onChangeTarget={setScoreModalTarget}
+        onJumpToSeries={handleJumpToSeries}
+        onSelectIndustry={handleSelectIndustry}
       />
     </div>
   );
