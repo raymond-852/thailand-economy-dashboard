@@ -24,6 +24,7 @@ export interface IndicatorDetail {
   sourceUrl?: string;
   sourceLinkLabel?: string;
   sourceLinks?: SourceLink[];
+  isBotApi?: boolean;
   frequency: string;
   origin: string;
   scoringRole: string;
@@ -1311,7 +1312,8 @@ function resolveSourceLinks(
   id: string,
   seriesCode: string,
   sourceName: string,
-  origin: string
+  origin: string,
+  constituents?: SeriesItem['constituents']
 ): SourceLink[] {
   if (id === 'sector_comparison') return [];
 
@@ -1337,14 +1339,35 @@ function resolveSourceLinks(
   }
   if (id === 'global_fx_pairs_m') {
     return [
-      { label: 'BIS Bilateral Exchange Rates (WS_XRU)', url: 'https://data.bis.org/topics/XRU' },
-      { label: 'ECB / Frankfurter Official FX API', url: 'https://frankfurter.dev/' },
+      { label: 'BIS FX: THB/USD (M.TH.THB.A)', url: 'https://data.bis.org/topics/XRU/BIS,WS_XRU,1.0/M.TH.THB.A' },
+      { label: 'BIS FX: CNY/USD (M.CN.CNY.A)', url: 'https://data.bis.org/topics/XRU/BIS,WS_XRU,1.0/M.CN.CNY.A' },
+      { label: 'BIS FX: JPY/USD (M.JP.JPY.A)', url: 'https://data.bis.org/topics/XRU/BIS,WS_XRU,1.0/M.JP.JPY.A' },
+    ];
+  }
+  if (id === 'bot_set_index_m') {
+    return [
+      { label: 'Yahoo Finance: SET Index (^SET.BK)', url: 'https://finance.yahoo.com/quote/%5ESET.BK/' },
+      { label: 'SET Market Overview', url: 'https://www.set.or.th/en/market/index/set/overview' },
+      { label: 'BOT Statistics Hub', url: 'https://www.bot.or.th/en/statistics.html' },
+    ];
+  }
+  if (
+    id === 'bot_bsi_m' ||
+    id === 'bot_bsi_orders_m' ||
+    id === 'bot_bsi_emp_m' ||
+    id === 'bot_bsi_emp_3m_m'
+  ) {
+    return [
+      { label: 'BOT Reports (BSI & Economic Conditions)', url: 'https://www.bot.or.th/en/research-and-publications/reports.html' },
+      { label: 'BOT Statistics Hub', url: 'https://www.bot.or.th/en/statistics.html' },
+      { label: 'BOT Open API Portal', url: 'https://portal.api.bot.or.th/' },
     ];
   }
   if (id === 'wage_real_nominal_lci_q') {
     return [
-      { label: 'Bank of Thailand Statistics Portal', url: 'https://www.bot.or.th/en/statistics.html' },
-      { label: 'BIS Consumer Prices (WS_LONG_CPI)', url: 'https://data.bis.org/topics/CPI' },
+      { label: 'BIS CPI Thailand (M.TH.628)', url: 'https://data.bis.org/topics/CPI/BIS,WS_LONG_CPI,1.0/M.TH.628' },
+      { label: 'BOT Statistics Hub', url: 'https://www.bot.or.th/en/statistics.html' },
+      { label: 'BOT Open API Portal', url: 'https://portal.api.bot.or.th/' },
     ];
   }
   if (id === 'wage_household_income_ses_a' || id === 'wage_household_ses') {
@@ -1362,8 +1385,36 @@ function resolveSourceLinks(
     id.endsWith('_wage_q')
   ) {
     return [
-      { label: 'Bank of Thailand Statistics Portal', url: 'https://www.bot.or.th/en/statistics.html' },
-      { label: 'NSO Thailand Labour Force Survey', url: 'https://www.nso.go.th/' },
+      { label: 'BOT Statistics Hub', url: 'https://www.bot.or.th/en/statistics.html' },
+      { label: 'BOT Open API Portal', url: 'https://portal.api.bot.or.th/' },
+      { label: 'NSO Thailand', url: 'https://www.nso.go.th/' },
+    ];
+  }
+
+  // Corporate Equity Baskets: direct Yahoo Finance quote link for every tracked .BK constituent
+  if (constituents && constituents.length > 0) {
+    return [
+      ...constituents.map((c) => ({
+        label: `Yahoo Finance: ${c.symbol}`,
+        url: `https://finance.yahoo.com/quote/${encodeURIComponent(c.symbol)}/`,
+      })),
+      { label: 'SET Market Overview', url: 'https://www.set.or.th/en/market/index/set/overview' },
+    ];
+  }
+
+  // OIE Industrial Indices: direct downloads page + interactive i-Index portal
+  if (seriesCode.startsWith('OIE ') || sourceName.includes('OIE')) {
+    return [
+      { label: 'OIE Industrial Indices (Excel/CSV)', url: 'https://www.oie.go.th/en/index/industrial-indices' },
+      { label: 'OIE Interactive i-Index Portal', url: 'https://i.index.oie.go.th/' },
+    ];
+  }
+
+  // General Bank of Thailand Open API series
+  if (seriesCode.includes('BOT ') || origin === 'BOT Open API' || sourceName.includes('Bank of Thailand')) {
+    return [
+      { label: 'BOT Statistics Hub', url: 'https://www.bot.or.th/en/statistics.html' },
+      { label: 'BOT Open API Portal', url: 'https://portal.api.bot.or.th/' },
     ];
   }
 
@@ -1455,6 +1506,7 @@ function resolveSourceLink(
     if (match) {
       const [, dataset, key] = match;
       const topicMap: Record<string, { topic: string; version: string }> = {
+        WS_LONG_CPI: { topic: 'CPI', version: '1.0' },
         WS_XRU: { topic: 'XRU', version: '1.0' },
         WS_EER: { topic: 'EER', version: '1.0' },
         WS_SPP: { topic: 'RPP', version: '1.0' },
@@ -1466,14 +1518,14 @@ function resolveSourceLink(
       if (meta) {
         return {
           url: `https://data.bis.org/topics/${meta.topic}/BIS,${dataset},${meta.version}/${key}`,
-          label: `BIS Data Portal (${dataset})`,
+          label: `BIS Data Portal (${dataset} • ${key})`,
         };
       }
     }
     if (id === 'macro_cpi_m') {
       return {
-        url: 'https://data.bis.org/topics/CPI',
-        label: 'BIS Consumer Prices Portal',
+        url: 'https://data.bis.org/topics/CPI/BIS,WS_LONG_CPI,1.0/M.TH.628',
+        label: 'BIS Consumer Prices (WS_LONG_CPI • M.TH.628)',
       };
     }
     return {
@@ -1534,8 +1586,15 @@ export function getSeriesDetail(series: SeriesItem, lang: Language = 'en'): Indi
   const spec = DETAILS_BY_ID[series.id];
   const thSpec = lang === 'th' ? DETAILS_TH[series.id] : undefined;
   const resolvedCode = spec?.seriesCode ?? series.id;
-  const links = resolveSourceLinks(series.id, resolvedCode, series.sourceName, series.origin);
+  const links = resolveSourceLinks(
+    series.id,
+    resolvedCode,
+    series.sourceName,
+    series.origin,
+    series.constituents
+  );
   const link = links[0] ?? null;
+  const isBotApi = series.origin === 'BOT Open API';
 
   const freqLabel = localizeFrequency(
     series.frequency.charAt(0).toUpperCase() + series.frequency.slice(1),
@@ -1566,6 +1625,7 @@ export function getSeriesDetail(series: SeriesItem, lang: Language = 'en'): Indi
       sourceUrl: link?.url,
       sourceLinkLabel: link?.label,
       sourceLinks: links,
+      isBotApi,
       frequency: freqLabel,
       origin: originLabel,
       scoringRole: roleLabel,
@@ -1687,6 +1747,7 @@ export function getSpecialChartDetail(
       sourceUrl: links[0]?.url,
       sourceLinkLabel: links[0]?.label,
       sourceLinks: links,
+      isBotApi: true,
       frequency: 'Quarterly',
       origin: 'BOT Open API',
       scoringRole:
@@ -1706,6 +1767,7 @@ export function getSpecialChartDetail(
       sourceUrl: links[0]?.url,
       sourceLinkLabel: links[0]?.label,
       sourceLinks: links,
+      isBotApi: true,
       frequency: 'Quarterly',
       origin: 'BOT Open API',
       scoringRole:
@@ -1725,6 +1787,7 @@ export function getSpecialChartDetail(
       sourceUrl: links[0]?.url,
       sourceLinkLabel: links[0]?.label,
       sourceLinks: links,
+      isBotApi: true,
       frequency: 'Quarterly',
       origin: 'BOT Open API',
       scoringRole:

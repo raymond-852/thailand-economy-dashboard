@@ -4,6 +4,7 @@ import {
   BookOpen,
   Calculator,
   Database,
+  Download,
   ExternalLink,
   Lightbulb,
   X,
@@ -14,9 +15,14 @@ import { useI18n } from '../i18n/I18nContext';
 interface ChartDetailModalProps {
   detail: IndicatorDetail | null;
   onClose: () => void;
+  onDownloadCsv?: () => void;
 }
 
-export const ChartDetailModal: React.FC<ChartDetailModalProps> = ({ detail, onClose }) => {
+export const ChartDetailModal: React.FC<ChartDetailModalProps> = ({
+  detail,
+  onClose,
+  onDownloadCsv,
+}) => {
   const { t } = useI18n();
   useEffect(() => {
     if (!detail) return;
@@ -44,7 +50,6 @@ export const ChartDetailModal: React.FC<ChartDetailModalProps> = ({ detail, onCl
       : detail.sourceUrl
         ? [{ label: detail.sourceLinkLabel ?? 'Open Official Source', url: detail.sourceUrl }]
         : [];
-  const primaryLink = resolvedLinks[0] ?? null;
 
   return (
     <div
@@ -154,38 +159,22 @@ export const ChartDetailModal: React.FC<ChartDetailModalProps> = ({ detail, onCl
                 <Database className="h-4 w-4 text-slate-500" />
                 <span>{t.officialSourceRef}</span>
               </div>
-              {primaryLink && resolvedLinks.length === 1 && (
-                <a
-                  href={primaryLink.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700 ring-1 ring-inset ring-blue-200/80 transition-colors hover:bg-blue-100 hover:text-blue-800"
-                  title={primaryLink.label}
+              {onDownloadCsv && (
+                <button
+                  type="button"
+                  onClick={onDownloadCsv}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200/80 transition-colors hover:bg-emerald-100 hover:text-emerald-800"
+                  title={t.downloadCsvTitle}
                 >
-                  <span>{t.openOfficialSource}</span>
-                  <ExternalLink className="h-3 w-3" />
-                </a>
+                  <Download className="h-3 w-3" />
+                  <span>{t.downloadChartCsv}</span>
+                </button>
               )}
             </div>
             <dl className="mt-2.5 grid grid-cols-1 gap-x-4 gap-y-2 text-xs sm:grid-cols-2">
               <div>
                 <dt className="font-medium text-slate-400">{t.publisherLabel}</dt>
-                <dd className="font-semibold text-slate-800">
-                  {primaryLink ? (
-                    <a
-                      href={primaryLink.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-blue-700 underline-offset-2 hover:text-blue-800 hover:underline"
-                      title={primaryLink.label}
-                    >
-                      {detail.sourceName}
-                      <ExternalLink className="ml-1 inline-block h-3 w-3 align-text-bottom" />
-                    </a>
-                  ) : (
-                    detail.sourceName
-                  )}
-                </dd>
+                <dd className="font-semibold text-slate-800">{detail.sourceName}</dd>
               </div>
               <div className="min-w-0">
                 <dt className="font-medium text-slate-400">{t.seriesCodeLabel}</dt>
@@ -223,6 +212,11 @@ export const ChartDetailModal: React.FC<ChartDetailModalProps> = ({ detail, onCl
                     </a>
                   ))}
                 </div>
+                {detail.isBotApi && (
+                  <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+                    {t.botApiLookupNote(detail.seriesCode)}
+                  </p>
+                )}
               </div>
             )}
           </section>

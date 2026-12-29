@@ -26,6 +26,7 @@ import {
   getStatusLabel,
 } from './utils/format';
 import { formatEventDateRange, getIndustryEvents } from './utils/events';
+import { downloadCsv } from './utils/export';
 import { useI18n } from './i18n/I18nContext';
 import { localizeDashboardData, localizeEvents } from './i18n/localize';
 import { IndustryIcon } from './components/IndustryIcon';
@@ -160,6 +161,146 @@ export default function App() {
     setHighlightedSeriesId(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const handleDownloadDetailCsv = useMemo(() => {
+    if (!selectedDetail || !rawData) return undefined;
+    const id = selectedDetail.id;
+
+    // 1. Standard time-series indicator (108 series)
+    const matchedSeries = rawData.series.find((s) => s.id === id);
+    if (matchedSeries && matchedSeries.observations.length > 0) {
+      return () => {
+        const deltaUnit = matchedSeries.isRate ? 'pp' : '%';
+        if (matchedSeries.overlaySeries && matchedSeries.overlaySeries.length > 0) {
+          const pName = matchedSeries.primaryLabel || matchedSeries.title;
+          const pMap = new Map(matchedSeries.observations.map((o) => [o.date, o]));
+          const ovMaps = matchedSeries.overlaySeries.map(
+            (ov) => new Map(ov.observations.map((o) => [o.date, o]))
+          );
+          const allDates = Array.from(
+            new Set([
+              ...matchedSeries.observations.map((o) => o.date),
+              ...matchedSeries.overlaySeries.flatMap((ov) => ov.observations.map((o) => o.date)),
+            ])
+          ).sort();
+          const headers = [
+            'Date',
+            `${pName} (${matchedSeries.unit})`,
+            `${pName} YoY (${deltaUnit})`,
+            ...matchedSeries.overlaySeries.flatMap((ov) => [
+              `${ov.name} (${ov.unit})`,
+              `${ov.name} YoY (${ov.isRate ? 'pp' : '%'})`,
+            ]),
+          ];
+          const rows = allDates.map((d) => {
+            const p = pMap.get(d);
+            return [
+              d,
+              p?.value ?? '',
+              p?.yoy ?? '',
+              ...ovMaps.flatMap((m) => {
+                const o = m.get(d);
+                return [o?.value ?? '', o?.yoy ?? ''];
+              }),
+            ];
+          });
+          downloadCsv(headers, rows, matchedSeries.title);
+          return;
+        }
+        downloadCsv(
+          ['Date', `${matchedSeries.title} (${matchedSeries.unit})`, `YoY (${deltaUnit})`, `Period Change (${deltaUnit})`],
+          matchedSeries.observations.map((o) => [o.date, o.value, o.yoy, o.pop]),
+          matchedSeries.title
+        );
+      };
+    }
+
+    // 2. Special multi-table charts
+    if (id === 'sector_comparison') {
+      return () =>
+        downloadCsv(
+          ['Sector', 'Status', 'Prospect Score', 'Series Count'],
+          rawData.scorecards.map((sc) => [sc.name, sc.status, sc.prospectScore, sc.seriesCount]),
+          'Cross-Industry Business Prospect Momentum'
+        );
+    }
+    if (id === 'population_pyramid' && rawData.populationPyramid) {
+      const pyr = rawData.populationPyramid;
+      const snap = pyr.byYear[pyr.latestYear];
+      if (!snap) return undefined;
+      return () =>
+        downloadCsv(
+          ['Age Group', `Male ${pyr.latestYear} (M)`, `Female ${pyr.latestYear} (M)`, 'Male (%)', 'Female (%)'],
+          snap.brackets.map((b) => [b.ageGroup, b.maleM, b.femaleM, b.malePct, b.femalePct]),
+          `Thailand Population Pyramid ${pyr.latestYear}`
+        );
+    }
+    if (id === 'vital_births_deaths' && rawData.vitalStats) {
+      const rows = rawData.vitalStats.birthsDeaths;
+      return () =>
+        downloadCsv(
+          ['Year', 'Total Births', 'Male Births', 'Female Births', 'Total Deaths', 'Male Deaths', 'Female Deaths', 'Natural Balance'],
+          rows.map((r) => [r.year, r.birthsTotal, r.birthsMale, r.birthsFemale, r.deathsTotal, r.deathsMale, r.deathsFemale, r.naturalBalance]),
+          'Thailand Births and Deaths by Sex'
+        );
+    }
+    if (id === 'vital_marriages_divorces' && rawData.vitalStats) {
+      const rows = rawData.vitalStats.marriagesDivorces;
+      return () =>
+        downloadCsv(
+          ['Year', 'Marriages', 'Divorces', 'Divorce-to-Marriage (%)'],
+          rows.map((r) => [r.year, r.marriages, r.divorces, r.divorceToMarriagePct]),
+          'Thailand Marriages vs Divorces'
+        );
+    }
+    if (id === 'wage_household_ses' && rawData.wageAnalytics?.householdSes) {
+      const ses = rawData.wageAnalytics.householdSes;
+      return () =>
+        downloadCsv(
+          ['Year', 'Whole Kingdom Income (THB/mo)', 'Whole Kingdom Expenditure (THB/mo)', 'Greater Bangkok', 'Central', 'North', 'Northeast', 'South'],
+          ses.rows.map((r) => [
+            r.year,
+            r.incomeWholeKingdom,
+            r.expenditureWholeKingdom,
+            r.incomeGreaterBangkok,
+            r.incomeCentral,
+            r.incomeNorth,
+            r.incomeNortheast,
+            r.incomeSouth,
+          ]),
+          'NSO Household Income and Expenditure'
+        );
+    }
+    if (id === 'wage_industry_compare' && rawData.wageAnalytics?.industryEarnings) {
+      const ie = rawData.wageAnalytics.industryEarnings;
+      const items = wageScope === 'alternative' && ie.alternative ? ie.alternative : ie.primary;
+      return () =>
+        downloadCsv(
+          ['Industry', 'Avg Monthly Wage (THB)', 'YoY (%)'],
+          items.map((it) => [it.name, it.value, it.yoyPct]),
+          'Cross-Industry Monthly Wage Comparison'
+        );
+    }
+    if (id === 'wage_occupation' && rawData.wageAnalytics?.occupationEarnings) {
+      const occ = rawData.wageAnalytics.occupationEarnings;
+      return () =>
+        downloadCsv(
+          ['Occupation', 'Avg Monthly Wage (THB)', 'YoY (%)'],
+          occ.occupations.map((o) => [o.name, o.value, o.yoyPct]),
+          'Average Monthly Wage by Occupation'
+        );
+    }
+    if (id === 'wage_education' && rawData.wageAnalytics?.educationEarnings) {
+      const edu = rawData.wageAnalytics.educationEarnings;
+      return () =>
+        downloadCsv(
+          ['Education Level', 'Avg Monthly Wage (THB)', 'YoY (%)'],
+          edu.levels.map((l) => [l.name, l.value, l.yoyPct]),
+          'Average Monthly Wage by Education Level'
+        );
+    }
+    return undefined;
+  }, [selectedDetail, rawData, wageScope]);
 
   const handleJumpToSeries = (industryId: string, seriesId: string) => {
     setActiveTab(industryId);
@@ -837,6 +978,7 @@ export default function App() {
       <ChartDetailModal
         detail={selectedDetail}
         onClose={() => setSelectedDetail(null)}
+        onDownloadCsv={handleDownloadDetailCsv}
       />
 
       {/* Thailand Policy / Special Event Detail Modal */}

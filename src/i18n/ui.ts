@@ -91,6 +91,9 @@ export const UI_TEXT = {
     frequencyFeedLabel: 'Frequency & Feed',
     scorecardRoleLabel: 'Scorecard Role',
     directSourceLinks: 'Direct Source Links',
+    downloadChartCsv: 'Download Chart CSV',
+    botApiLookupNote: (code: string) =>
+      `BOT Open API requires a private API key (no direct public series URL). Search code "${code}" on BOT Statistics Hub or click Download Chart CSV above to inspect the exact series data.`,
     gotIt: 'Got it',
     // EventDetailModal
     eventOverview: 'Event / Policy Overview',
@@ -402,6 +405,9 @@ export const UI_TEXT = {
     frequencyFeedLabel: 'ความถี่และช่องทางดึงข้อมูล',
     scorecardRoleLabel: 'บทบาทในคะแนนแนวโน้ม',
     directSourceLinks: 'ลิงก์แหล่งข้อมูลทางการโดยตรง',
+    downloadChartCsv: 'ดาวน์โหลดข้อมูล CSV',
+    botApiLookupNote: (code: string) =>
+      `BOT Open API ต้องใช้คีย์ส่วนตัว (ไม่มีลิงก์ตรงรายชุดข้อมูล) สามารถค้นหารหัส "${code}" บนพอร์ทัลสถิติ ธปท. หรือกดปุ่ม "ดาวน์โหลดข้อมูล CSV" ด้านบนเพื่อดูข้อมูลจริงของกราฟนี้`,
     gotIt: 'เข้าใจแล้ว',
     // EventDetailModal
     eventOverview: 'ภาพรวมเหตุการณ์ / นโยบาย',
