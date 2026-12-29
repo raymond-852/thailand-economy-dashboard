@@ -1,4 +1,17 @@
 import type { Observation, ProspectStatus, Timeframe } from '../types';
+import type { Language } from '../i18n/I18nContext';
+
+export function getStatusLabel(status: ProspectStatus, lang: Language = 'en'): string {
+  if (lang === 'en') return status;
+  switch (status) {
+    case 'Expanding':
+      return 'ขยายตัว';
+    case 'Contracting':
+      return 'หดตัว';
+    default:
+      return 'ทรงตัว';
+  }
+}
 
 export function formatValue(value: number | null | undefined, unit: string): string {
   if (value === null || value === undefined || Number.isNaN(value)) return '—';
@@ -77,24 +90,56 @@ export function getStatusDotColor(status: ProspectStatus): string {
   }
 }
 
-export function getFreshnessStyle(freshness: string): { label: string; dot: string; text: string } {
+export function getFreshnessStyle(
+  freshness: string,
+  lang: Language = 'en'
+): { label: string; dot: string; text: string } {
   switch (freshness) {
     case 'fresh':
-      return { label: 'Fresh', dot: 'bg-emerald-500', text: 'text-emerald-700' };
+      return {
+        label: lang === 'th' ? 'ล่าสุด' : 'Fresh',
+        dot: 'bg-emerald-500',
+        text: 'text-emerald-700',
+      };
     case 'structural':
-      return { label: 'Annual Structural', dot: 'bg-indigo-500', text: 'text-indigo-700' };
+      return {
+        label: lang === 'th' ? 'โครงสร้างรายปี' : 'Annual Structural',
+        dot: 'bg-indigo-500',
+        text: 'text-indigo-700',
+      };
     case 'aging':
-      return { label: 'Lagging', dot: 'bg-amber-500', text: 'text-amber-700' };
+      return {
+        label: lang === 'th' ? 'ล่าช้า' : 'Lagging',
+        dot: 'bg-amber-500',
+        text: 'text-amber-700',
+      };
     case 'stale':
-      return { label: 'Needs Refresh', dot: 'bg-rose-500', text: 'text-rose-700' };
+      return {
+        label: lang === 'th' ? 'ควรอัปเดต' : 'Needs Refresh',
+        dot: 'bg-rose-500',
+        text: 'text-rose-700',
+      };
     default:
-      return { label: 'Pending', dot: 'bg-slate-400', text: 'text-slate-600' };
+      return {
+        label: lang === 'th' ? 'รอดำเนินการ' : 'Pending',
+        dot: 'bg-slate-400',
+        text: 'text-slate-600',
+      };
   }
 }
 
-export function formatUtcTimestamp(iso: string): string {
+export function formatUtcTimestamp(iso: string, lang: Language = 'en'): string {
   try {
     const dt = new Date(iso);
+    if (lang === 'th') {
+      // Keep CE year (Gregorian) per Thai financial dashboard convention
+      const yr = dt.getFullYear();
+      const mo = dt.toLocaleString('th-TH', { month: 'short' });
+      const day = dt.getDate();
+      const hh = String(dt.getHours()).padStart(2, '0');
+      const mm = String(dt.getMinutes()).padStart(2, '0');
+      return `${day} ${mo} ${yr}, ${hh}:${mm}`;
+    }
     return dt.toLocaleString('en-US', {
       month: 'short',
       day: 'numeric',

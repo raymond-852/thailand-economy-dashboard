@@ -1,4 +1,8 @@
 import type { SeriesItem } from '../types';
+import type { Language } from '../i18n/I18nContext';
+import { DETAILS_TH, formatScoringRoleTh } from '../i18n/indicatorDetailsTh';
+import { localizeFrequency, localizeOrigin } from '../i18n/ui';
+import { localizeSourceName } from '../i18n/catalogTh';
 
 export interface SourceLink {
   label: string;
@@ -1526,11 +1530,22 @@ function formatScoringRole(polarity: string, weight: number): string {
   return 'Contextual indicator (displayed for macro/market context; neutral in scorecard)';
 }
 
-export function getSeriesDetail(series: SeriesItem): IndicatorDetail {
+export function getSeriesDetail(series: SeriesItem, lang: Language = 'en'): IndicatorDetail {
   const spec = DETAILS_BY_ID[series.id];
+  const thSpec = lang === 'th' ? DETAILS_TH[series.id] : undefined;
   const resolvedCode = spec?.seriesCode ?? series.id;
   const links = resolveSourceLinks(series.id, resolvedCode, series.sourceName, series.origin);
   const link = links[0] ?? null;
+
+  const freqLabel = localizeFrequency(
+    series.frequency.charAt(0).toUpperCase() + series.frequency.slice(1),
+    lang
+  );
+  const originLabel = localizeOrigin(series.origin, lang);
+  const roleLabel =
+    lang === 'th'
+      ? formatScoringRoleTh(series.polarity, series.weight)
+      : formatScoringRole(series.polarity, series.weight);
 
   if (spec) {
     return {
@@ -1538,13 +1553,22 @@ export function getSeriesDetail(series: SeriesItem): IndicatorDetail {
       title: series.title,
       subtitle: series.subtitle,
       ...spec,
-      sourceName: series.sourceName,
+      ...(thSpec
+        ? {
+            whatItMeasures: thSpec.whatItMeasures,
+            calculationMethod: thSpec.calculationMethod,
+            businessImplication: thSpec.businessImplication,
+            keyThreshold: thSpec.keyThreshold ?? spec.keyThreshold,
+            specialNote: thSpec.specialNote ?? spec.specialNote,
+          }
+        : {}),
+      sourceName: lang === 'th' ? localizeSourceName(series.sourceName) : series.sourceName,
       sourceUrl: link?.url,
       sourceLinkLabel: link?.label,
       sourceLinks: links,
-      frequency: series.frequency.charAt(0).toUpperCase() + series.frequency.slice(1),
-      origin: series.origin,
-      scoringRole: formatScoringRole(series.polarity, series.weight),
+      frequency: freqLabel,
+      origin: originLabel,
+      scoringRole: roleLabel,
     };
   }
 
@@ -1552,22 +1576,34 @@ export function getSeriesDetail(series: SeriesItem): IndicatorDetail {
     id: series.id,
     title: series.title,
     subtitle: series.subtitle,
-    whatItMeasures: series.subtitle || `Tracks ${series.title} (${series.unit}) for Thailand.`,
-    calculationMethod: `Official ${series.frequency} time series published by ${series.sourceName}. YoY % and period-over-period changes are calculated automatically during ETL refresh.`,
+    whatItMeasures:
+      lang === 'th'
+        ? series.subtitle || `ติดตามตัวชี้วัด ${series.title} (${series.unit}) สำหรับประเทศไทย`
+        : series.subtitle || `Tracks ${series.title} (${series.unit}) for Thailand.`,
+    calculationMethod:
+      lang === 'th'
+        ? `ชุดข้อมูลทางการความถี่${freqLabel} เผยแพร่โดย ${localizeSourceName(series.sourceName)} คำนวณอัตราการเปลี่ยนแปลง YoY % และรายงวดอัตโนมัติในระบบ ETL`
+        : `Official ${series.frequency} time series published by ${series.sourceName}. YoY % and period-over-period changes are calculated automatically during ETL refresh.`,
     businessImplication:
-      series.polarity === 'higher_better'
-        ? 'Sustained upward trends generally signal expanding demand or improving corporate operating conditions in this sector.'
-        : series.polarity === 'lower_better'
-          ? 'Lower or easing readings signal reduced cost, risk, or balance-sheet stress for Thai businesses.'
-          : 'Provides important macro and pricing context when interpreting corporate revenue and margin trends.',
+      lang === 'th'
+        ? series.polarity === 'higher_better'
+          ? 'แนวโน้มปรับตัวสูงขึ้นต่อเนื่องสะท้อนอุปสงค์ขยายตัวหรือภาวะดำเนินธุรกิจที่ดีขึ้นในภาคส่วนนี้'
+          : series.polarity === 'lower_better'
+            ? 'ระดับที่ลดลงหรือชะลอตัวสะท้อนต้นทุน ความเสี่ยง หรือแรงกดดันด้านงบดุลที่ผ่อนคลายลง'
+            : 'ให้ข้อมูลบริบทด้านมหภาคและราคาเพื่อประกอบการประเมินรายได้และอัตรากำไรธุรกิจ'
+        : series.polarity === 'higher_better'
+          ? 'Sustained upward trends generally signal expanding demand or improving corporate operating conditions in this sector.'
+          : series.polarity === 'lower_better'
+            ? 'Lower or easing readings signal reduced cost, risk, or balance-sheet stress for Thai businesses.'
+            : 'Provides important macro and pricing context when interpreting corporate revenue and margin trends.',
     seriesCode: series.id,
-    sourceName: series.sourceName,
+    sourceName: lang === 'th' ? localizeSourceName(series.sourceName) : series.sourceName,
     sourceUrl: link?.url,
     sourceLinkLabel: link?.label,
     sourceLinks: links,
-    frequency: series.frequency.charAt(0).toUpperCase() + series.frequency.slice(1),
-    origin: series.origin,
-    scoringRole: formatScoringRole(series.polarity, series.weight),
+    frequency: freqLabel,
+    origin: originLabel,
+    scoringRole: roleLabel,
   };
 }
 
@@ -1580,25 +1616,50 @@ export function getSpecialChartDetail(
     | 'wage_household_ses'
     | 'wage_education'
     | 'wage_occupation'
-    | 'wage_industry_compare'
+    | 'wage_industry_compare',
+  lang: Language = 'en'
 ): IndicatorDetail {
   const spec = DETAILS_BY_ID[id];
+  const th = lang === 'th' ? DETAILS_TH[id] : undefined;
+  const mergeTh = <T extends IndicatorDetail>(base: T): T =>
+    th
+      ? {
+          ...base,
+          title: th.title ?? base.title,
+          subtitle: th.subtitle ?? base.subtitle,
+          whatItMeasures: th.whatItMeasures,
+          calculationMethod: th.calculationMethod,
+          businessImplication: th.businessImplication,
+          keyThreshold: th.keyThreshold ?? base.keyThreshold,
+          specialNote: th.specialNote ?? base.specialNote,
+          sourceName: localizeSourceName(base.sourceName),
+          frequency: localizeFrequency(base.frequency, lang),
+          origin: localizeOrigin(base.origin, lang),
+        }
+      : base;
+
   if (id === 'sector_comparison') {
-    return {
+    return mergeTh({
       id,
       title: 'Cross-Industry Business Prospect Momentum',
       subtitle: 'Composite momentum ranking across all tracked Thailand economic sectors',
       ...spec,
-      sourceName: 'Derived from BOT, NSO, OIE, BIS, IMF & SET Data',
+      sourceName:
+        lang === 'th'
+          ? 'คำนวณจากข้อมูล ธปท., สสช., สศอ., BIS, IMF และ SET'
+          : 'Derived from BOT, NSO, OIE, BIS, IMF & SET Data',
       frequency: 'Updated on every ETL run',
       origin: 'Dashboard Composite',
-      scoringRole: 'Aggregates weighted YoY directional momentum across all tracked sectors',
+      scoringRole:
+        lang === 'th'
+          ? 'รวมคะแนนโมเมนตัม YoY ถ่วงน้ำหนักของทุกภาคธุรกิจที่ติดตาม'
+          : 'Aggregates weighted YoY directional momentum across all tracked sectors',
       sourceLinks: [],
-    };
+    });
   }
   if (id === 'wage_household_ses') {
     const links = resolveSourceLinks(id, spec.seriesCode, 'NSO Thailand', 'Local ETL');
-    return {
+    return mergeTh({
       id,
       title: 'Household Income & Regional Purchasing Power (NSO SES)',
       subtitle: 'Biennial Whole Kingdom income vs. expenditure (2015–2025) & regional averages',
@@ -1609,12 +1670,15 @@ export function getSpecialChartDetail(
       sourceLinks: links,
       frequency: 'Biennial (Odd Years)',
       origin: 'Local ETL',
-      scoringRole: 'Household income & regional purchasing-power perspective for Wages & Income',
-    };
+      scoringRole:
+        lang === 'th'
+          ? 'มุมมองรายได้ครัวเรือนและกำลังซื้อรายภูมิภาคในแท็บค่าจ้างและรายได้'
+          : 'Household income & regional purchasing-power perspective for Wages & Income',
+    });
   }
   if (id === 'wage_education') {
     const links = resolveSourceLinks(id, spec.seriesCode, 'Bank of Thailand / NSO', 'BOT Open API');
-    return {
+    return mergeTh({
       id,
       title: 'Average Monthly Wage by Education Level',
       subtitle: 'Quarterly NSO/BOT employee average wages across 9 educational attainment tiers',
@@ -1625,12 +1689,15 @@ export function getSpecialChartDetail(
       sourceLinks: links,
       frequency: 'Quarterly',
       origin: 'BOT Open API',
-      scoringRole: 'Skill-premium & talent-cost perspective inside Wages & Income',
-    };
+      scoringRole:
+        lang === 'th'
+          ? 'มุมมองส่วนต่างค่าจ้างตามระดับทักษะการศึกษาและต้นทุนบุคลากร'
+          : 'Skill-premium & talent-cost perspective inside Wages & Income',
+    });
   }
   if (id === 'wage_occupation') {
     const links = resolveSourceLinks(id, spec.seriesCode, 'Bank of Thailand / NSO', 'BOT Open API');
-    return {
+    return mergeTh({
       id,
       title: 'Average Monthly Wage by Occupation (EC_RL_018)',
       subtitle: 'Quarterly NSO/BOT employee wages across all 9 ISCO occupational categories',
@@ -1641,12 +1708,15 @@ export function getSpecialChartDetail(
       sourceLinks: links,
       frequency: 'Quarterly',
       origin: 'BOT Open API',
-      scoringRole: 'Role-based staffing & white-collar vs. frontline salary perspective',
-    };
+      scoringRole:
+        lang === 'th'
+          ? 'มุมมองโครงสร้างเงินเดือนแยกตามสายอาชีพ (ผู้บริหารเทียบพนักงานปฏิบัติการ)'
+          : 'Role-based staffing & white-collar vs. frontline salary perspective',
+    });
   }
   if (id === 'wage_industry_compare') {
     const links = resolveSourceLinks(id, spec.seriesCode, 'Bank of Thailand / NSO', 'BOT Open API');
-    return {
+    return mergeTh({
       id,
       title: 'Cross-Industry Wage & Labour-Cost Comparison',
       subtitle: '12 major Thai industries ranked by average monthly wage (All vs. Private) & latest LCI YoY',
@@ -1657,12 +1727,15 @@ export function getSpecialChartDetail(
       sourceLinks: links,
       frequency: 'Quarterly',
       origin: 'BOT Open API',
-      scoringRole: 'Cross-sector labour-cost and wage competitiveness benchmark',
-    };
+      scoringRole:
+        lang === 'th'
+          ? 'เกณฑ์เปรียบเทียบค่าจ้างและต้นทุนแรงงานข้ามอุตสาหกรรมหลักของไทย'
+          : 'Cross-sector labour-cost and wage competitiveness benchmark',
+    });
   }
   if (id === 'vital_births_deaths') {
     const links = resolveSourceLinks(id, spec.seriesCode, 'DOPA Civil Registry', 'Local ETL');
-    return {
+    return mergeTh({
       id,
       title: 'Thailand Registered Births & Deaths by Sex',
       subtitle: 'Annual live births & deaths by Male/Female and Natural Population Balance',
@@ -1673,12 +1746,15 @@ export function getSpecialChartDetail(
       sourceLinks: links,
       frequency: 'Annual',
       origin: 'Local ETL',
-      scoringRole: 'Structural demographic context tracking natural population growth/decline',
-    };
+      scoringRole:
+        lang === 'th'
+          ? 'บริบทโครงสร้างประชากรเพื่อติดตามการเพิ่ม/ลดตามธรรมชาติของประชากรไทย'
+          : 'Structural demographic context tracking natural population growth/decline',
+    });
   }
   if (id === 'vital_marriages_divorces') {
     const links = resolveSourceLinks(id, spec.seriesCode, 'DOPA Civil Registry', 'Local ETL');
-    return {
+    return mergeTh({
       id,
       title: 'Thailand Registered Marriages vs. Divorces',
       subtitle: 'Annual legal marriage & divorce registrations and Divorce-to-Marriage Ratio (%)',
@@ -1689,11 +1765,14 @@ export function getSpecialChartDetail(
       sourceLinks: links,
       frequency: 'Annual',
       origin: 'Local ETL',
-      scoringRole: 'Structural consumer-household formation context',
-    };
+      scoringRole:
+        lang === 'th'
+          ? 'บริบทเชิงโครงสร้างด้านการก่อตั้งครัวเรือนและพฤติกรรมผู้บริโภค'
+          : 'Structural consumer-household formation context',
+    });
   }
   const links = resolveSourceLinks(id, spec.seriesCode, 'World Bank WDI', 'Cloud API');
-  return {
+  return mergeTh({
     id,
     title: 'Thailand Population Pyramid (Sex & 5-Year Age Groups)',
     subtitle: 'Demographic distribution across 17 five-year age cohorts (2000–2025)',
@@ -1704,6 +1783,9 @@ export function getSpecialChartDetail(
     sourceLinks: links,
     frequency: 'Annual',
     origin: 'Cloud API',
-    scoringRole: 'Structural demographic context for long-term workforce & consumer planning',
-  };
+    scoringRole:
+      lang === 'th'
+        ? 'บริบทเชิงโครงสร้างประชากรสำหรับวางแผนกำลังแรงงานและตลาดผู้บริโภคระยะยาว'
+        : 'Structural demographic context for long-term workforce & consumer planning',
+  });
 }

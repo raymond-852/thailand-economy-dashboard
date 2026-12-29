@@ -23,8 +23,11 @@ import {
   formatUtcTimestamp,
   getStatusBadgeClasses,
   getStatusDotColor,
+  getStatusLabel,
 } from './utils/format';
 import { formatEventDateRange, getIndustryEvents } from './utils/events';
+import { useI18n } from './i18n/I18nContext';
+import { localizeDashboardData, localizeEvents } from './i18n/localize';
 import { IndustryIcon } from './components/IndustryIcon';
 import { ScorecardGrid } from './components/ScorecardGrid';
 import { SectorComparisonChart } from './components/SectorComparisonChart';
@@ -60,8 +63,9 @@ const VIEW_MODES: { id: ViewMode; label: string; shortLabel: string }[] = [
 ];
 
 export default function App() {
-  const [data, setData] = useState<DashboardPayload | null>(null);
-  const [events, setEvents] = useState<PolicyEvent[]>([]);
+  const { lang, setLang, t } = useI18n();
+  const [rawData, setRawData] = useState<DashboardPayload | null>(null);
+  const [rawEvents, setRawEvents] = useState<PolicyEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -87,10 +91,10 @@ export default function App() {
       ]);
       if (!dashResp.ok) throw new Error(`Failed to load dashboard data (${dashResp.status})`);
       const json: DashboardPayload = await dashResp.json();
-      setData(json);
+      setRawData(json);
       if (evResp && evResp.ok) {
         const evJson: PolicyEventsPayload = await evResp.json();
-        setEvents(evJson.events ?? []);
+        setRawEvents(evJson.events ?? []);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load dashboard dataset');
@@ -102,6 +106,9 @@ export default function App() {
   useEffect(() => {
     void loadData();
   }, []);
+
+  const data = useMemo(() => localizeDashboardData(rawData, lang), [rawData, lang]);
+  const events = useMemo(() => localizeEvents(rawEvents, lang), [rawEvents, lang]);
 
   const activeIndustry = useMemo(
     () => data?.industries.find((ind) => ind.id === activeTab) ?? null,
@@ -182,9 +189,7 @@ export default function App() {
       <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
         <div className="flex flex-col items-center gap-3 text-center">
           <RefreshCw className="h-8 w-8 animate-spin text-blue-600" />
-          <p className="text-sm font-semibold text-slate-700">
-            Loading Thailand Economy &amp; Industry Data...
-          </p>
+          <p className="text-sm font-semibold text-slate-700">{t.loadingText}</p>
         </div>
       </div>
     );
@@ -195,7 +200,7 @@ export default function App() {
       <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
         <div className="max-w-md rounded-2xl border border-rose-200 bg-white p-6 text-center shadow-sm">
           <AlertCircle className="mx-auto h-10 w-10 text-rose-500" />
-          <h1 className="mt-3 text-lg font-bold text-slate-900">Unable to Load Dashboard Data</h1>
+          <h1 className="mt-3 text-lg font-bold text-slate-900">{t.loadErrorTitle}</h1>
           <p className="mt-1 text-sm text-slate-600">{error ?? 'Missing public/data/dashboard.json'}</p>
           <button
             type="button"
@@ -203,7 +208,7 @@ export default function App() {
             className="mt-4 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
           >
             <RefreshCw className="h-4 w-4" />
-            Retry
+            {t.retry}
           </button>
         </div>
       </div>
@@ -216,52 +221,85 @@ export default function App() {
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
         <div className="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8">
           {/* Brand + Global Status Row */}
-          <div className="flex items-center justify-between gap-3 py-3 sm:py-3.5">
+          <div className="flex items-center justify-between gap-2 py-3 sm:gap-3 sm:py-3.5">
             <button
               type="button"
               onClick={() => handleSelectIndustry('overview')}
-              className="flex min-w-0 items-center gap-2.5 text-left focus:outline-none"
+              className="flex min-w-0 items-center gap-2 text-left focus:outline-none sm:gap-2.5"
             >
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-sm sm:h-10 sm:w-10">
                 <Activity className="h-5 w-5" />
               </div>
               <div className="min-w-0">
                 <h1 className="truncate text-sm font-extrabold tracking-tight text-slate-900 sm:text-lg">
-                  Thailand Economy Pulse
+                  {t.brandTitle}
                 </h1>
                 <p className="hidden text-xs text-slate-500 sm:block">
-                  Corporate Business Prospects across {data.meta.totalIndustries} Major Thai Sectors
+                  {t.brandSubtitle(data.meta.totalIndustries)}
                 </p>
               </div>
             </button>
 
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               {/* Overall pulse badge (clickable to open Overall Score Formula) */}
               <button
                 type="button"
                 onClick={() => setScoreModalTarget({ mode: 'overall' })}
                 className={`hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 md:inline-flex ${getStatusBadgeClasses(data.meta.overallStatus)}`}
-                title="Inspect overall business prospect score formula"
+                title={t.inspectScoreTitle(t.overallScoreTitle)}
               >
                 <span
                   className={`h-2 w-2 rounded-full ${getStatusDotColor(data.meta.overallStatus)}`}
                 />
                 <span>
-                  Overall: {data.meta.overallStatus} ({data.meta.overallScore > 0 ? '+' : ''}
+                  {t.overallPrefix}: {getStatusLabel(data.meta.overallStatus, lang)} (
+                  {data.meta.overallScore > 0 ? '+' : ''}
                   {data.meta.overallScore.toFixed(1)})
                 </span>
                 <Info className="h-3 w-3 opacity-70" />
               </button>
 
+              {/* Bilingual Language Switcher (EN | ไทย) */}
+              <div
+                className="inline-flex min-h-[38px] items-center rounded-xl border border-slate-200 bg-slate-100/90 p-0.5 shadow-2xs"
+                role="group"
+                aria-label="Language switcher"
+              >
+                <button
+                  type="button"
+                  onClick={() => setLang('en')}
+                  aria-pressed={lang === 'en'}
+                  className={`min-h-[32px] rounded-lg px-2 text-[11px] font-bold transition-all sm:px-2.5 sm:text-xs ${
+                    lang === 'en'
+                      ? 'bg-white text-slate-900 shadow-2xs'
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  EN
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLang('th')}
+                  aria-pressed={lang === 'th'}
+                  className={`min-h-[32px] rounded-lg px-2 text-[11px] font-bold transition-all sm:px-2.5 sm:text-xs ${
+                    lang === 'th'
+                      ? 'bg-white text-slate-900 shadow-2xs'
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  ไทย
+                </button>
+              </div>
+
               {/* Pipeline Status Button */}
               <button
                 type="button"
                 onClick={() => setPipelineOpen(true)}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs transition-colors hover:bg-slate-50 active:bg-slate-100"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs transition-colors hover:bg-slate-50 active:bg-slate-100 sm:px-3"
               >
                 <Database className="h-3.5 w-3.5 text-blue-600" />
-                <span>Data Pipeline</span>
-                <span className="hidden rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 sm:inline">
+                <span className="hidden xs:inline sm:inline">{t.dataPipeline}</span>
+                <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
                   {data.meta.totalSeries}
                 </span>
               </button>
@@ -283,7 +321,7 @@ export default function App() {
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
-              <span>Overview</span>
+              <span>{t.overviewTab}</span>
             </button>
 
             {data.industries.map((ind) => {
@@ -306,7 +344,7 @@ export default function App() {
                   {sc && !isActive && (
                     <span
                       className={`ml-0.5 h-1.5 w-1.5 rounded-full ${getStatusDotColor(sc.status)}`}
-                      title={sc.status}
+                      title={getStatusLabel(sc.status, lang)}
                     />
                   )}
                 </button>
@@ -323,7 +361,7 @@ export default function App() {
               }`}
             >
               <History className="h-3.5 w-3.5" />
-              <span>Update Log</span>
+              <span>{t.updateLogTab}</span>
               {latestUpdateCount > 0 && (
                 <span
                   className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
@@ -352,50 +390,48 @@ export default function App() {
                     type="button"
                     onClick={() => setScoreModalTarget({ mode: 'overall' })}
                     className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-blue-200 transition-colors hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-                    title="Inspect live overall outlook score formula across all sectors"
+                    title={t.inspectScoreTitle(t.overallScoreTitle)}
                   >
                     <span
                       className={`h-2 w-2 rounded-full ${getStatusDotColor(data.meta.overallStatus)}`}
                     />
                     <span>
-                      Thailand Corporate Outlook: {data.meta.overallStatus} (
+                      {t.heroBadgePrefix}: {getStatusLabel(data.meta.overallStatus, lang)} (
                       {data.meta.overallScore > 0 ? '+' : ''}
                       {data.meta.overallScore.toFixed(1)})
                     </span>
                     <Info className="h-3 w-3 opacity-80" />
                   </button>
                   <h2 className="mt-2.5 text-xl font-extrabold tracking-tight sm:text-2xl lg:text-3xl">
-                    Thailand Economy &amp; Industry Business Prospects
+                    {t.heroTitle}
                   </h2>
                   <p className="mt-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
-                    Tracking {data.meta.totalSeries} live official macro indicators (BIS, IMF, Bank of Thailand) and
-                    SET corporate sector baskets grouped across {data.meta.totalIndustries} core sectors. Automatically refreshed via GitHub Actions
-                    with local MacBook ETL support for bot-protected Thai portals.
+                    {t.heroDesc(data.meta.totalSeries, data.meta.totalIndustries)}
                   </p>
                 </div>
 
                 {/* Status Summary Tiles */}
                 <div className="grid grid-cols-3 gap-2.5 sm:gap-3 lg:w-[340px] lg:shrink-0">
                   <div className="rounded-xl bg-emerald-500/15 p-3 ring-1 ring-emerald-400/25">
-                    <div className="text-[11px] font-semibold text-emerald-200">Expanding</div>
+                    <div className="text-[11px] font-semibold text-emerald-200">{t.expanding}</div>
                     <div className="mt-1 text-2xl font-extrabold text-emerald-300">
                       {data.meta.statusCounts.expanding}
                     </div>
-                    <div className="text-[10px] text-emerald-200/70">industries</div>
+                    <div className="text-[10px] text-emerald-200/70">{t.industriesUnit}</div>
                   </div>
                   <div className="rounded-xl bg-amber-500/15 p-3 ring-1 ring-amber-400/25">
-                    <div className="text-[11px] font-semibold text-amber-200">Stable</div>
+                    <div className="text-[11px] font-semibold text-amber-200">{t.stable}</div>
                     <div className="mt-1 text-2xl font-extrabold text-amber-300">
                       {data.meta.statusCounts.stable}
                     </div>
-                    <div className="text-[10px] text-amber-200/70">industries</div>
+                    <div className="text-[10px] text-amber-200/70">{t.industriesUnit}</div>
                   </div>
                   <div className="rounded-xl bg-rose-500/15 p-3 ring-1 ring-rose-400/25">
-                    <div className="text-[11px] font-semibold text-rose-200">Contracting</div>
+                    <div className="text-[11px] font-semibold text-rose-200">{t.contracting}</div>
                     <div className="mt-1 text-2xl font-extrabold text-rose-300">
                       {data.meta.statusCounts.contracting}
                     </div>
-                    <div className="text-[10px] text-rose-200/70">industries</div>
+                    <div className="text-[10px] text-rose-200/70">{t.industriesUnit}</div>
                   </div>
                 </div>
               </div>
@@ -449,13 +485,13 @@ export default function App() {
                               })
                             }
                             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${getStatusBadgeClasses(activeScorecard.status)}`}
-                            title={`Inspect live score formula & component weights for ${activeIndustry.name}`}
+                            title={t.inspectScoreTitle(activeIndustry.name)}
                           >
                             <span
                               className={`h-1.5 w-1.5 rounded-full ${getStatusDotColor(activeScorecard.status)}`}
                             />
                             <span>
-                              {activeScorecard.status} (
+                              {getStatusLabel(activeScorecard.status, lang)} (
                               {activeScorecard.prospectScore > 0 ? '+' : ''}
                               {activeScorecard.prospectScore.toFixed(1)})
                             </span>
@@ -468,7 +504,7 @@ export default function App() {
                       </p>
                       {activeScorecard && (
                         <p className="mt-2 rounded-xl bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700">
-                          <span className="font-bold text-slate-900">Prospect Takeaway:</span>{' '}
+                          <span className="font-bold text-slate-900">{t.prospectTakeaway}</span>{' '}
                           {activeScorecard.takeaway}
                         </p>
                       )}
@@ -480,7 +516,7 @@ export default function App() {
                 <div className="mt-4 flex flex-col gap-2.5 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
                   {/* Timeframe Segmented Control */}
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-slate-500">Range:</span>
+                    <span className="text-xs font-semibold text-slate-500">{t.rangeLabel}</span>
                     <div className="inline-flex flex-1 rounded-xl bg-slate-100 p-1 sm:flex-initial">
                       {TIMEFRAMES.map((tf) => (
                         <button
@@ -493,7 +529,7 @@ export default function App() {
                               : 'text-slate-600 hover:text-slate-900'
                           }`}
                         >
-                          {tf.label}
+                          {tf.id === 'ALL' ? t.rangeAll : tf.label}
                         </button>
                       ))}
                     </div>
@@ -501,29 +537,39 @@ export default function App() {
 
                   {/* View Mode + Policy Events Toggle */}
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-semibold text-slate-500">View:</span>
+                    <span className="text-xs font-semibold text-slate-500">{t.viewLabel}</span>
                     <div className="inline-flex flex-1 rounded-xl bg-slate-100 p-1 sm:flex-initial">
-                      {VIEW_MODES.map((vm) => (
-                        <button
-                          key={vm.id}
-                          type="button"
-                          onClick={() => setViewMode(vm.id)}
-                          className={`min-h-[34px] flex-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-all sm:flex-initial sm:px-3 ${
-                            viewMode === vm.id
-                              ? 'bg-white text-slate-900 shadow-2xs'
-                              : 'text-slate-600 hover:text-slate-900'
-                          }`}
-                        >
-                          <span className="sm:hidden">{vm.shortLabel}</span>
-                          <span className="hidden sm:inline">{vm.label}</span>
-                        </button>
-                      ))}
+                      {VIEW_MODES.map((vm) => {
+                        const label =
+                          vm.id === 'value' ? t.viewLevel : vm.id === 'yoy' ? t.viewYoy : t.viewPop;
+                        const shortLabel =
+                          vm.id === 'value'
+                            ? t.viewLevelShort
+                            : vm.id === 'yoy'
+                              ? t.viewYoyShort
+                              : t.viewPopShort;
+                        return (
+                          <button
+                            key={vm.id}
+                            type="button"
+                            onClick={() => setViewMode(vm.id)}
+                            className={`min-h-[34px] flex-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-all sm:flex-initial sm:px-3 ${
+                              viewMode === vm.id
+                                ? 'bg-white text-slate-900 shadow-2xs'
+                                : 'text-slate-600 hover:text-slate-900'
+                            }`}
+                          >
+                            <span className="sm:hidden">{shortLabel}</span>
+                            <span className="hidden sm:inline">{label}</span>
+                          </button>
+                        );
+                      })}
                     </div>
 
                     {activeIndustry.id === 'wages_income' &&
                       data.wageAnalytics?.scopeLabels?.alternative && (
                         <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-semibold text-emerald-700">Scope:</span>
+                          <span className="text-xs font-semibold text-emerald-700">{t.scopeLabel}</span>
                           <div className="inline-flex rounded-xl bg-emerald-50 p-1 ring-1 ring-inset ring-emerald-200/80">
                             <button
                               type="button"
@@ -560,10 +606,10 @@ export default function App() {
                             ? 'border-amber-200 bg-amber-50 text-amber-800 shadow-2xs'
                             : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'
                         }`}
-                        title="Toggle Thailand government policy & shock highlights on charts"
+                        title={t.eventsToggleTitle}
                       >
                         <Flag className="h-3.5 w-3.5" />
-                        <span>Events: {showEvents ? 'ON' : 'OFF'}</span>
+                        <span>{showEvents ? t.eventsOn : t.eventsOff}</span>
                       </button>
                     )}
                   </div>
@@ -574,7 +620,7 @@ export default function App() {
                   <div className="mt-3 border-t border-slate-100 pt-3">
                     <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                       <Flag className="h-3 w-3 text-amber-500" />
-                      <span>Highlighted Policies &amp; Events (tap for business impact)</span>
+                      <span>{t.highlightedEventsEyebrow}</span>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {activeIndustryEvents.map((ev) => (
@@ -591,7 +637,7 @@ export default function App() {
                             #{ev.badgeIndex}
                           </span>
                           <span className="text-slate-900">{ev.shortLabel}</span>
-                          <span className="text-slate-400">({formatEventDateRange(ev)})</span>
+                          <span className="text-slate-400">({formatEventDateRange(ev, lang)})</span>
                         </button>
                       ))}
                     </div>
@@ -599,22 +645,23 @@ export default function App() {
                 )}
               </section>
 
-              {/* Optional Local ETL Connector Notice for this Industry (e.g. Restaurant Receipts on F&B) */}
+              {/* Optional Local ETL Connector Notice for this Industry */}
               {activeIndustryConnectors.length > 0 && (
                 <div className="flex flex-col gap-2.5 rounded-2xl border border-amber-200/80 bg-amber-50/70 p-3.5 text-xs text-amber-900 sm:flex-row sm:items-center sm:justify-between sm:px-4">
                   <div className="flex items-start gap-2.5">
                     <HardDrive className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
                     <div>
-                      <span className="font-bold">Optional Local / BOT Connector Available:</span>{' '}
-                      {activeIndustryConnectors.map((c) => c.title).join(', ')} — add{' '}
+                      <span className="font-bold">{t.localConnectorNotice}</span>{' '}
+                      {activeIndustryConnectors.map((c) => c.title).join(', ')} — {t.localConnectorMid}{' '}
                       <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-[11px]">
                         BOT_API_KEY
                       </code>{' '}
-                      or drop CSV in{' '}
+                      {t.localConnectorOrDrop}{' '}
                       <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-[11px]">
                         {activeIndustryConnectors[0].filename}
                       </code>{' '}
-                      and run <code className="font-mono text-[11px]">./scripts/run_local_etl.sh --push</code>.
+                      {t.localConnectorAndRun}{' '}
+                      <code className="font-mono text-[11px]">./scripts/run_local_etl.sh --push</code>.
                     </div>
                   </div>
                   <a
@@ -623,7 +670,7 @@ export default function App() {
                     rel="noreferrer"
                     className="inline-flex shrink-0 items-center gap-1 self-start rounded-lg bg-amber-100 px-2.5 py-1.5 font-semibold text-amber-900 hover:bg-amber-200 sm:self-center"
                   >
-                    Official Portal
+                    {t.officialPortal}
                     <ExternalLink className="h-3 w-3" />
                   </a>
                 </div>
@@ -637,7 +684,9 @@ export default function App() {
                 {activeIndustry.id === 'population_labor' && data.populationPyramid && (
                   <PopulationPyramidCard
                     pyramid={data.populationPyramid}
-                    onOpenDetail={() => setSelectedDetail(getSpecialChartDetail('population_pyramid'))}
+                    onOpenDetail={() =>
+                      setSelectedDetail(getSpecialChartDetail('population_pyramid', lang))
+                    }
                   />
                 )}
                 {activeIndustry.id === 'population_labor' && popTotalSeries && (
@@ -650,7 +699,7 @@ export default function App() {
                     events={activeIndustryEvents}
                     showEvents={showEvents}
                     onSelectEvent={setSelectedEvent}
-                    onOpenDetail={(s) => setSelectedDetail(getSeriesDetail(s))}
+                    onOpenDetail={(s) => setSelectedDetail(getSeriesDetail(s, lang))}
                     highlighted={highlightedSeriesId === popTotalSeries.id}
                     className="lg:col-span-2"
                   />
@@ -662,10 +711,10 @@ export default function App() {
                     showEvents={showEvents}
                     onSelectEvent={setSelectedEvent}
                     onOpenBirthsDeathsDetail={() =>
-                      setSelectedDetail(getSpecialChartDetail('vital_births_deaths'))
+                      setSelectedDetail(getSpecialChartDetail('vital_births_deaths', lang))
                     }
                     onOpenMarriagesDetail={() =>
-                      setSelectedDetail(getSpecialChartDetail('vital_marriages_divorces'))
+                      setSelectedDetail(getSpecialChartDetail('vital_marriages_divorces', lang))
                     }
                   />
                 )}
@@ -679,7 +728,7 @@ export default function App() {
                     events={activeIndustryEvents}
                     showEvents={showEvents}
                     onSelectEvent={setSelectedEvent}
-                    onOpenDetail={(s) => setSelectedDetail(getSeriesDetail(s))}
+                    onOpenDetail={(s) => setSelectedDetail(getSeriesDetail(s, lang))}
                     highlighted={highlightedSeriesId === series.id}
                     className={
                       series.id === 'wage_real_nominal_lci_q' ? 'lg:col-span-2' : ''
@@ -689,7 +738,9 @@ export default function App() {
                 {activeIndustry.id === 'wages_income' && data.wageAnalytics?.householdSes && (
                   <WageHouseholdCard
                     data={data.wageAnalytics.householdSes}
-                    onOpenDetail={() => setSelectedDetail(getSpecialChartDetail('wage_household_ses'))}
+                    onOpenDetail={() =>
+                      setSelectedDetail(getSpecialChartDetail('wage_household_ses', lang))
+                    }
                   />
                 )}
                 {activeIndustry.id === 'wages_income' && data.wageAnalytics?.industryEarnings && (
@@ -703,20 +754,24 @@ export default function App() {
                         : data.wageAnalytics.scopeLabels?.primary ?? 'All Employees'
                     }
                     onOpenDetail={() =>
-                      setSelectedDetail(getSpecialChartDetail('wage_industry_compare'))
+                      setSelectedDetail(getSpecialChartDetail('wage_industry_compare', lang))
                     }
                   />
                 )}
                 {activeIndustry.id === 'wages_income' && data.wageAnalytics?.occupationEarnings && (
                   <WageOccupationCard
                     data={data.wageAnalytics.occupationEarnings}
-                    onOpenDetail={() => setSelectedDetail(getSpecialChartDetail('wage_occupation'))}
+                    onOpenDetail={() =>
+                      setSelectedDetail(getSpecialChartDetail('wage_occupation', lang))
+                    }
                   />
                 )}
                 {activeIndustry.id === 'wages_income' && data.wageAnalytics?.educationEarnings && (
                   <WageEducationCard
                     data={data.wageAnalytics.educationEarnings}
-                    onOpenDetail={() => setSelectedDetail(getSpecialChartDetail('wage_education'))}
+                    onOpenDetail={() =>
+                      setSelectedDetail(getSpecialChartDetail('wage_education', lang))
+                    }
                   />
                 )}
               </section>
@@ -729,11 +784,10 @@ export default function App() {
       <footer className="mt-10 border-t border-slate-200/80 bg-white py-5 text-xs text-slate-500">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-2 px-3.5 sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <div>
-            Data updated: <strong className="text-slate-700">{formatUtcTimestamp(data.meta.generatedAt)}</strong>
+            {t.footerUpdated}{' '}
+            <strong className="text-slate-700">{formatUtcTimestamp(data.meta.generatedAt, lang)}</strong>
           </div>
-          <div>
-            Sources: BIS, IMF (IFS/CPI/BOP/WEO), Yahoo Finance (SET), &amp; optional Bank of Thailand / Local ETL.
-          </div>
+          <div>{t.footerSources}</div>
         </div>
       </footer>
 

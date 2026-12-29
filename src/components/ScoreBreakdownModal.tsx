@@ -8,12 +8,12 @@ import {
   X,
 } from 'lucide-react';
 import type { Scorecard, SeriesItem } from '../types';
-import { getStatusBadgeClasses, getStatusDotColor } from '../utils/format';
+import { getStatusBadgeClasses, getStatusDotColor, getStatusLabel } from '../utils/format';
 import {
   computeOverallScoreBreakdown,
   computeSectorScoreBreakdown,
-  WEIGHT_TIERS,
 } from '../utils/scoring';
+import { useI18n } from '../i18n/I18nContext';
 import { IndustryIcon } from './IndustryIcon';
 
 export type ScoreModalTarget =
@@ -46,6 +46,14 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
   onJumpToSeries,
   onSelectIndustry,
 }) => {
+  const { lang, t } = useI18n();
+  const localizeTier = (weight: number) => {
+    if (weight >= 1.4) return t.tierShort.primary;
+    if (weight >= 1.1) return t.tierShort.core;
+    if (weight >= 0.9) return t.tierShort.secondary;
+    if (weight > 0) return t.tierShort.structural;
+    return t.tierShort.neutral;
+  };
   useEffect(() => {
     if (!target) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -120,12 +128,12 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
                   className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700 transition-colors hover:bg-slate-200"
                 >
                   <ArrowLeft className="h-3 w-3" />
-                  <span>All Sectors</span>
+                  <span>{t.allSectorsBack}</span>
                 </button>
               )}
               <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700">
                 <Calculator className="h-3 w-3" />
-                <span>{isSector ? 'Sector Score & Weight Breakdown' : 'Overall Outlook Formula'}</span>
+                <span>{isSector ? t.sectorBreakdownBadge : t.overallFormulaBadge}</span>
               </span>
             </div>
 
@@ -142,7 +150,7 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
                 id="score-breakdown-title"
                 className="text-base font-extrabold leading-snug text-slate-900 sm:text-lg"
               >
-                {isSector ? activeScorecard.name : 'Thailand Overall Business Prospect Score'}
+                {isSector ? activeScorecard.name : t.overallScoreTitle}
               </h2>
               {isSector ? (
                 <span
@@ -151,7 +159,7 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${getStatusDotColor(activeScorecard.status)}`}
                   />
-                  {activeScorecard.status} ({fmtSigned(activeScorecard.prospectScore, 2)})
+                  {getStatusLabel(activeScorecard.status, lang)} ({fmtSigned(activeScorecard.prospectScore, 2)})
                 </span>
               ) : overallBreakdown ? (
                 <span
@@ -160,14 +168,14 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${getStatusDotColor(overallBreakdown.status)}`}
                   />
-                  {overallBreakdown.status} ({fmtSigned(overallBreakdown.overallScore, 2)})
+                  {getStatusLabel(overallBreakdown.status, lang)} ({fmtSigned(overallBreakdown.overallScore, 2)})
                 </span>
               ) : null}
             </div>
             <p className="mt-1 text-xs text-slate-500">
               {isSector
-                ? 'Live weighted average of latest actual YoY directional signals (clamped to ±25). Tap any indicator row to jump straight to its chart.'
-                : `Unweighted average across all ${overallBreakdown?.sectorCount ?? scorecards.length} tracked sectors. Tap any sector row to inspect its component weights & substituted math.`}
+                ? t.sectorBreakdownSub
+                : t.overallBreakdownSub(overallBreakdown?.sectorCount ?? scorecards.length)}
             </p>
           </div>
 
@@ -175,7 +183,7 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
             type="button"
             onClick={onClose}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition-colors hover:bg-slate-200"
-            aria-label="Close score breakdown"
+            aria-label={t.close}
           >
             <X className="h-4 w-4" />
           </button>
@@ -189,13 +197,13 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
               <section className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-3.5 sm:p-4">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-900">
                   <Calculator className="h-4 w-4 text-indigo-600" />
-                  <span>Exact Live Formula</span>
+                  <span>{t.exactLiveFormula}</span>
                 </div>
                 <div className="mt-2 overflow-x-auto rounded-lg border border-indigo-100 bg-white px-3 py-2 font-mono text-[11px] font-semibold text-indigo-950 sm:text-xs">
                   Score = Σ (clamp(dᵢ × mᵢ, −25, +25) × wᵢ) ÷ Σ wᵢ
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-700">
-                  <span className="font-semibold text-slate-500">Live Substitution:</span>
+                  <span className="font-semibold text-slate-500">{t.liveSubstitution}</span>
                   <span className="rounded-lg bg-white px-2.5 py-1 font-mono font-bold text-slate-900 ring-1 ring-indigo-200/80">
                     {fmtSigned(sectorBreakdown.weightedSum, 2)} ÷ {sectorBreakdown.totalWeight.toFixed(1)} ={' '}
                     <span
@@ -211,8 +219,10 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
                     </span>
                   </span>
                   <span className="text-[11px] text-slate-500">
-                    ({sectorBreakdown.scoredItems.length} scored components ·{' '}
-                    {sectorBreakdown.neutralItems.length} neutral/excluded)
+                    {t.scoredNeutralSummary(
+                      sectorBreakdown.scoredItems.length,
+                      sectorBreakdown.neutralItems.length
+                    )}
                   </span>
                 </div>
               </section>
@@ -222,10 +232,10 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
                 <div className="mb-2 flex items-center justify-between">
                   <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700">
                     <Layers className="h-3.5 w-3.5 text-blue-600" />
-                    <span>Scored Components (Sorted by Weighted Impact)</span>
+                    <span>{t.scoredComponentsHeading}</span>
                   </div>
                   <span className="hidden text-[11px] text-slate-400 sm:inline">
-                    Click a row to jump to its chart
+                    {t.clickRowToJump}
                   </span>
                 </div>
 
@@ -233,13 +243,13 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
                   <table className="min-w-[640px] w-full text-left text-xs">
                     <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                       <tr>
-                        <th className="px-3 py-2.5">Indicator Component</th>
-                        <th className="px-2.5 py-2.5">Period</th>
-                        <th className="px-2.5 py-2.5 text-right">Raw YoY</th>
-                        <th className="px-2.5 py-2.5 text-center">Polarity</th>
-                        <th className="px-2.5 py-2.5 text-right">Clamped</th>
-                        <th className="px-2.5 py-2.5 text-right">Weight</th>
-                        <th className="px-3 py-2.5 text-right">Contrib.</th>
+                        <th className="px-3 py-2.5">{t.colIndicatorComponent}</th>
+                        <th className="px-2.5 py-2.5">{t.colPeriod}</th>
+                        <th className="px-2.5 py-2.5 text-right">{t.colRawYoy}</th>
+                        <th className="px-2.5 py-2.5 text-center">{t.colPolarity}</th>
+                        <th className="px-2.5 py-2.5 text-right">{t.colClamped}</th>
+                        <th className="px-2.5 py-2.5 text-right">{t.colWeight}</th>
+                        <th className="px-3 py-2.5 text-right">{t.colContrib}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 bg-white">
@@ -251,7 +261,7 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
                             key={item.series.id}
                             onClick={() => handleRowJump(item.series.industry, item.series.id)}
                             className="cursor-pointer transition-colors hover:bg-blue-50/50"
-                            title={`Jump to ${item.series.title}`}
+                            title={item.series.title}
                           >
                             <td className="px-3 py-2.5">
                               <div className="flex items-center gap-1.5 font-semibold text-slate-900">
@@ -259,7 +269,7 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
                                 <ArrowUpRight className="h-3 w-3 shrink-0 text-slate-400" />
                               </div>
                               <div className="text-[10px] font-medium text-slate-400">
-                                {item.weightTier}
+                                {localizeTier(item.weight)}
                               </div>
                             </td>
                             <td className="whitespace-nowrap px-2.5 py-2.5 font-mono text-[11px] text-slate-600">
@@ -278,8 +288,8 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
                                 }`}
                                 title={
                                   item.polaritySign === 1
-                                    ? 'Higher is better (+1)'
-                                    : 'Lower is better (−1 inverted)'
+                                    ? t.polarityHigherTitle
+                                    : t.polarityLowerTitle
                                 }
                               >
                                 {item.polaritySign === 1 ? '+1' : '−1'}
@@ -290,9 +300,9 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
                               {item.wasClamped && (
                                 <span
                                   className="ml-1 inline-flex rounded bg-amber-100 px-1 py-0.5 text-[9px] font-bold uppercase text-amber-800"
-                                  title={`Raw directional signal ${fmtSigned(item.signedValue, 2)} capped at ±25`}
+                                  title={`${fmtSigned(item.signedValue, 2)} → ±25`}
                                 >
-                                  cap
+                                  {t.capBadge}
                                 </span>
                               )}
                             </td>
@@ -313,7 +323,7 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
                     <tfoot className="border-t-2 border-slate-200 bg-slate-50 font-semibold text-slate-900">
                       <tr>
                         <td className="px-3 py-2.5" colSpan={5}>
-                          Total ({sectorBreakdown.scoredItems.length} scored components)
+                          {t.totalScoredFooter(sectorBreakdown.scoredItems.length)}
                         </td>
                         <td className="whitespace-nowrap px-2.5 py-2.5 text-right font-mono">
                           Σw = {sectorBreakdown.totalWeight.toFixed(1)}
@@ -335,11 +345,9 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
               {sectorBreakdown.neutralItems.length > 0 && (
                 <section className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
                   <div className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                    Excluded Neutral / Context Indicators ({sectorBreakdown.neutralItems.length})
+                    {t.excludedNeutralHeading(sectorBreakdown.neutralItems.length)}
                   </div>
-                  <p className="mt-0.5 text-[11px] text-slate-500">
-                    Displayed on this sector tab for context (weight 0.0 / neutral polarity) without shifting the score.
-                  </p>
+                  <p className="mt-0.5 text-[11px] text-slate-500">{t.excludedNeutralSub}</p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {sectorBreakdown.neutralItems.map((s) => (
                       <button
@@ -362,13 +370,13 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
               <section className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-3.5 sm:p-4">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-900">
                   <Calculator className="h-4 w-4 text-indigo-600" />
-                  <span>Overall Composite Formula</span>
+                  <span>{t.overallCompositeFormula}</span>
                 </div>
                 <div className="mt-2 overflow-x-auto rounded-lg border border-indigo-100 bg-white px-3 py-2 font-mono text-[11px] font-semibold text-indigo-950 sm:text-xs">
-                  Overall Score = (Σ Sector Scores) ÷ N Sectors
+                  Overall Score = (Σ Sector Scores) ÷ N
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-700">
-                  <span className="font-semibold text-slate-500">Live Substitution:</span>
+                  <span className="font-semibold text-slate-500">{t.liveSubstitution}</span>
                   <span className="rounded-lg bg-white px-2.5 py-1 font-mono font-bold text-slate-900 ring-1 ring-indigo-200/80">
                     {fmtSigned(overallBreakdown.scoreSum, 2)} ÷ {overallBreakdown.sectorCount} ={' '}
                     <span
@@ -391,19 +399,19 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
                 <div className="mb-2 flex items-center justify-between">
                   <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700">
                     <Layers className="h-3.5 w-3.5 text-blue-600" />
-                    <span>All {overallBreakdown.sectorCount} Tracked Sectors (Click to Inspect Formula)</span>
+                    <span>{t.allTrackedSectorsHeading(overallBreakdown.sectorCount)}</span>
                   </div>
                 </div>
                 <div className="overflow-x-auto rounded-xl border border-slate-200/90">
                   <table className="min-w-[540px] w-full text-left text-xs">
                     <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                       <tr>
-                        <th className="px-3 py-2.5">Sector</th>
-                        <th className="px-2.5 py-2.5">Status</th>
-                        <th className="px-2.5 py-2.5 text-right">Scored</th>
-                        <th className="px-2.5 py-2.5 text-right">Total Weight</th>
-                        <th className="px-2.5 py-2.5 text-right">Sector Score</th>
-                        <th className="px-3 py-2.5 text-right">Action</th>
+                        <th className="px-3 py-2.5">{t.colSector}</th>
+                        <th className="px-2.5 py-2.5">{t.colStatus}</th>
+                        <th className="px-2.5 py-2.5 text-right">{t.colScored}</th>
+                        <th className="px-2.5 py-2.5 text-right">{t.colTotalWeight}</th>
+                        <th className="px-2.5 py-2.5 text-right">{t.colSectorScore}</th>
+                        <th className="px-3 py-2.5 text-right">{t.colAction}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 bg-white">
@@ -437,7 +445,7 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
                               <span
                                 className={`h-1.5 w-1.5 rounded-full ${getStatusDotColor(sc.status)}`}
                               />
-                              {sc.status}
+                              {getStatusLabel(sc.status, lang)}
                             </span>
                           </td>
                           <td className="whitespace-nowrap px-2.5 py-2.5 text-right font-mono text-slate-600">
@@ -458,7 +466,7 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
                             {fmtSigned(sc.prospectScore, 2)}
                           </td>
                           <td className="whitespace-nowrap px-3 py-2.5 text-right font-semibold text-blue-600">
-                            Inspect →
+                            {t.inspectAction}
                           </td>
                         </tr>
                       ))}
@@ -466,8 +474,10 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
                     <tfoot className="border-t-2 border-slate-200 bg-slate-50 font-semibold text-slate-900">
                       <tr>
                         <td className="px-3 py-2.5" colSpan={4}>
-                          Average across {overallBreakdown.sectorCount} Sectors (Sum:{' '}
-                          {fmtSigned(overallBreakdown.scoreSum, 2)})
+                          {t.avgAcrossSectors(
+                            overallBreakdown.sectorCount,
+                            fmtSigned(overallBreakdown.scoreSum, 2)
+                          )}
                         </td>
                         <td className="whitespace-nowrap px-2.5 py-2.5 text-right font-mono font-extrabold text-slate-900">
                           {fmtSigned(overallBreakdown.overallScore, 2)}
@@ -486,22 +496,22 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700">
                 <Scale className="h-3.5 w-3.5 text-slate-500" />
-                <span>5-Tier Weighting Rubric &amp; Status Thresholds</span>
+                <span>{t.rubricHeading}</span>
               </div>
               <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
                 <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-emerald-700 ring-1 ring-emerald-200/70">
-                  ≥ +2.0 Expanding
+                  {t.thresholdExpanding}
                 </span>
                 <span className="rounded-md bg-amber-50 px-2 py-0.5 text-amber-700 ring-1 ring-amber-200/70">
-                  −2.0 to +2.0 Stable
+                  {t.thresholdStable}
                 </span>
                 <span className="rounded-md bg-rose-50 px-2 py-0.5 text-rose-700 ring-1 ring-rose-200/70">
-                  ≤ −2.0 Contracting
+                  {t.thresholdContracting}
                 </span>
               </div>
             </div>
             <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {WEIGHT_TIERS.map((tier) => (
+              {t.weightTiers.map((tier) => (
                 <div
                   key={tier.range}
                   className="rounded-lg bg-slate-50/90 px-3 py-2 ring-1 ring-slate-200/60"
@@ -527,20 +537,18 @@ export const ScoreBreakdownModal: React.FC<ScoreBreakdownModalProps> = ({
               onClick={() => handleExploreSector(activeScorecard.industryId)}
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
             >
-              <span>Open {activeScorecard.shortName} Tab</span>
+              <span>{t.openSectorTab(activeScorecard.shortName)}</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </button>
           ) : (
-            <span className="text-[11px] text-slate-500">
-              Weights defined in <code className="font-mono">etl/config.py</code> · Zero estimates
-            </span>
+            <span className="text-[11px] text-slate-500">{t.weightsFooterNote}</span>
           )}
           <button
             type="button"
             onClick={onClose}
             className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800"
           >
-            Done
+            {t.done}
           </button>
         </div>
       </div>

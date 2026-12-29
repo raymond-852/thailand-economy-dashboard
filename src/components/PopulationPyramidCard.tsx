@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as echarts from 'echarts';
 import { Cloud, GitCompareArrows, Info, Maximize2 } from 'lucide-react';
 import type { PopulationPyramidData, PyramidYearSnapshot } from '../types';
+import { useI18n, type Language } from '../i18n/I18nContext';
+import { localizeOrigin, type UiText } from '../i18n/ui';
 import { downloadChartPng, downloadCsv } from '../utils/export';
 import { ChartModalShell } from './ChartModalShell';
 
@@ -22,6 +24,8 @@ function buildPyramidOption(params: {
   isCompact: boolean;
   fixedBoundM: number;
   fixedBoundPct: number;
+  lang: Language;
+  t: UiText;
 }): echarts.EChartsOption {
   const {
     snapshot,
@@ -33,7 +37,13 @@ function buildPyramidOption(params: {
     isCompact,
     fixedBoundM,
     fixedBoundPct,
+    lang,
+    t,
   } = params;
+
+  const mUnit = lang === 'th' ? ' ล้าน' : 'M';
+  const mShort = lang === 'th' ? 'ช' : 'M';
+  const fShort = lang === 'th' ? 'ญ' : 'F';
 
   const ageLabels = snapshot.brackets.map((b) => b.ageGroup);
   const maleVals = snapshot.brackets.map((b) => (unit === 'millions' ? -b.maleM : -b.malePct));
@@ -53,7 +63,7 @@ function buildPyramidOption(params: {
 
   const seriesList: echarts.SeriesOption[] = [
     {
-      name: `Male (${selectedYear})`,
+      name: `${t.maleLabel} (${selectedYear})`,
       type: 'bar',
       stack: 'current',
       barMaxWidth: isCompact ? 12 : 16,
@@ -64,7 +74,7 @@ function buildPyramidOption(params: {
       data: maleVals,
     },
     {
-      name: `Female (${selectedYear})`,
+      name: `${t.femaleLabel} (${selectedYear})`,
       type: 'bar',
       stack: 'current',
       barMaxWidth: isCompact ? 12 : 16,
@@ -79,7 +89,7 @@ function buildPyramidOption(params: {
   if (showCompare) {
     seriesList.push(
       {
-        name: `Male (${baselineYear})`,
+        name: `${t.maleLabel} (${baselineYear})`,
         type: 'line',
         symbol: 'none',
         smooth: 0.25,
@@ -92,7 +102,7 @@ function buildPyramidOption(params: {
         z: 5,
       },
       {
-        name: `Female (${baselineYear})`,
+        name: `${t.femaleLabel} (${baselineYear})`,
         type: 'line',
         symbol: 'none',
         smooth: 0.25,
@@ -139,13 +149,13 @@ function buildPyramidOption(params: {
         const totPct = (b.malePct + b.femalePct).toFixed(1);
         const baseB = showCompare ? baseSnap!.brackets[first.dataIndex] : null;
         const compareLine = baseB
-          ? `<div style="margin-top:4px;padding-top:4px;border-top:1px solid rgba(148,163,184,0.25);color:#cbd5e1;font-size:11px">${baselineYear}: M ${baseB.maleM.toFixed(2)}M (${baseB.malePct}%) · F ${baseB.femaleM.toFixed(2)}M (${baseB.femalePct}%)</div>`
+          ? `<div style="margin-top:4px;padding-top:4px;border-top:1px solid rgba(148,163,184,0.25);color:#cbd5e1;font-size:11px">${baselineYear}: ${mShort} ${baseB.maleM.toFixed(2)}${mUnit} (${baseB.malePct}%) · ${fShort} ${baseB.femaleM.toFixed(2)}${mUnit} (${baseB.femalePct}%)</div>`
           : '';
         return [
-          `<div style="font-weight:700;margin-bottom:4px">Age ${b.ageGroup} (${selectedYear})</div>`,
-          `<div style="display:flex;justify-content:space-between;gap:14px"><span style="color:#60a5fa">Male:</span><strong>${b.maleM.toFixed(2)}M (${b.malePct}%)</strong></div>`,
-          `<div style="display:flex;justify-content:space-between;gap:14px"><span style="color:#fb7185">Female:</span><strong>${b.femaleM.toFixed(2)}M (${b.femalePct}%)</strong></div>`,
-          `<div style="display:flex;justify-content:space-between;gap:14px;margin-top:2px"><span>Group Total:</span><strong>${totBracket}M (${totPct}%)</strong></div>`,
+          `<div style="font-weight:700;margin-bottom:4px">${t.ageGroupPrefix} ${b.ageGroup} (${selectedYear})</div>`,
+          `<div style="display:flex;justify-content:space-between;gap:14px"><span style="color:#60a5fa">${t.maleLabel}:</span><strong>${b.maleM.toFixed(2)}${mUnit} (${b.malePct}%)</strong></div>`,
+          `<div style="display:flex;justify-content:space-between;gap:14px"><span style="color:#fb7185">${t.femaleLabel}:</span><strong>${b.femaleM.toFixed(2)}${mUnit} (${b.femalePct}%)</strong></div>`,
+          `<div style="display:flex;justify-content:space-between;gap:14px;margin-top:2px"><span>${t.totalPopLabel}:</span><strong>${totBracket}${mUnit} (${totPct}%)</strong></div>`,
           compareLine,
         ].join('');
       },
@@ -161,7 +171,7 @@ function buildPyramidOption(params: {
         fontSize: isCompact ? 10 : 11,
         formatter: (v: number) => {
           const abs = Math.abs(v);
-          return unit === 'millions' ? `${abs.toFixed(abs % 1 === 0 ? 0 : 1)}M` : `${abs}%`;
+          return unit === 'millions' ? `${abs.toFixed(abs % 1 === 0 ? 0 : 1)}${lang === 'th' ? ' ล.' : 'M'}` : `${abs}%`;
         },
       },
     },
@@ -184,6 +194,9 @@ export const PopulationPyramidCard: React.FC<PopulationPyramidCardProps> = ({
   pyramid,
   onOpenDetail,
 }) => {
+  const { lang, t } = useI18n();
+  const mUnit = lang === 'th' ? ' ล้าน' : 'M';
+  const structuralLabel = lang === 'th' ? 'โครงสร้างรายปี' : 'Annual Structural';
   const [selectedYear, setSelectedYear] = useState<string>(pyramid.latestYear);
   const [unit, setUnit] = useState<PyramidUnit>('millions');
   const [compareBaseline, setCompareBaseline] = useState<boolean>(true);
@@ -265,10 +278,12 @@ export const PopulationPyramidCard: React.FC<PopulationPyramidCardProps> = ({
         isCompact,
         fixedBoundM,
         fixedBoundPct,
+        lang,
+        t,
       }),
       true
     );
-  }, [snapshot, baseSnap, selectedYear, baselineYear, unit, compareBaseline, isCompact, fixedBoundM, fixedBoundPct]);
+  }, [snapshot, baseSnap, selectedYear, baselineYear, unit, compareBaseline, isCompact, fixedBoundM, fixedBoundPct, lang, t]);
 
   // Enlarged Modal ECharts lifecycle
   useEffect(() => {
@@ -309,10 +324,12 @@ export const PopulationPyramidCard: React.FC<PopulationPyramidCardProps> = ({
         isCompact: modalCompact,
         fixedBoundM,
         fixedBoundPct,
+        lang,
+        t,
       }),
       true
     );
-  }, [expanded, modalSnapshot, baseSnap, modalYear, baselineYear, modalUnit, modalCompare, modalCompact, fixedBoundM, fixedBoundPct]);
+  }, [expanded, modalSnapshot, baseSnap, modalYear, baselineYear, modalUnit, modalCompare, modalCompact, fixedBoundM, fixedBoundPct, lang, t]);
 
   if (!snapshot) return null;
 
@@ -357,15 +374,15 @@ export const PopulationPyramidCard: React.FC<PopulationPyramidCardProps> = ({
               type="button"
               onClick={onOpenDetail}
               className="group/title inline-flex min-h-[32px] max-w-full items-center gap-1.5 rounded-lg text-left transition-colors hover:text-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-              title="Click for calculation method, business implication & data notes"
+              title={t.methodologyTooltip}
             >
               <h3 className="text-base font-bold text-slate-900 underline-offset-2 group-hover/title:text-blue-600 group-hover/title:underline sm:text-lg">
-                Thailand Population Pyramid by Sex &amp; 5-Year Age Group ({selectedYear})
+                {t.pyramidTitle(selectedYear)}
               </h3>
               <Info className="h-4 w-4 shrink-0 text-slate-400 transition-colors group-hover/title:text-blue-600" />
             </button>
             <p className="mt-0.5 text-xs text-slate-500">
-              Visualizes Thailand&apos;s aging consumer &amp; labor bulge across 17 five-year age brackets. Switch years to compare demographic shifts.
+              {t.pyramidSubtitle}
             </p>
           </div>
 
@@ -381,7 +398,7 @@ export const PopulationPyramidCard: React.FC<PopulationPyramidCardProps> = ({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Millions
+                {t.unitMillions}
               </button>
               <button
                 type="button"
@@ -392,7 +409,7 @@ export const PopulationPyramidCard: React.FC<PopulationPyramidCardProps> = ({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                % Share
+                {t.unitPercent}
               </button>
             </div>
 
@@ -407,7 +424,7 @@ export const PopulationPyramidCard: React.FC<PopulationPyramidCardProps> = ({
                 }`}
               >
                 <GitCompareArrows className="h-3.5 w-3.5" />
-                <span>Overlay {baselineYear}</span>
+                <span>{t.overlayBtn(baselineYear)}</span>
               </button>
             )}
 
@@ -415,8 +432,8 @@ export const PopulationPyramidCard: React.FC<PopulationPyramidCardProps> = ({
               type="button"
               onClick={openExpanded}
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-500 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-              aria-label="Enlarge Thailand Population Pyramid"
-              title="Enlarge chart"
+              aria-label={t.enlargeChart}
+              title={t.enlargeChart}
             >
               <Maximize2 className="h-3.5 w-3.5" />
             </button>
@@ -425,7 +442,7 @@ export const PopulationPyramidCard: React.FC<PopulationPyramidCardProps> = ({
 
         {/* Interactive Year Selector Pills */}
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-xs font-semibold text-slate-500">Year:</span>
+          <span className="mr-1 text-xs font-semibold text-slate-500">{t.snapshotYearLabel}</span>
           {pyramid.years.map((yr) => (
             <button
               key={yr}
@@ -445,29 +462,29 @@ export const PopulationPyramidCard: React.FC<PopulationPyramidCardProps> = ({
         {/* Dynamic Demographic KPI Summary Strip */}
         <div className="mt-3.5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
           <div className="rounded-xl bg-blue-50/70 px-3 py-2">
-            <div className="text-[11px] font-medium text-blue-700">Male ({selectedYear})</div>
+            <div className="text-[11px] font-medium text-blue-700">{t.maleLabel} ({selectedYear})</div>
             <div className="text-sm font-extrabold text-blue-950">
-              {snapshot.maleTotalM.toFixed(2)}M{' '}
+              {snapshot.maleTotalM.toFixed(2)}{mUnit}{' '}
               <span className="text-xs font-semibold text-blue-600">({snapshot.maleSharePct}%)</span>
             </div>
           </div>
           <div className="rounded-xl bg-rose-50/70 px-3 py-2">
-            <div className="text-[11px] font-medium text-rose-700">Female ({selectedYear})</div>
+            <div className="text-[11px] font-medium text-rose-700">{t.femaleLabel} ({selectedYear})</div>
             <div className="text-sm font-extrabold text-rose-950">
-              {snapshot.femaleTotalM.toFixed(2)}M{' '}
+              {snapshot.femaleTotalM.toFixed(2)}{mUnit}{' '}
               <span className="text-xs font-semibold text-rose-600">({snapshot.femaleSharePct}%)</span>
             </div>
           </div>
           <div className="rounded-xl bg-slate-50 px-3 py-2">
-            <div className="text-[11px] font-medium text-slate-500">Youth (0–14)</div>
+            <div className="text-[11px] font-medium text-slate-500">{t.youthLabel}</div>
             <div className="text-sm font-extrabold text-slate-900">{snapshot.youthPct}%</div>
           </div>
           <div className="rounded-xl bg-teal-50/70 px-3 py-2">
-            <div className="text-[11px] font-medium text-teal-700">Working-Age (15–64)</div>
+            <div className="text-[11px] font-medium text-teal-700">{t.workingAgeLabel}</div>
             <div className="text-sm font-extrabold text-teal-950">{snapshot.workingAgePct}%</div>
           </div>
           <div className="col-span-2 rounded-xl bg-amber-50/80 px-3 py-2 sm:col-span-1">
-            <div className="text-[11px] font-medium text-amber-800">Seniors (65+)</div>
+            <div className="text-[11px] font-medium text-amber-800">{t.seniorsLabel}</div>
             <div className="text-sm font-extrabold text-amber-950">{snapshot.seniorPct}%</div>
           </div>
         </div>
@@ -477,7 +494,7 @@ export const PopulationPyramidCard: React.FC<PopulationPyramidCardProps> = ({
           ref={containerRef}
           className="mt-3 h-[360px] w-full sm:h-[420px]"
           role="img"
-          aria-label={`Thailand population pyramid for ${selectedYear}`}
+          aria-label={t.pyramidTitle(selectedYear)}
         />
 
         {/* Footer */}
@@ -485,16 +502,16 @@ export const PopulationPyramidCard: React.FC<PopulationPyramidCardProps> = ({
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1 font-medium text-slate-600">
               <Cloud className="h-3 w-3 text-slate-400" />
-              {pyramid.origin}
+              {localizeOrigin(pyramid.origin, lang)}
             </span>
             <span className="text-slate-300">•</span>
             <span>{pyramid.sourceName}</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="font-medium text-slate-600">Latest: {pyramid.latestYear}</span>
+            <span className="font-medium text-slate-600">{t.latestPrefix} {pyramid.latestYear}</span>
             <span className="inline-flex items-center gap-1 font-semibold text-indigo-700">
               <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" />
-              Annual Structural
+              {structuralLabel}
             </span>
           </div>
         </div>
@@ -504,8 +521,8 @@ export const PopulationPyramidCard: React.FC<PopulationPyramidCardProps> = ({
       {modalSnapshot && (
         <ChartModalShell
           open={expanded}
-          title={`Thailand Population Pyramid by Sex & 5-Year Age Group (${modalYear})`}
-          subtitle="Visualizes Thailand's aging consumer & labor bulge across 17 five-year age brackets. Switch years to compare demographic shifts."
+          title={t.pyramidTitle(modalYear)}
+          subtitle={t.pyramidSubtitle}
           onClose={() => setExpanded(false)}
           onOpenMethodology={onOpenDetail}
           onDownloadPng={() =>
@@ -516,7 +533,7 @@ export const PopulationPyramidCard: React.FC<PopulationPyramidCardProps> = ({
           {/* Independent Modal Controls */}
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 text-xs font-semibold text-slate-500">Year:</span>
+              <span className="mr-1 text-xs font-semibold text-slate-500">{t.snapshotYearLabel}</span>
               {pyramid.years.map((yr) => (
                 <button
                   key={yr}
@@ -544,7 +561,7 @@ export const PopulationPyramidCard: React.FC<PopulationPyramidCardProps> = ({
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Millions
+                  {t.unitMillions}
                 </button>
                 <button
                   type="button"
@@ -555,7 +572,7 @@ export const PopulationPyramidCard: React.FC<PopulationPyramidCardProps> = ({
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  % Share
+                  {t.unitPercent}
                 </button>
               </div>
 
@@ -570,7 +587,7 @@ export const PopulationPyramidCard: React.FC<PopulationPyramidCardProps> = ({
                   }`}
                 >
                   <GitCompareArrows className="h-3.5 w-3.5" />
-                  <span>Overlay {baselineYear}</span>
+                  <span>{t.overlayBtn(baselineYear)}</span>
                 </button>
               )}
             </div>
@@ -579,35 +596,35 @@ export const PopulationPyramidCard: React.FC<PopulationPyramidCardProps> = ({
           {/* 5 Demographic Summary Mini-Cards */}
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
             <div className="rounded-xl bg-blue-50/70 px-3 py-2">
-              <div className="text-[11px] font-medium text-blue-700">Male ({modalYear})</div>
+              <div className="text-[11px] font-medium text-blue-700">{t.maleLabel} ({modalYear})</div>
               <div className="text-sm font-extrabold text-blue-950">
-                {modalSnapshot.maleTotalM.toFixed(2)}M{' '}
+                {modalSnapshot.maleTotalM.toFixed(2)}{mUnit}{' '}
                 <span className="text-xs font-semibold text-blue-600">
                   ({modalSnapshot.maleSharePct}%)
                 </span>
               </div>
             </div>
             <div className="rounded-xl bg-rose-50/70 px-3 py-2">
-              <div className="text-[11px] font-medium text-rose-700">Female ({modalYear})</div>
+              <div className="text-[11px] font-medium text-rose-700">{t.femaleLabel} ({modalYear})</div>
               <div className="text-sm font-extrabold text-rose-950">
-                {modalSnapshot.femaleTotalM.toFixed(2)}M{' '}
+                {modalSnapshot.femaleTotalM.toFixed(2)}{mUnit}{' '}
                 <span className="text-xs font-semibold text-rose-600">
                   ({modalSnapshot.femaleSharePct}%)
                 </span>
               </div>
             </div>
             <div className="rounded-xl bg-slate-50 px-3 py-2">
-              <div className="text-[11px] font-medium text-slate-500">Youth (0–14)</div>
+              <div className="text-[11px] font-medium text-slate-500">{t.youthLabel}</div>
               <div className="text-sm font-extrabold text-slate-900">{modalSnapshot.youthPct}%</div>
             </div>
             <div className="rounded-xl bg-teal-50/70 px-3 py-2">
-              <div className="text-[11px] font-medium text-teal-700">Working-Age (15–64)</div>
+              <div className="text-[11px] font-medium text-teal-700">{t.workingAgeLabel}</div>
               <div className="text-sm font-extrabold text-teal-950">
                 {modalSnapshot.workingAgePct}%
               </div>
             </div>
             <div className="col-span-2 rounded-xl bg-amber-50/80 px-3 py-2 sm:col-span-1">
-              <div className="text-[11px] font-medium text-amber-800">Seniors (65+)</div>
+              <div className="text-[11px] font-medium text-amber-800">{t.seniorsLabel}</div>
               <div className="text-sm font-extrabold text-amber-950">{modalSnapshot.seniorPct}%</div>
             </div>
           </div>
@@ -617,23 +634,23 @@ export const PopulationPyramidCard: React.FC<PopulationPyramidCardProps> = ({
             ref={modalContainerRef}
             className="mt-3 h-[46vh] min-h-[360px] w-full sm:h-[56vh]"
             role="img"
-            aria-label={`Enlarged Thailand population pyramid for ${modalYear}`}
+            aria-label={t.pyramidTitle(modalYear)}
           />
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs text-slate-500">
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1 font-medium text-slate-600">
                 <Cloud className="h-3.5 w-3.5 text-slate-400" />
-                {pyramid.origin}
+                {localizeOrigin(pyramid.origin, lang)}
               </span>
               <span className="text-slate-300">•</span>
               <span>{pyramid.sourceName}</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="font-medium text-slate-600">Latest: {pyramid.latestYear}</span>
+              <span className="font-medium text-slate-600">{t.latestPrefix} {pyramid.latestYear}</span>
               <span className="inline-flex items-center gap-1 font-semibold text-indigo-700">
                 <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" />
-                Annual Structural
+                {structuralLabel}
               </span>
             </div>
           </div>

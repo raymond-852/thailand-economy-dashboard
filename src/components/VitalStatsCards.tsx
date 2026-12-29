@@ -9,6 +9,8 @@ import type {
 } from '../types';
 import { formatEventDateRange, resolvePeriodRange } from '../utils/events';
 import { downloadChartPng, downloadCsv } from '../utils/export';
+import { useI18n, type Language } from '../i18n/I18nContext';
+import { localizeOrigin, type UiText } from '../i18n/ui';
 import { ChartModalShell } from './ChartModalShell';
 
 type NumberedPolicyEvent = PolicyEvent & { badgeIndex: number };
@@ -31,8 +33,10 @@ function buildBirthsDeathsOption(params: {
   events: NumberedPolicyEvent[];
   showEvents: boolean;
   enableDataZoom: boolean;
+  lang: Language;
+  t: UiText;
 }): echarts.EChartsOption {
-  const { rows, mode, compact, events, showEvents, enableDataZoom } = params;
+  const { rows, mode, compact, events, showEvents, enableDataZoom, lang, t } = params;
   const years = rows.map((r) => r.year);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -70,7 +74,7 @@ function buildBirthsDeathsOption(params: {
     mode === 'bySex'
       ? [
           {
-            name: 'Male Births',
+            name: t.maleBirths,
             type: 'bar',
             barMaxWidth: compact ? 9 : enableDataZoom ? 20 : 14,
             itemStyle: { color: '#2563eb', borderRadius: [3, 3, 0, 0] },
@@ -78,14 +82,14 @@ function buildBirthsDeathsOption(params: {
             data: rows.map((r) => Math.round(r.birthsMale / 1000)),
           },
           {
-            name: 'Female Births',
+            name: t.femaleBirths,
             type: 'bar',
             barMaxWidth: compact ? 9 : enableDataZoom ? 20 : 14,
             itemStyle: { color: '#ec4899', borderRadius: [3, 3, 0, 0] },
             data: rows.map((r) => Math.round(r.birthsFemale / 1000)),
           },
           {
-            name: 'Male Deaths',
+            name: t.maleDeaths,
             type: 'line',
             smooth: 0.2,
             symbolSize: 6,
@@ -94,7 +98,7 @@ function buildBirthsDeathsOption(params: {
             data: rows.map((r) => Math.round(r.deathsMale / 1000)),
           },
           {
-            name: 'Female Deaths',
+            name: t.femaleDeaths,
             type: 'line',
             smooth: 0.2,
             symbolSize: 6,
@@ -105,7 +109,7 @@ function buildBirthsDeathsOption(params: {
         ]
       : [
           {
-            name: 'Total Births',
+            name: t.totalBirths,
             type: 'bar',
             barMaxWidth: compact ? 12 : enableDataZoom ? 24 : 18,
             itemStyle: { color: '#10b981', borderRadius: [3, 3, 0, 0] },
@@ -113,14 +117,14 @@ function buildBirthsDeathsOption(params: {
             data: rows.map((r) => Math.round(r.birthsTotal / 1000)),
           },
           {
-            name: 'Total Deaths',
+            name: t.totalDeaths,
             type: 'bar',
             barMaxWidth: compact ? 12 : enableDataZoom ? 24 : 18,
             itemStyle: { color: '#f43f5e', borderRadius: [3, 3, 0, 0] },
             data: rows.map((r) => Math.round(r.deathsTotal / 1000)),
           },
           {
-            name: 'Net Natural Balance',
+            name: t.naturalBalanceLabel,
             type: 'line',
             yAxisIndex: 1,
             smooth: 0.2,
@@ -183,13 +187,15 @@ function buildBirthsDeathsOption(params: {
         if (!row) return '';
         const netSign = row.naturalBalance >= 0 ? '+' : '';
         const netColor = row.naturalBalance >= 0 ? '#34d399' : '#fb7185';
+        const headerTitle =
+          lang === 'th' ? `สถิติชีพไทย (${row.year})` : `Thailand Vital Stats (${row.year})`;
         return [
-          `<div style="font-weight:700;margin-bottom:4px">Thailand Vital Stats (${row.year})</div>`,
-          `<div style="display:flex;justify-content:space-between;gap:14px"><span>Total Births:</span><strong>${row.birthsTotal.toLocaleString()}</strong></div>`,
-          `<div style="display:flex;justify-content:space-between;gap:14px;color:#93c5fd"><span>• Male / Female:</span><span>${row.birthsMale.toLocaleString()} / ${row.birthsFemale.toLocaleString()}</span></div>`,
-          `<div style="display:flex;justify-content:space-between;gap:14px;margin-top:3px"><span>Total Deaths:</span><strong>${row.deathsTotal.toLocaleString()}</strong></div>`,
-          `<div style="display:flex;justify-content:space-between;gap:14px;color:#fcd34d"><span>• Male / Female:</span><span>${row.deathsMale.toLocaleString()} / ${row.deathsFemale.toLocaleString()}</span></div>`,
-          `<div style="display:flex;justify-content:space-between;gap:14px;margin-top:4px;padding-top:4px;border-top:1px solid rgba(148,163,184,0.25)"><span>Natural Balance:</span><strong style="color:${netColor}">${netSign}${row.naturalBalance.toLocaleString()}</strong></div>`,
+          `<div style="font-weight:700;margin-bottom:4px">${headerTitle}</div>`,
+          `<div style="display:flex;justify-content:space-between;gap:14px"><span>${t.totalBirths}:</span><strong>${row.birthsTotal.toLocaleString()}</strong></div>`,
+          `<div style="display:flex;justify-content:space-between;gap:14px;color:#93c5fd"><span>• ${t.maleLabel} / ${t.femaleLabel}:</span><span>${row.birthsMale.toLocaleString()} / ${row.birthsFemale.toLocaleString()}</span></div>`,
+          `<div style="display:flex;justify-content:space-between;gap:14px;margin-top:3px"><span>${t.totalDeaths}:</span><strong>${row.deathsTotal.toLocaleString()}</strong></div>`,
+          `<div style="display:flex;justify-content:space-between;gap:14px;color:#fcd34d"><span>• ${t.maleLabel} / ${t.femaleLabel}:</span><span>${row.deathsMale.toLocaleString()} / ${row.deathsFemale.toLocaleString()}</span></div>`,
+          `<div style="display:flex;justify-content:space-between;gap:14px;margin-top:4px;padding-top:4px;border-top:1px solid rgba(148,163,184,0.25)"><span>${t.naturalBalanceLabel}:</span><strong style="color:${netColor}">${netSign}${row.naturalBalance.toLocaleString()}</strong></div>`,
         ].join('');
       },
     },
@@ -233,8 +239,10 @@ function buildMarriagesOption(params: {
   events: NumberedPolicyEvent[];
   showEvents: boolean;
   enableDataZoom: boolean;
+  lang: Language;
+  t: UiText;
 }): echarts.EChartsOption {
-  const { rows, compact, events, showEvents, enableDataZoom } = params;
+  const { rows, compact, events, showEvents, enableDataZoom, lang, t } = params;
   const mdYears = rows.map((r) => r.year);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -311,11 +319,14 @@ function buildMarriagesOption(params: {
         if (!first || first.dataIndex === undefined) return '';
         const row = rows[first.dataIndex];
         if (!row) return '';
+        const headerTitle =
+          lang === 'th' ? `สถิติการสมรสและหย่าร้าง (${row.year})` : `Family Formation (${row.year})`;
+        const couplesWord = lang === 'th' ? 'คู่' : 'couples';
         return [
-          `<div style="font-weight:700;margin-bottom:4px">Family Formation (${row.year})</div>`,
-          `<div style="display:flex;justify-content:space-between;gap:14px"><span style="color:#2dd4bf">Marriages:</span><strong>${row.marriages.toLocaleString()} couples</strong></div>`,
-          `<div style="display:flex;justify-content:space-between;gap:14px"><span style="color:#fb7185">Divorces:</span><strong>${row.divorces.toLocaleString()} couples</strong></div>`,
-          `<div style="display:flex;justify-content:space-between;gap:14px;margin-top:4px;padding-top:4px;border-top:1px solid rgba(148,163,184,0.25)"><span>Divorce / Marriage:</span><strong style="color:#fbbf24">${row.divorceToMarriagePct.toFixed(1)}%</strong></div>`,
+          `<div style="font-weight:700;margin-bottom:4px">${headerTitle}</div>`,
+          `<div style="display:flex;justify-content:space-between;gap:14px"><span style="color:#2dd4bf">${t.marriagesLabel}:</span><strong>${row.marriages.toLocaleString()} ${couplesWord}</strong></div>`,
+          `<div style="display:flex;justify-content:space-between;gap:14px"><span style="color:#fb7185">${t.divorcesLabel}:</span><strong>${row.divorces.toLocaleString()} ${couplesWord}</strong></div>`,
+          `<div style="display:flex;justify-content:space-between;gap:14px;margin-top:4px;padding-top:4px;border-top:1px solid rgba(148,163,184,0.25)"><span>${t.divorceRatioLabel}:</span><strong style="color:#fbbf24">${row.divorceToMarriagePct.toFixed(1)}%</strong></div>`,
         ].join('');
       },
     },
@@ -342,7 +353,7 @@ function buildMarriagesOption(params: {
     ],
     series: [
       {
-        name: 'Marriages',
+        name: t.marriagesLabel,
         type: 'bar',
         barMaxWidth: compact ? 12 : enableDataZoom ? 24 : 18,
         itemStyle: { color: '#0d9488', borderRadius: [3, 3, 0, 0] },
@@ -350,14 +361,14 @@ function buildMarriagesOption(params: {
         data: rows.map((r) => Math.round(r.marriages / 1000)),
       },
       {
-        name: 'Divorces',
+        name: t.divorcesLabel,
         type: 'bar',
         barMaxWidth: compact ? 12 : enableDataZoom ? 24 : 18,
         itemStyle: { color: '#f43f5e', borderRadius: [3, 3, 0, 0] },
         data: rows.map((r) => Math.round(r.divorces / 1000)),
       },
       {
-        name: 'Divorce / Marriage %',
+        name: t.divorceToMarriagePct,
         type: 'line',
         yAxisIndex: 1,
         smooth: 0.25,
@@ -378,6 +389,13 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
   onOpenBirthsDeathsDetail,
   onOpenMarriagesDetail,
 }) => {
+  const { lang, t } = useI18n();
+  const mShort = lang === 'th' ? 'ช' : 'M';
+  const fShort = lang === 'th' ? 'ญ' : 'F';
+  const couplesWord = lang === 'th' ? 'คู่' : 'couples';
+  const ofMarriagesText = lang === 'th' ? 'ของการสมรส' : 'of marriages';
+  const civilRegistryLabel = lang === 'th' ? 'ทะเบียนราษฎรรายปี' : 'Annual Civil Registry';
+  const sourceOrgLabel = lang === 'th' ? 'กรมการปกครอง (DOPA) / สสช.' : 'DOPA / NSO Thailand';
   const [bdMode, setBdMode] = useState<BirthDeathMode>('bySex');
   const [bdCompact, setBdCompact] = useState(false);
   const [mdCompact, setMdCompact] = useState(false);
@@ -465,10 +483,12 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
         events,
         showEvents,
         enableDataZoom: false,
+        lang,
+        t,
       }),
       true
     );
-  }, [bdRows, bdMode, bdCompact, events, showEvents]);
+  }, [bdRows, bdMode, bdCompact, events, showEvents, lang, t]);
 
   // Render Marriages & Divorces card chart
   useEffect(() => {
@@ -481,10 +501,12 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
         events,
         showEvents,
         enableDataZoom: false,
+        lang,
+        t,
       }),
       true
     );
-  }, [mdRows, mdCompact, events, showEvents]);
+  }, [mdRows, mdCompact, events, showEvents, lang, t]);
 
   // Enlarged Modal ECharts lifecycle
   useEffect(() => {
@@ -524,6 +546,8 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
           events,
           showEvents: modalShowEvents,
           enableDataZoom: true,
+          lang,
+          t,
         }),
         true
       );
@@ -535,11 +559,13 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
           events,
           showEvents: modalShowEvents,
           enableDataZoom: true,
+          lang,
+          t,
         }),
         true
       );
     }
-  }, [expandedChart, bdRows, mdRows, modalBdMode, modalCompact, events, modalShowEvents]);
+  }, [expandedChart, bdRows, mdRows, modalBdMode, modalCompact, events, modalShowEvents, lang, t]);
 
   const handleDownloadCsv = () => {
     if (expandedChart === 'bd') {
@@ -586,15 +612,15 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
                 type="button"
                 onClick={onOpenBirthsDeathsDetail}
                 className="group/title inline-flex min-h-[32px] max-w-full items-center gap-1.5 rounded-lg text-left transition-colors hover:text-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                title="Click for calculation method, business implication & data notes"
+                title={t.methodologyTooltip}
               >
                 <h3 className="text-sm font-bold leading-snug text-slate-900 underline-offset-2 group-hover/title:text-blue-600 group-hover/title:underline sm:text-base">
-                  Registered Births &amp; Deaths by Sex
+                  {t.birthsDeathsTitle}
                 </h3>
                 <Info className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-colors group-hover/title:text-blue-600" />
               </button>
               <p className="mt-0.5 text-xs text-slate-500">
-                Annual DOPA/NSO live births &amp; deaths split by Male/Female (deaths surpassed births in 2021).
+                {t.birthsDeathsSub}
               </p>
             </div>
 
@@ -609,7 +635,7 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  By Sex
+                  {t.modeBySex}
                 </button>
                 <button
                   type="button"
@@ -620,7 +646,7 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Total &amp; Net
+                  {t.modeTotalNet}
                 </button>
               </div>
 
@@ -628,8 +654,8 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
                 type="button"
                 onClick={openBdModal}
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-500 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                aria-label="Enlarge Registered Births and Deaths by Sex"
-                title="Enlarge chart"
+                aria-label={t.enlargeChart}
+                title={t.enlargeChart}
               >
                 <Maximize2 className="h-3.5 w-3.5" />
               </button>
@@ -639,31 +665,31 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
           {/* KPI Strip */}
           <div className="mt-3 grid grid-cols-3 gap-2">
             <div className="rounded-xl bg-blue-50/70 px-2.5 py-2">
-              <div className="text-[10px] font-medium text-blue-700">Births ({latestBD.year})</div>
+              <div className="text-[10px] font-medium text-blue-700">{t.birthsLabel} ({latestBD.year})</div>
               <div className="text-sm font-extrabold text-blue-950">
                 {(latestBD.birthsTotal / 1000).toFixed(1)}K
               </div>
               <div className="text-[10px] text-blue-700/80">
-                M {(latestBD.birthsMale / 1000).toFixed(0)}K · F {(latestBD.birthsFemale / 1000).toFixed(0)}K
+                {mShort} {(latestBD.birthsMale / 1000).toFixed(0)}K · {fShort} {(latestBD.birthsFemale / 1000).toFixed(0)}K
               </div>
             </div>
             <div className="rounded-xl bg-slate-100/80 px-2.5 py-2">
-              <div className="text-[10px] font-medium text-slate-600">Deaths ({latestBD.year})</div>
+              <div className="text-[10px] font-medium text-slate-600">{t.deathsLabel} ({latestBD.year})</div>
               <div className="text-sm font-extrabold text-slate-900">
                 {(latestBD.deathsTotal / 1000).toFixed(1)}K
               </div>
               <div className="text-[10px] text-slate-600">
-                M {(latestBD.deathsMale / 1000).toFixed(0)}K · F {(latestBD.deathsFemale / 1000).toFixed(0)}K
+                {mShort} {(latestBD.deathsMale / 1000).toFixed(0)}K · {fShort} {(latestBD.deathsFemale / 1000).toFixed(0)}K
               </div>
             </div>
             <div className="rounded-xl bg-rose-50/80 px-2.5 py-2">
-              <div className="text-[10px] font-medium text-rose-700">Natural Balance</div>
+              <div className="text-[10px] font-medium text-rose-700">{t.naturalBalanceLabel}</div>
               <div className="text-sm font-extrabold text-rose-700">
                 {latestBD.naturalBalance >= 0 ? '+' : ''}
                 {(latestBD.naturalBalance / 1000).toFixed(1)}K
               </div>
               <div className="text-[10px] text-rose-700/80">
-                Male deaths {latestBD.deathMaleSharePct}%
+                {lang === 'th' ? `ชายเสียชีวิต ${latestBD.deathMaleSharePct}%` : `Male deaths ${latestBD.deathMaleSharePct}%`}
               </div>
             </div>
           </div>
@@ -672,19 +698,19 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
             ref={bdContainerRef}
             className="mt-3 h-[250px] w-full sm:h-[275px]"
             role="img"
-            aria-label="Thailand registered births and deaths by sex chart"
+            aria-label={t.birthsDeathsTitle}
           />
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px] text-slate-500">
             <span className="inline-flex items-center gap-1 font-medium text-slate-600">
               <HardDrive className="h-3 w-3 text-slate-400" />
-              {vitalStats.origin} · DOPA / NSO Thailand
+              {localizeOrigin(vitalStats.origin, lang)} · {sourceOrgLabel}
             </span>
             <div className="flex items-center gap-2">
-              <span className="font-medium text-slate-600">Latest: {latestBD.year}</span>
+              <span className="font-medium text-slate-600">{t.latestPrefix} {latestBD.year}</span>
               <span className="inline-flex items-center gap-1 font-semibold text-indigo-700">
                 <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" />
-                Annual Civil Registry
+                {civilRegistryLabel}
               </span>
             </div>
           </div>
@@ -700,15 +726,15 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
                 type="button"
                 onClick={onOpenMarriagesDetail}
                 className="group/title inline-flex min-h-[32px] max-w-full items-center gap-1.5 rounded-lg text-left transition-colors hover:text-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                title="Click for calculation method, business implication & data notes"
+                title={t.methodologyTooltip}
               >
                 <h3 className="text-sm font-bold leading-snug text-slate-900 underline-offset-2 group-hover/title:text-blue-600 group-hover/title:underline sm:text-base">
-                  Registered Marriages vs. Divorces
+                  {t.marriagesTitle}
                 </h3>
                 <Info className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-colors group-hover/title:text-blue-600" />
               </button>
               <p className="mt-0.5 text-xs text-slate-500">
-                Annual DOPA legal marriage &amp; divorce registrations and Divorce-to-Marriage Ratio (%).
+                {t.marriagesSub}
               </p>
             </div>
 
@@ -716,8 +742,8 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
               type="button"
               onClick={openMdModal}
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-500 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-              aria-label="Enlarge Registered Marriages vs. Divorces"
-              title="Enlarge chart"
+              aria-label={t.enlargeChart}
+              title={t.enlargeChart}
             >
               <Maximize2 className="h-3.5 w-3.5" />
             </button>
@@ -726,25 +752,25 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
           {/* KPI Strip */}
           <div className="mt-3 grid grid-cols-3 gap-2">
             <div className="rounded-xl bg-teal-50/70 px-2.5 py-2">
-              <div className="text-[10px] font-medium text-teal-700">Marriages ({latestMD.year})</div>
+              <div className="text-[10px] font-medium text-teal-700">{t.marriagesLabel} ({latestMD.year})</div>
               <div className="text-sm font-extrabold text-teal-950">
                 {(latestMD.marriages / 1000).toFixed(1)}K
               </div>
-              <div className="text-[10px] text-teal-700/80">couples</div>
+              <div className="text-[10px] text-teal-700/80">{couplesWord}</div>
             </div>
             <div className="rounded-xl bg-rose-50/70 px-2.5 py-2">
-              <div className="text-[10px] font-medium text-rose-700">Divorces ({latestMD.year})</div>
+              <div className="text-[10px] font-medium text-rose-700">{t.divorcesLabel} ({latestMD.year})</div>
               <div className="text-sm font-extrabold text-rose-950">
                 {(latestMD.divorces / 1000).toFixed(1)}K
               </div>
-              <div className="text-[10px] text-rose-700/80">couples</div>
+              <div className="text-[10px] text-rose-700/80">{couplesWord}</div>
             </div>
             <div className="rounded-xl bg-amber-50/80 px-2.5 py-2">
-              <div className="text-[10px] font-medium text-amber-800">Divorce Ratio</div>
+              <div className="text-[10px] font-medium text-amber-800">{t.divorceRatioLabel}</div>
               <div className="text-sm font-extrabold text-amber-950">
                 {latestMD.divorceToMarriagePct.toFixed(1)}%
               </div>
-              <div className="text-[10px] text-amber-800/80">of marriages</div>
+              <div className="text-[10px] text-amber-800/80">{ofMarriagesText}</div>
             </div>
           </div>
 
@@ -752,19 +778,19 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
             ref={mdContainerRef}
             className="mt-3 h-[250px] w-full sm:h-[275px]"
             role="img"
-            aria-label="Thailand registered marriages and divorces chart"
+            aria-label={t.marriagesTitle}
           />
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px] text-slate-500">
             <span className="inline-flex items-center gap-1 font-medium text-slate-600">
               <HardDrive className="h-3 w-3 text-slate-400" />
-              {vitalStats.origin} · DOPA / NSO Thailand
+              {localizeOrigin(vitalStats.origin, lang)} · {sourceOrgLabel}
             </span>
             <div className="flex items-center gap-2">
-              <span className="font-medium text-slate-600">Latest: {latestMD.year}</span>
+              <span className="font-medium text-slate-600">{t.latestPrefix} {latestMD.year}</span>
               <span className="inline-flex items-center gap-1 font-semibold text-indigo-700">
                 <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" />
-                Annual Civil Registry
+                {civilRegistryLabel}
               </span>
             </div>
           </div>
@@ -774,16 +800,8 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
       {/* Click-to-Enlarge Lightbox Modal for Vital Stats */}
       <ChartModalShell
         open={expandedChart !== null}
-        title={
-          expandedChart === 'bd'
-            ? 'Registered Births & Deaths by Sex'
-            : 'Registered Marriages vs. Divorces'
-        }
-        subtitle={
-          expandedChart === 'bd'
-            ? 'Annual DOPA/NSO live births & deaths split by Male/Female (deaths surpassed births in 2021).'
-            : 'Annual DOPA legal marriage & divorce registrations and Divorce-to-Marriage Ratio (%).'
-        }
+        title={expandedChart === 'bd' ? t.birthsDeathsTitle : t.marriagesTitle}
+        subtitle={expandedChart === 'bd' ? t.birthsDeathsSub : t.marriagesSub}
         onClose={() => setExpandedChart(null)}
         onOpenMethodology={
           expandedChart === 'bd' ? onOpenBirthsDeathsDetail : onOpenMarriagesDetail
@@ -811,7 +829,7 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                By Sex
+                {t.modeBySex}
               </button>
               <button
                 type="button"
@@ -822,7 +840,7 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Total &amp; Net
+                {t.modeTotalNet}
               </button>
             </div>
           ) : (
@@ -840,7 +858,7 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
               }`}
             >
               <Flag className="h-3.5 w-3.5" />
-              <span>Events: {modalShowEvents ? 'ON' : 'OFF'}</span>
+              <span>{modalShowEvents ? t.eventsOn : t.eventsOff}</span>
             </button>
           )}
         </div>
@@ -862,7 +880,7 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
                   #{ev.badgeIndex}
                 </span>
                 <span className="text-slate-900">{ev.shortLabel}</span>
-                <span className="text-slate-400">({formatEventDateRange(ev)})</span>
+                <span className="text-slate-400">({formatEventDateRange(ev, lang)})</span>
               </button>
             ))}
           </div>
@@ -872,31 +890,31 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
         {expandedChart === 'bd' && latestBD && (
           <div className="mt-3 grid grid-cols-3 gap-2">
             <div className="rounded-xl bg-blue-50/70 px-3 py-2">
-              <div className="text-[11px] font-medium text-blue-700">Births ({latestBD.year})</div>
+              <div className="text-[11px] font-medium text-blue-700">{t.birthsLabel} ({latestBD.year})</div>
               <div className="text-sm font-extrabold text-blue-950">
                 {(latestBD.birthsTotal / 1000).toFixed(1)}K
               </div>
               <div className="text-[11px] text-blue-700/80">
-                M {(latestBD.birthsMale / 1000).toFixed(0)}K · F {(latestBD.birthsFemale / 1000).toFixed(0)}K
+                {mShort} {(latestBD.birthsMale / 1000).toFixed(0)}K · {fShort} {(latestBD.birthsFemale / 1000).toFixed(0)}K
               </div>
             </div>
             <div className="rounded-xl bg-slate-100/80 px-3 py-2">
-              <div className="text-[11px] font-medium text-slate-600">Deaths ({latestBD.year})</div>
+              <div className="text-[11px] font-medium text-slate-600">{t.deathsLabel} ({latestBD.year})</div>
               <div className="text-sm font-extrabold text-slate-900">
                 {(latestBD.deathsTotal / 1000).toFixed(1)}K
               </div>
               <div className="text-[11px] text-slate-600">
-                M {(latestBD.deathsMale / 1000).toFixed(0)}K · F {(latestBD.deathsFemale / 1000).toFixed(0)}K
+                {mShort} {(latestBD.deathsMale / 1000).toFixed(0)}K · {fShort} {(latestBD.deathsFemale / 1000).toFixed(0)}K
               </div>
             </div>
             <div className="rounded-xl bg-rose-50/80 px-3 py-2">
-              <div className="text-[11px] font-medium text-rose-700">Natural Balance</div>
+              <div className="text-[11px] font-medium text-rose-700">{t.naturalBalanceLabel}</div>
               <div className="text-sm font-extrabold text-rose-700">
                 {latestBD.naturalBalance >= 0 ? '+' : ''}
                 {(latestBD.naturalBalance / 1000).toFixed(1)}K
               </div>
               <div className="text-[11px] text-rose-700/80">
-                Male deaths {latestBD.deathMaleSharePct}%
+                {lang === 'th' ? `ชายเสียชีวิต ${latestBD.deathMaleSharePct}%` : `Male deaths ${latestBD.deathMaleSharePct}%`}
               </div>
             </div>
           </div>
@@ -906,28 +924,28 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
           <div className="mt-3 grid grid-cols-3 gap-2">
             <div className="rounded-xl bg-teal-50/70 px-3 py-2">
               <div className="text-[11px] font-medium text-teal-700">
-                Marriages ({latestMD.year})
+                {t.marriagesLabel} ({latestMD.year})
               </div>
               <div className="text-sm font-extrabold text-teal-950">
                 {(latestMD.marriages / 1000).toFixed(1)}K
               </div>
-              <div className="text-[11px] text-teal-700/80">couples</div>
+              <div className="text-[11px] text-teal-700/80">{couplesWord}</div>
             </div>
             <div className="rounded-xl bg-rose-50/70 px-3 py-2">
               <div className="text-[11px] font-medium text-rose-700">
-                Divorces ({latestMD.year})
+                {t.divorcesLabel} ({latestMD.year})
               </div>
               <div className="text-sm font-extrabold text-rose-950">
                 {(latestMD.divorces / 1000).toFixed(1)}K
               </div>
-              <div className="text-[11px] text-rose-700/80">couples</div>
+              <div className="text-[11px] text-rose-700/80">{couplesWord}</div>
             </div>
             <div className="rounded-xl bg-amber-50/80 px-3 py-2">
-              <div className="text-[11px] font-medium text-amber-800">Divorce Ratio</div>
+              <div className="text-[11px] font-medium text-amber-800">{t.divorceRatioLabel}</div>
               <div className="text-sm font-extrabold text-amber-950">
                 {latestMD.divorceToMarriagePct.toFixed(1)}%
               </div>
-              <div className="text-[11px] text-amber-800/80">of marriages</div>
+              <div className="text-[11px] text-amber-800/80">{ofMarriagesText}</div>
             </div>
           </div>
         )}
@@ -937,25 +955,21 @@ export const VitalStatsCards: React.FC<VitalStatsCardsProps> = ({
           ref={modalContainerRef}
           className="mt-3 h-[46vh] min-h-[340px] w-full sm:h-[54vh]"
           role="img"
-          aria-label={
-            expandedChart === 'bd'
-              ? 'Enlarged Thailand registered births and deaths by sex chart'
-              : 'Enlarged Thailand registered marriages and divorces chart'
-          }
+          aria-label={expandedChart === 'bd' ? t.birthsDeathsTitle : t.marriagesTitle}
         />
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs text-slate-500">
           <span className="inline-flex items-center gap-1 font-medium text-slate-600">
             <HardDrive className="h-3.5 w-3.5 text-slate-400" />
-            {vitalStats.origin} · DOPA / NSO Thailand
+            {localizeOrigin(vitalStats.origin, lang)} · {sourceOrgLabel}
           </span>
           <div className="flex items-center gap-2">
             <span className="font-medium text-slate-600">
-              Latest: {expandedChart === 'bd' ? latestBD?.year : latestMD?.year}
+              {t.latestPrefix} {expandedChart === 'bd' ? latestBD?.year : latestMD?.year}
             </span>
             <span className="inline-flex items-center gap-1 font-semibold text-indigo-700">
               <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" />
-              Annual Civil Registry
+              {civilRegistryLabel}
             </span>
           </div>
         </div>

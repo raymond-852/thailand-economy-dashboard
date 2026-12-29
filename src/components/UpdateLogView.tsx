@@ -15,7 +15,10 @@ import {
   formatValue,
   getStatusBadgeClasses,
   getStatusDotColor,
+  getStatusLabel,
 } from '../utils/format';
+import { useI18n } from '../i18n/I18nContext';
+import { localizeOrigin, localizeUnit } from '../i18n/ui';
 
 interface UpdateLogViewProps {
   data: DashboardPayload;
@@ -25,6 +28,7 @@ interface UpdateLogViewProps {
 const GITHUB_ISSUES_URL = 'https://github.com/raymond-852/thailand-economy-dashboard/issues';
 
 export const UpdateLogView: React.FC<UpdateLogViewProps> = ({ data, onJumpToSeries }) => {
+  const { lang, t } = useI18n();
   const [query, setQuery] = useState('');
   const [selectedSector, setSelectedSector] = useState<string>('all');
 
@@ -140,15 +144,15 @@ export const UpdateLogView: React.FC<UpdateLogViewProps> = ({ data, onJumpToSeri
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-lg font-extrabold text-slate-900 sm:text-2xl">
-                  Data Update Log
+                  {t.updateLogTitle}
                 </h2>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
                   <Sparkles className="h-3 w-3" />
-                  {entries.length} Logged {entries.length === 1 ? 'Refresh' : 'Refreshes'}
+                  {t.updateLogRefreshes(entries.length)}
                 </span>
               </div>
               <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm">
-                Persistent rolling 50-refresh changelog of newly published official Thailand &amp; global releases. Tap any row to jump directly to its chart.
+                {t.updateLogSubtitle}
               </p>
             </div>
           </div>
@@ -160,7 +164,7 @@ export const UpdateLogView: React.FC<UpdateLogViewProps> = ({ data, onJumpToSeri
             className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 self-start rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-white hover:text-blue-700"
           >
             <Bell className="h-3.5 w-3.5 text-emerald-600" />
-            <span>GitHub Email Update Log</span>
+            <span>{t.githubEmailLog}</span>
             <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
           </a>
         </div>
@@ -168,28 +172,28 @@ export const UpdateLogView: React.FC<UpdateLogViewProps> = ({ data, onJumpToSeri
         {/* 4 Summary Tiles */}
         <div className="mt-4 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
           <div className="rounded-xl bg-slate-50 p-3">
-            <div className="text-[11px] font-medium text-slate-500">Latest Data Refresh</div>
+            <div className="text-[11px] font-medium text-slate-500">{t.latestDataRefresh}</div>
             <div className="mt-1 text-xs font-bold text-slate-900 sm:text-sm">
-              {formatUtcTimestamp(latestEntry?.generatedAt ?? data.meta.generatedAt)}
+              {formatUtcTimestamp(latestEntry?.generatedAt ?? data.meta.generatedAt, lang)}
             </div>
           </div>
           <div className="rounded-xl bg-emerald-50/70 p-3">
-            <div className="text-[11px] font-medium text-emerald-700">Latest New Releases</div>
+            <div className="text-[11px] font-medium text-emerald-700">{t.latestNewReleases}</div>
             <div className="mt-1 text-lg font-extrabold text-emerald-950">
               {latestEntry?.updatesCount ?? 0}
             </div>
           </div>
           <div className="rounded-xl bg-blue-50/70 p-3">
-            <div className="text-[11px] font-medium text-blue-700">Total Logged Updates</div>
+            <div className="text-[11px] font-medium text-blue-700">{t.totalLoggedUpdates}</div>
             <div className="mt-1 text-lg font-extrabold text-blue-950">{totalLoggedUpdates}</div>
           </div>
           <div className="rounded-xl bg-slate-50 p-3">
             <div className="flex items-center gap-1 text-[11px] font-medium text-slate-500">
               <CalendarClock className="h-3.5 w-3.5 text-slate-400" />
-              <span>Auto-Check Schedule</span>
+              <span>{t.autoCheckSchedule}</span>
             </div>
             <div className="mt-1 text-xs font-bold text-slate-900 sm:text-sm">
-              Mon 02:00 UTC &amp; 2nd Monthly
+              {t.scheduleDesc}
             </div>
           </div>
         </div>
@@ -202,8 +206,8 @@ export const UpdateLogView: React.FC<UpdateLogViewProps> = ({ data, onJumpToSeri
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search indicator, sector, period (e.g. 2026-11), or source..."
-              aria-label="Search update log"
+              placeholder={t.searchPlaceholder}
+              aria-label={t.updateLogTitle}
               className="w-full rounded-xl border border-slate-200 bg-slate-50/80 py-2.5 pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 sm:text-sm"
             />
           </div>
@@ -218,7 +222,7 @@ export const UpdateLogView: React.FC<UpdateLogViewProps> = ({ data, onJumpToSeri
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
               }`}
             >
-              <span>All Sectors</span>
+              <span>{t.allSectorsFilter}</span>
               <span className="rounded-full bg-white/20 px-1.5 py-0.5 text-[10px]">
                 {totalLoggedUpdates}
               </span>
@@ -256,9 +260,7 @@ export const UpdateLogView: React.FC<UpdateLogViewProps> = ({ data, onJumpToSeri
       {/* Chronological Release Cards */}
       {filteredEntries.length === 0 ? (
         <div className="rounded-2xl border border-slate-200/80 bg-white p-8 text-center shadow-xs">
-          <p className="text-sm font-semibold text-slate-700">
-            No logged updates match your current filter.
-          </p>
+          <p className="text-sm font-semibold text-slate-700">{t.noMatchingUpdates}</p>
           <button
             type="button"
             onClick={() => {
@@ -267,7 +269,7 @@ export const UpdateLogView: React.FC<UpdateLogViewProps> = ({ data, onJumpToSeri
             }}
             className="mt-3 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
           >
-            Reset Filters
+            {t.allSectorsFilter}
           </button>
         </div>
       ) : (
@@ -282,11 +284,11 @@ export const UpdateLogView: React.FC<UpdateLogViewProps> = ({ data, onJumpToSeri
                 <div className="flex flex-wrap items-center gap-2">
                   {idx === 0 && (
                     <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                      Latest
+                      {t.latestBadge}
                     </span>
                   )}
                   <span className="text-xs font-bold text-slate-900 sm:text-sm">
-                    {formatUtcTimestamp(entry.generatedAt)}
+                    {formatUtcTimestamp(entry.generatedAt, lang)}
                   </span>
                   <span className="rounded-md bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-bold uppercase text-slate-700">
                     {entry.etlMode}
@@ -295,8 +297,9 @@ export const UpdateLogView: React.FC<UpdateLogViewProps> = ({ data, onJumpToSeri
 
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-semibold text-slate-500">
-                    {entry.updates.length}{' '}
-                    {entry.updates.length === 1 ? 'update' : 'updates'}
+                    {lang === 'th'
+                      ? `${entry.updates.length} รายการ`
+                      : `${entry.updates.length} ${entry.updates.length === 1 ? 'update' : 'updates'}`}
                   </span>
                   <span
                     className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${getStatusBadgeClasses(entry.overallStatus)}`}
@@ -304,7 +307,7 @@ export const UpdateLogView: React.FC<UpdateLogViewProps> = ({ data, onJumpToSeri
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${getStatusDotColor(entry.overallStatus)}`}
                     />
-                    {entry.overallStatus} ({entry.overallScore > 0 ? '+' : ''}
+                    {getStatusLabel(entry.overallStatus, lang)} ({entry.overallScore > 0 ? '+' : ''}
                     {entry.overallScore.toFixed(1)})
                   </span>
                 </div>
@@ -315,18 +318,19 @@ export const UpdateLogView: React.FC<UpdateLogViewProps> = ({ data, onJumpToSeri
                 <table className="w-full min-w-[640px] border-collapse text-left text-xs">
                   <thead>
                     <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                      <th className="px-4 py-2.5 sm:px-5">Sector</th>
-                      <th className="px-3 py-2.5">Indicator</th>
-                      <th className="px-3 py-2.5">Period Update</th>
-                      <th className="px-3 py-2.5 text-right">Latest Value</th>
-                      <th className="px-3 py-2.5 text-right">YoY</th>
-                      <th className="px-4 py-2.5 text-right sm:px-5">View</th>
+                      <th className="px-4 py-2.5 sm:px-5">{t.colSector}</th>
+                      <th className="px-3 py-2.5">{t.colIndicator}</th>
+                      <th className="px-3 py-2.5">{t.colPeriodUpdate}</th>
+                      <th className="px-3 py-2.5 text-right">{t.colLatestValue}</th>
+                      <th className="px-3 py-2.5 text-right">{t.colYoy}</th>
+                      <th className="px-4 py-2.5 text-right sm:px-5">{t.colAction}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {entry.updates.map((item) => {
                       const ind = industryById.get(item.industry);
                       const yoyPos = (item.latestYoy ?? 0) >= 0;
+                      const unitDisp = localizeUnit(item.unit, lang);
                       return (
                         <tr
                           key={`${entry.generatedAt}-${item.id}`}
@@ -343,7 +347,9 @@ export const UpdateLogView: React.FC<UpdateLogViewProps> = ({ data, onJumpToSeri
                           </td>
                           <td className="px-3 py-2.5">
                             <div className="font-semibold text-slate-900">{item.title}</div>
-                            <div className="text-[11px] text-slate-400">{item.origin}</div>
+                            <div className="text-[11px] text-slate-400">
+                              {localizeOrigin(item.origin, lang)}
+                            </div>
                           </td>
                           <td className="whitespace-nowrap px-3 py-2.5 font-mono text-[11px] text-slate-600">
                             {item.previousDate ? (
@@ -358,7 +364,7 @@ export const UpdateLogView: React.FC<UpdateLogViewProps> = ({ data, onJumpToSeri
                           </td>
                           <td className="whitespace-nowrap px-3 py-2.5 text-right font-semibold text-slate-900">
                             {item.latestValue !== null
-                              ? `${formatValue(item.latestValue, item.unit)}${item.unit === '%' ? '' : ` ${item.unit}`}`
+                              ? `${formatValue(item.latestValue, item.unit)}${item.unit === '%' ? '' : ` ${unitDisp}`}`
                               : '—'}
                           </td>
                           <td
@@ -374,7 +380,7 @@ export const UpdateLogView: React.FC<UpdateLogViewProps> = ({ data, onJumpToSeri
                           </td>
                           <td className="whitespace-nowrap px-4 py-2.5 text-right sm:px-5">
                             <span className="inline-flex items-center gap-1 font-semibold text-blue-600">
-                              <span>Chart</span>
+                              <span>{t.viewArrow.replace(' →', '')}</span>
                               <ArrowRight className="h-3.5 w-3.5" />
                             </span>
                           </td>

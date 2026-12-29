@@ -6,7 +6,10 @@ import {
   formatValue,
   getStatusBadgeClasses,
   getStatusDotColor,
+  getStatusLabel,
 } from '../utils/format';
+import { useI18n } from '../i18n/I18nContext';
+import { localizeUnit } from '../i18n/ui';
 import { IndustryIcon } from './IndustryIcon';
 import { Sparkline } from './Sparkline';
 
@@ -21,15 +24,16 @@ export const ScorecardGrid: React.FC<ScorecardGridProps> = ({
   onSelectIndustry,
   onOpenScoreBreakdown,
 }) => {
+  const { lang, t } = useI18n();
   return (
-    <section aria-label="Industry Business Prospect Scorecard">
+    <section aria-label={t.scorecardHeading}>
       <div className="mb-3 flex items-center justify-between">
         <div>
           <h2 className="text-base font-bold text-slate-900 sm:text-lg">
-            Industry Business Prospect Scorecard
+            {t.scorecardHeading}
           </h2>
           <p className="text-xs text-slate-500 sm:text-sm">
-            Tap any industry card to inspect its grouped charts and leading corporate indicators.
+            {t.scorecardSubheading}
           </p>
         </div>
       </div>
@@ -68,7 +72,7 @@ export const ScorecardGrid: React.FC<ScorecardGridProps> = ({
                         {sc.name}
                       </h3>
                       <span className="text-[11px] font-medium text-slate-400">
-                        {sc.seriesCount} grouped charts
+                        {t.groupedCharts(sc.seriesCount)}
                       </span>
                     </div>
                   </div>
@@ -77,7 +81,7 @@ export const ScorecardGrid: React.FC<ScorecardGridProps> = ({
                     className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${getStatusBadgeClasses(sc.status)}`}
                   >
                     <span className={`h-1.5 w-1.5 rounded-full ${getStatusDotColor(sc.status)}`} />
-                    {sc.status}
+                    {getStatusLabel(sc.status, lang)}
                   </span>
                 </div>
 
@@ -85,14 +89,16 @@ export const ScorecardGrid: React.FC<ScorecardGridProps> = ({
                 <div className="mt-4 flex items-end justify-between gap-3">
                   <div className="min-w-0">
                     <div className="truncate text-[11px] font-medium text-slate-500" title={kpi?.label}>
-                      {kpi?.label ?? 'Primary Indicator'}
+                      {kpi?.label ?? t.primaryIndicator}
                     </div>
                     <div className="mt-0.5 flex items-baseline gap-1.5">
                       <span className="text-xl font-extrabold tracking-tight text-slate-900">
                         {kpi ? formatValue(kpi.value, kpi.unit) : '—'}
                       </span>
                       {kpi && kpi.unit !== '%' && (
-                        <span className="text-[11px] font-medium text-slate-400">{kpi.unit}</span>
+                        <span className="text-[11px] font-medium text-slate-400">
+                          {localizeUnit(kpi.unit, lang)}
+                        </span>
                       )}
                     </div>
                     <div className="mt-0.5 flex items-center gap-1.5 text-xs font-semibold">
@@ -132,16 +138,16 @@ export const ScorecardGrid: React.FC<ScorecardGridProps> = ({
                     }
                   }}
                   className="inline-flex items-center gap-1 rounded-lg bg-slate-50 px-2 py-1 text-slate-700 ring-1 ring-inset ring-slate-200/90 transition-colors hover:bg-blue-50 hover:text-blue-700 hover:ring-blue-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                  title={`Inspect live score formula & component weights for ${sc.name}`}
-                  aria-label={`Inspect score formula for ${sc.name}`}
+                  title={t.inspectScoreTitle(sc.name)}
+                  aria-label={t.inspectScoreTitle(sc.name)}
                 >
                   <span>
-                    Score: {sc.prospectScore > 0 ? `+${sc.prospectScore.toFixed(1)}` : sc.prospectScore.toFixed(1)}
+                    {t.scoreLabel}: {sc.prospectScore > 0 ? `+${sc.prospectScore.toFixed(1)}` : sc.prospectScore.toFixed(1)}
                   </span>
                   <Info className="h-3 w-3 shrink-0 text-slate-400" />
                 </button>
                 <span className="inline-flex items-center gap-1 text-blue-600 group-hover:text-blue-700">
-                  Explore {sc.shortName}
+                  {t.explore(sc.shortName)}
                   <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                 </span>
               </div>

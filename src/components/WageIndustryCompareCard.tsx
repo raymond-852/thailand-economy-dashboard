@@ -3,6 +3,8 @@ import * as echarts from 'echarts';
 import { Database, Info, Maximize2 } from 'lucide-react';
 import type { WageIndustryLciItem, WageRankedItem, WageScopeMode } from '../types';
 import { downloadChartPng, downloadCsv } from '../utils/export';
+import { useI18n } from '../i18n/I18nContext';
+import { localizeOrigin, type UiText } from '../i18n/ui';
 import { ChartModalShell } from './ChartModalShell';
 
 type IndCompareView = 'wage' | 'lci';
@@ -30,8 +32,9 @@ function buildIndustryOption(params: {
   lciItems: WageIndustryLciItem[];
   lciPeriod: string;
   isCompact: boolean;
+  t: UiText;
 }): echarts.EChartsOption {
-  const { mode, wageItems, wagePeriod, scopeLabel, lciItems, lciPeriod, isCompact } = params;
+  const { mode, wageItems, wagePeriod, scopeLabel, lciItems, lciPeriod, isCompact, t } = params;
 
   if (mode === 'wage') {
     const ordered = [...wageItems].reverse();
@@ -62,15 +65,15 @@ function buildIndustryOption(params: {
               : `${item.yoyPct >= 0 ? '+' : ''}${item.yoyPct.toFixed(1)}% YoY`;
           return [
             `<div style="font-weight:600;margin-bottom:4px;color:#e2e8f0">${item.name} (${wagePeriod})</div>`,
-            `<div style="font-size:11px;color:#94a3b8;margin-bottom:4px">Scope: ${scopeLabel}</div>`,
-            `<div style="display:flex;justify-content:space-between;gap:14px"><span style="color:#e2e8f0">Avg Monthly Wage:</span><strong>฿${Math.round(item.value).toLocaleString('en-US')}</strong></div>`,
-            `<div style="display:flex;justify-content:space-between;gap:14px"><span style="color:#e2e8f0">YoY Change:</span><strong style="color:${(item.yoyPct ?? 0) >= 0 ? '#34d399' : '#fb7185'}">${yoyStr}</strong></div>`,
+            `<div style="font-size:11px;color:#94a3b8;margin-bottom:4px">${t.wageIndustryScopeBadge(scopeLabel)}</div>`,
+            `<div style="display:flex;justify-content:space-between;gap:14px"><span style="color:#e2e8f0">${t.avgMonthlyWageTooltip}</span><strong>฿${Math.round(item.value).toLocaleString('en-US')}</strong></div>`,
+            `<div style="display:flex;justify-content:space-between;gap:14px"><span style="color:#e2e8f0">${t.yoyChangeTooltip}</span><strong style="color:${(item.yoyPct ?? 0) >= 0 ? '#34d399' : '#fb7185'}">${yoyStr}</strong></div>`,
           ].join('');
         },
       },
       xAxis: {
         type: 'value',
-        name: 'THB / mo',
+        name: t.thbPerMoShort,
         nameLocation: 'end',
         nameTextStyle: { color: '#475569', fontSize: 10, fontWeight: 600 },
         splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } },
@@ -156,8 +159,8 @@ function buildIndustryOption(params: {
         const yoy = item.yoyPct ?? 0;
         return [
           `<div style="font-weight:600;margin-bottom:4px;color:#e2e8f0">${item.name} (${lciPeriod})</div>`,
-          `<div style="display:flex;justify-content:space-between;gap:14px"><span style="color:#e2e8f0">Labour Cost Index:</span><strong>${item.indexValue.toFixed(1)}</strong></div>`,
-          `<div style="display:flex;justify-content:space-between;gap:14px"><span style="color:#e2e8f0">YoY Cost Change:</span><strong style="color:${yoy >= 0 ? '#34d399' : '#fb7185'}">${yoy >= 0 ? '+' : ''}${yoy.toFixed(1)}%</strong></div>`,
+          `<div style="display:flex;justify-content:space-between;gap:14px"><span style="color:#e2e8f0">${t.labourCostIndexTooltip}</span><strong>${item.indexValue.toFixed(1)}</strong></div>`,
+          `<div style="display:flex;justify-content:space-between;gap:14px"><span style="color:#e2e8f0">${t.yoyCostChangeTooltip}</span><strong style="color:${yoy >= 0 ? '#34d399' : '#fb7185'}">${yoy >= 0 ? '+' : ''}${yoy.toFixed(1)}%</strong></div>`,
         ].join('');
       },
     },
@@ -223,6 +226,7 @@ export const WageIndustryCompareCard: React.FC<WageIndustryCompareCardProps> = (
   scopeLabel,
   onOpenDetail,
 }) => {
+  const { lang, t } = useI18n();
   const [mode, setMode] = useState<IndCompareView>('wage');
   const [expanded, setExpanded] = useState(false);
   const [modalMode, setModalMode] = useState<IndCompareView>('wage');
@@ -271,10 +275,11 @@ export const WageIndustryCompareCard: React.FC<WageIndustryCompareCardProps> = (
         lciItems,
         lciPeriod,
         isCompact,
+        t,
       }),
       true
     );
-  }, [mode, activeWageItems, industryEarnings.latestPeriod, scopeLabel, lciItems, lciPeriod, isCompact]);
+  }, [mode, activeWageItems, industryEarnings.latestPeriod, scopeLabel, lciItems, lciPeriod, isCompact, t]);
 
   const openExpanded = useCallback(() => {
     setModalMode(mode);
@@ -311,10 +316,11 @@ export const WageIndustryCompareCard: React.FC<WageIndustryCompareCardProps> = (
         lciItems,
         lciPeriod,
         isCompact: modalCompact,
+        t,
       }),
       true
     );
-  }, [expanded, modalMode, activeWageItems, industryEarnings.latestPeriod, scopeLabel, lciItems, lciPeriod, modalCompact]);
+  }, [expanded, modalMode, activeWageItems, industryEarnings.latestPeriod, scopeLabel, lciItems, lciPeriod, modalCompact, t]);
 
   const handleDownloadCsv = () => {
     if (modalMode === 'wage') {
@@ -344,24 +350,24 @@ export const WageIndustryCompareCard: React.FC<WageIndustryCompareCardProps> = (
                 className="group/title inline-flex items-center gap-1.5 text-left focus:outline-none"
               >
                 <h3 className="text-sm font-bold text-slate-900 underline-offset-2 group-hover/title:text-blue-600 group-hover/title:underline sm:text-base">
-                  Cross-Industry Wage &amp; Labour-Cost Comparison
+                  {t.wageIndustryTitle}
                 </h3>
                 <Info className="h-3.5 w-3.5 shrink-0 text-slate-400 group-hover/title:text-blue-600" />
               </button>
               {mode === 'wage' ? (
                 <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
-                  Scope: {scopeLabel}
+                  {t.wageIndustryScopeBadge(scopeLabel)}
                 </span>
               ) : (
                 <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
-                  Enterprise LCI ({lciPeriod})
+                  {t.wageIndustryLciBadge(lciPeriod)}
                 </span>
               )}
             </div>
             <p className="mt-0.5 text-xs text-slate-500">
               {mode === 'wage'
-                ? `Official BOT/NSO EC_RL_014 average monthly wage across 12 Thai industries (${industryEarnings.latestPeriod}) — synced with the ${scopeLabel} filter`
-                : `Latest BOT quarterly Labour Cost Index YoY % (incl. OT & bonus, ${lciPeriod}) highlighting payroll inflation across sectors vs. All Industries`}
+                ? t.wageIndustrySubWage(industryEarnings.latestPeriod, scopeLabel)
+                : t.wageIndustrySubLci(lciPeriod)}
             </p>
           </div>
 
@@ -374,7 +380,7 @@ export const WageIndustryCompareCard: React.FC<WageIndustryCompareCardProps> = (
                   mode === 'wage' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Monthly Wage
+                {t.monthlyWageBtn}
               </button>
               {lciItems.length > 0 && (
                 <button
@@ -384,7 +390,7 @@ export const WageIndustryCompareCard: React.FC<WageIndustryCompareCardProps> = (
                     mode === 'lci' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Labour Cost YoY ({lciPeriod})
+                  {t.labourCostYoyBtn(lciPeriod)}
                 </button>
               )}
             </div>
@@ -392,7 +398,7 @@ export const WageIndustryCompareCard: React.FC<WageIndustryCompareCardProps> = (
               type="button"
               onClick={openExpanded}
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-900"
-              aria-label="Enlarge Cross-Industry Wage & Labour-Cost Comparison chart"
+              aria-label={`${t.enlargeChart}: ${t.wageIndustryTitle}`}
             >
               <Maximize2 className="h-3.5 w-3.5" />
             </button>
@@ -404,18 +410,23 @@ export const WageIndustryCompareCard: React.FC<WageIndustryCompareCardProps> = (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px] text-slate-500">
           <span className="inline-flex items-center gap-1 font-medium text-slate-600">
             <Database className="h-3 w-3 text-slate-400" />
-            BOT Open API • Bank of Thailand / NSO EC_RL_014 &amp; LCI
+            {localizeOrigin('BOT Open API', lang)} •{' '}
+            {lang === 'th' ? 'ธนาคารแห่งประเทศไทย / สสช. EC_RL_014 & LCI' : 'Bank of Thailand / NSO EC_RL_014 & LCI'}
           </span>
           <span className="font-medium text-slate-600">
-            Latest: {mode === 'wage' ? industryEarnings.latestPeriod : lciPeriod}
+            {t.latestPrefix} {mode === 'wage' ? industryEarnings.latestPeriod : lciPeriod}
           </span>
         </div>
       </article>
 
       <ChartModalShell
         open={expanded}
-        title="Cross-Industry Wage & Labour-Cost Comparison"
-        subtitle={`Official BOT/NSO industry wages (${scopeLabel}) & latest quarterly Labour Cost Index`}
+        title={t.wageIndustryTitle}
+        subtitle={
+          modalMode === 'wage'
+            ? t.wageIndustrySubWage(industryEarnings.latestPeriod, scopeLabel)
+            : t.wageIndustrySubLci(lciPeriod)
+        }
         onClose={() => setExpanded(false)}
         onOpenMethodology={onOpenDetail}
         onDownloadPng={() => downloadChartPng(modalChartRef.current, 'Thailand_Industry_Wages')}
@@ -429,7 +440,7 @@ export const WageIndustryCompareCard: React.FC<WageIndustryCompareCardProps> = (
               modalMode === 'wage' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600'
             }`}
           >
-            Monthly Wage ({scopeLabel})
+            {t.monthlyWageBtn} ({scopeLabel})
           </button>
           {lciItems.length > 0 && (
             <button
@@ -439,7 +450,7 @@ export const WageIndustryCompareCard: React.FC<WageIndustryCompareCardProps> = (
                 modalMode === 'lci' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600'
               }`}
             >
-              Labour Cost YoY ({lciPeriod})
+              {t.labourCostYoyBtn(lciPeriod)}
             </button>
           )}
         </div>

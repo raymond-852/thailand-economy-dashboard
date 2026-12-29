@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Calendar, Flag, TrendingUp, X } from 'lucide-react';
 import type { PolicyEvent } from '../types';
 import { formatEventDateRange } from '../utils/events';
+import { useI18n } from '../i18n/I18nContext';
 
 interface EventDetailModalProps {
   event: PolicyEvent | null;
@@ -9,6 +10,7 @@ interface EventDetailModalProps {
 }
 
 export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClose }) => {
+  const { lang, t } = useI18n();
   useEffect(() => {
     if (!event) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -56,7 +58,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
               </span>
               <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
                 <Calendar className="h-3 w-3 text-slate-500" />
-                {formatEventDateRange(event)}
+                {formatEventDateRange(event, lang)}
               </span>
             </div>
             <h2
@@ -79,7 +81,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
         <div className="mt-4 space-y-3.5">
           <section className="rounded-xl bg-slate-50 p-3.5 sm:p-4">
             <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Event / Policy Overview
+              {t.eventOverview}
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-700 sm:text-sm">
               {event.summary}
@@ -89,7 +91,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
           <section className="rounded-xl bg-blue-50/70 p-3.5 ring-1 ring-inset ring-blue-200/70 sm:p-4">
             <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-blue-900">
               <TrendingUp className="h-3.5 w-3.5 text-blue-600" />
-              <span>Expected Impact on Thai Business Data</span>
+              <span>{t.eventBusinessImpact}</span>
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-blue-950/90 sm:text-sm">
               {event.businessImpact}
@@ -103,7 +105,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
             onClick={onClose}
             className="w-full rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 sm:w-auto"
           >
-            Close
+            {t.close}
           </button>
         </div>
       </div>

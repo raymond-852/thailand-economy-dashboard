@@ -61,9 +61,9 @@ export function getIndustryEvents(
   return matched.map((ev, idx) => ({ ...ev, badgeIndex: idx + 1 }));
 }
 
-export function formatEventDateRange(ev: PolicyEvent): string {
+export function formatEventDateRange(ev: PolicyEvent, lang: 'en' | 'th' = 'en'): string {
   if (ev.kind === 'period' && ev.startDate && ev.endDate) {
-    return `${ev.startDate} to ${ev.endDate}`;
+    return lang === 'th' ? `${ev.startDate} ถึง ${ev.endDate}` : `${ev.startDate} to ${ev.endDate}`;
   }
   return ev.date ?? '';
 }

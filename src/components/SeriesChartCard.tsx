@@ -14,6 +14,8 @@ import {
   resolvePeriodRange,
 } from '../utils/events';
 import { downloadChartPng, downloadCsv } from '../utils/export';
+import { useI18n, type Language } from '../i18n/I18nContext';
+import { localizeOrigin, localizeUnit, type UiText } from '../i18n/ui';
 import { ChartModalShell } from './ChartModalShell';
 
 type NumberedPolicyEvent = PolicyEvent & { badgeIndex: number };
@@ -54,6 +56,8 @@ function buildSeriesOption(params: {
   showEvents: boolean;
   isCompact: boolean;
   enableDataZoom: boolean;
+  lang: Language;
+  t: UiText;
 }): echarts.EChartsOption {
   const {
     series,
@@ -65,6 +69,8 @@ function buildSeriesOption(params: {
     showEvents,
     isCompact,
     enableDataZoom,
+    lang,
+    t,
   } = params;
 
   const hasOverlays = filteredOverlays.length > 0;
@@ -108,7 +114,8 @@ function buildSeriesOption(params: {
   const hasReplacement21 = !isChangeMode && series.unit.includes('2.1=Replacement');
 
   const refLineValue = hasNeutral50 ? 50 : hasReplacement21 ? 2.1 : null;
-  const refLineLabel = hasNeutral50 ? '50 Neutral' : hasReplacement21 ? '2.1 Replacement' : '';
+  const refLineLabel = hasNeutral50 ? t.neutral50Ref : hasReplacement21 ? t.replacement21Ref : '';
+  const localizedUnitLabel = localizeUnit(series.unit, lang);
 
   // Build combined markLine data (horizontal reference line + vertical policy event lines)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -205,7 +212,7 @@ function buildSeriesOption(params: {
       : dates[Math.max(0, firstForecastIdx - 1)];
     markAreaData.push([
       {
-        name: 'IMF Forecast',
+        name: t.imfForecastZone,
         xAxis: forecastZoneStart,
         itemStyle: { color: 'rgba(99, 102, 241, 0.08)' },
         label: {
@@ -411,14 +418,14 @@ function buildSeriesOption(params: {
 
   const yAxisTitle =
     viewMode === 'value'
-      ? series.unit
+      ? localizedUnitLabel
       : viewMode === 'yoy'
         ? series.isRate
-          ? 'YoY Change (pp)'
-          : 'YoY % Change'
+          ? t.yoyChangePp
+          : t.yoyChangePct
         : series.isRate
-          ? `${popLabel} Change (pp)`
-          : `${popLabel} % Change`;
+          ? t.popChangePp(popLabel)
+          : t.popChangePct(popLabel);
 
   return {
     animationDuration: 350,
@@ -485,7 +492,7 @@ function buildSeriesOption(params: {
           ];
           const pObs = primaryByDate.get(dateKey);
           if (pObs) {
-            const pVal = `${formatValue(pObs.value, series.unit)}${series.unit === '%' ? '' : ` ${series.unit}`}`.trim();
+            const pVal = `${formatValue(pObs.value, series.unit)}${series.unit === '%' ? '' : ` ${localizedUnitLabel}`}`.trim();
             const rawHint =
               pObs.rawValue !== undefined && series.unit.includes('2019=100')
                 ? ` <span style="color:#94a3b8;font-weight:400">(${pObs.rawValue.toLocaleString('en-US', { maximumFractionDigits: 2 })})</span>`
@@ -498,7 +505,8 @@ function buildSeriesOption(params: {
           filteredOverlays.forEach((ov, idx) => {
             const oObs = overlayMaps[idx].get(dateKey);
             if (!oObs) return;
-            const oVal = `${formatValue(oObs.value, ov.unit)}${ov.unit === '%' ? '' : ` ${ov.unit}`}`.trim();
+            const oUnitDisp = localizeUnit(ov.unit, lang);
+            const oVal = `${formatValue(oObs.value, ov.unit)}${ov.unit === '%' ? '' : ` ${oUnitDisp}`}`.trim();
             const rawHint =
               oObs.rawValue !== undefined && ov.unit.includes('2019=100')
                 ? ` <span style="color:#94a3b8;font-weight:400">(${oObs.rawValue.toLocaleString('en-US', { maximumFractionDigits: 2 })})</span>`
@@ -514,16 +522,16 @@ function buildSeriesOption(params: {
 
         const obs = primaryByDate.get(dateKey);
         if (!obs) return '';
-        const valStr = `${formatValue(obs.value, series.unit)} ${series.unit === '%' ? '' : series.unit}`.trim();
+        const valStr = `${formatValue(obs.value, series.unit)} ${series.unit === '%' ? '' : localizedUnitLabel}`.trim();
         const yoyStr = formatDelta(obs.yoy, series.isRate);
         const popStr = formatDelta(obs.pop, series.isRate);
         const isForecastRow = Number(obs.date.slice(0, 4)) > currentYear;
         const forecastTag = isForecastRow
-          ? ' <span style="color:#a5b4fc;font-weight:500">(IMF Forecast)</span>'
+          ? ` <span style="color:#a5b4fc;font-weight:500">${t.imfForecastTag}</span>`
           : '';
         return [
           `<div style="font-weight:600;margin-bottom:4px;color:#e2e8f0">${obs.date}${forecastTag}</div>`,
-          `<div style="display:flex;justify-content:space-between;gap:14px"><span>Level:</span><strong>${valStr}</strong></div>`,
+          `<div style="display:flex;justify-content:space-between;gap:14px"><span>${t.levelTooltip}</span><strong>${valStr}</strong></div>`,
           `<div style="display:flex;justify-content:space-between;gap:14px"><span>YoY:</span><strong style="color:${(obs.yoy ?? 0) >= 0 ? '#34d399' : '#fb7185'}">${yoyStr}</strong></div>`,
           `<div style="display:flex;justify-content:space-between;gap:14px"><span>${popLabel}:</span><strong style="color:${(obs.pop ?? 0) >= 0 ? '#34d399' : '#fb7185'}">${popStr}</strong></div>`,
           eventLines,
@@ -612,6 +620,7 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
   highlighted = false,
   className = '',
 }) => {
+  const { lang, t } = useI18n();
   const chartContainerRef = useRef<HTMLDivElement | null>(null);
   const chartInstanceRef = useRef<echarts.ECharts | null>(null);
   const [isCompact, setIsCompact] = useState(false);
@@ -698,10 +707,12 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
         showEvents,
         isCompact,
         enableDataZoom: false,
+        lang,
+        t,
       }),
       true
     );
-  }, [filteredObs, filteredOverlays, viewMode, accentColor, series, isCompact, events, showEvents]);
+  }, [filteredObs, filteredOverlays, viewMode, accentColor, series, isCompact, events, showEvents, lang, t]);
 
   // Enlarged Modal ECharts lifecycle
   useEffect(() => {
@@ -743,6 +754,8 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
         showEvents: modalShowEvents,
         isCompact: modalCompact,
         enableDataZoom: true,
+        lang,
+        t,
       }),
       true
     );
@@ -756,15 +769,18 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
     modalCompact,
     events,
     modalShowEvents,
+    lang,
+    t,
   ]);
 
-  const freshness = getFreshnessStyle(series.freshness);
+  const freshness = getFreshnessStyle(series.freshness, lang);
   const popShort =
     series.frequency === 'quarterly' ? 'QoQ' : series.frequency === 'annual' ? 'YoY' : 'MoM';
+  const unitDisplay = localizeUnit(series.unit, lang);
 
   const displayLatest =
     series.latestValue !== null
-      ? `${formatValue(series.latestValue, series.unit)}${series.unit === '%' ? '' : ` ${series.unit}`}`
+      ? `${formatValue(series.latestValue, series.unit)}${series.unit === '%' ? '' : ` ${unitDisplay}`}`
       : '—';
 
   const yoyColor =
@@ -855,7 +871,7 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
               type="button"
               onClick={() => onOpenDetail(series)}
               className="group/title inline-flex min-h-[32px] max-w-full items-center gap-1.5 rounded-lg text-left transition-colors hover:text-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-              title="Click for calculation method, business implication & data notes"
+              title={t.methodologyTooltip}
             >
               <h3 className="text-sm font-bold leading-snug text-slate-900 underline-offset-2 group-hover/title:text-blue-600 group-hover/title:underline sm:text-base">
                 {series.title}
@@ -904,8 +920,8 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
               type="button"
               onClick={openExpanded}
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-500 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-              aria-label={`Enlarge ${series.title}`}
-              title="Enlarge chart"
+              aria-label={`${t.enlargeChart}: ${series.title}`}
+              title={t.enlargeChart}
             >
               <Maximize2 className="h-3.5 w-3.5" />
             </button>
@@ -924,7 +940,7 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
         {series.constituents && series.constituents.length > 0 && (
           <div className="mt-2.5 border-t border-slate-100 pt-2.5">
             <div className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-400">
-              Tracked SET Leaders (1Y YoY)
+              {t.trackedSetLeaders}
             </div>
             <div className="flex flex-wrap gap-1.5">
               {series.constituents.map((c) => {
@@ -959,7 +975,7 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="inline-flex items-center gap-1 font-medium text-slate-600">
               <OriginIcon className="h-3 w-3 text-slate-400" />
-              {series.origin}
+              {localizeOrigin(series.origin, lang)}
             </span>
             <span className="text-slate-300">•</span>
             <span className="max-w-[200px] truncate sm:max-w-none" title={series.sourceName}>
@@ -969,7 +985,7 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
 
           <div className="flex items-center gap-2">
             <span className="font-medium text-slate-600">
-              Latest: {series.latestDate ?? '—'}
+              {t.latestPrefix} {series.latestDate ?? '—'}
             </span>
             <span className={`inline-flex items-center gap-1 font-semibold ${freshness.text}`}>
               <span className={`h-1.5 w-1.5 rounded-full ${freshness.dot}`} />
@@ -1000,7 +1016,7 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
         {/* Independent Modal Controls */}
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-slate-500">Range:</span>
+            <span className="text-xs font-semibold text-slate-500">{t.rangeLabel}</span>
             <div className="inline-flex flex-1 rounded-xl bg-slate-100 p-1 sm:flex-initial">
               {MODAL_TIMEFRAMES.map((tf) => (
                 <button
@@ -1013,30 +1029,40 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  {tf.label}
+                  {tf.id === 'ALL' ? t.rangeAll : tf.label}
                 </button>
               ))}
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold text-slate-500">View:</span>
+            <span className="text-xs font-semibold text-slate-500">{t.viewLabel}</span>
             <div className="inline-flex flex-1 rounded-xl bg-slate-100 p-1 sm:flex-initial">
-              {MODAL_VIEW_MODES.map((vm) => (
-                <button
-                  key={vm.id}
-                  type="button"
-                  onClick={() => setModalViewMode(vm.id)}
-                  className={`min-h-[32px] flex-1 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-semibold transition-all sm:flex-initial sm:px-3 ${
-                    modalViewMode === vm.id
-                      ? 'bg-white text-slate-900 shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <span className="sm:hidden">{vm.shortLabel}</span>
-                  <span className="hidden sm:inline">{vm.label}</span>
-                </button>
-              ))}
+              {MODAL_VIEW_MODES.map((vm) => {
+                const label =
+                  vm.id === 'value' ? t.viewLevel : vm.id === 'yoy' ? t.viewYoy : t.viewPop;
+                const shortLabel =
+                  vm.id === 'value'
+                    ? t.viewLevelShort
+                    : vm.id === 'yoy'
+                      ? t.viewYoyShort
+                      : t.viewPopShort;
+                return (
+                  <button
+                    key={vm.id}
+                    type="button"
+                    onClick={() => setModalViewMode(vm.id)}
+                    className={`min-h-[32px] flex-1 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-semibold transition-all sm:flex-initial sm:px-3 ${
+                      modalViewMode === vm.id
+                        ? 'bg-white text-slate-900 shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <span className="sm:hidden">{shortLabel}</span>
+                    <span className="hidden sm:inline">{label}</span>
+                  </button>
+                );
+              })}
             </div>
 
             {events.length > 0 && (
@@ -1050,7 +1076,7 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
                 }`}
               >
                 <Flag className="h-3.5 w-3.5" />
-                <span>Events: {modalShowEvents ? 'ON' : 'OFF'}</span>
+                <span>{modalShowEvents ? t.eventsOn : t.eventsOff}</span>
               </button>
             )}
           </div>
@@ -1073,7 +1099,7 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
                   #{ev.badgeIndex}
                 </span>
                 <span className="text-slate-900">{ev.shortLabel}</span>
-                <span className="text-slate-400">({formatEventDateRange(ev)})</span>
+                <span className="text-slate-400">({formatEventDateRange(ev, lang)})</span>
               </button>
             ))}
           </div>
@@ -1091,7 +1117,7 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
         {series.constituents && series.constituents.length > 0 && (
           <div className="mt-3 border-t border-slate-100 pt-3">
             <div className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-400">
-              Tracked SET Leaders (1Y YoY)
+              {t.trackedSetLeaders}
             </div>
             <div className="flex flex-wrap gap-1.5">
               {series.constituents.map((c) => {
@@ -1126,13 +1152,15 @@ export const SeriesChartCard: React.FC<SeriesChartCardProps> = ({
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="inline-flex items-center gap-1 font-medium text-slate-600">
               <OriginIcon className="h-3.5 w-3.5 text-slate-400" />
-              {series.origin}
+              {localizeOrigin(series.origin, lang)}
             </span>
             <span className="text-slate-300">•</span>
             <span>{series.sourceName}</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="font-medium text-slate-600">Latest: {series.latestDate ?? '—'}</span>
+            <span className="font-medium text-slate-600">
+              {t.latestPrefix} {series.latestDate ?? '—'}
+            </span>
             <span className={`inline-flex items-center gap-1 font-semibold ${freshness.text}`}>
               <span className={`h-1.5 w-1.5 rounded-full ${freshness.dot}`} />
               {freshness.label}

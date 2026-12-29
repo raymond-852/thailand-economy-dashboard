@@ -3,6 +3,9 @@ import * as echarts from 'echarts';
 import { HardDrive, Info, Maximize2 } from 'lucide-react';
 import type { HouseholdSesData } from '../types';
 import { downloadChartPng, downloadCsv } from '../utils/export';
+import { useI18n, type Language } from '../i18n/I18nContext';
+import type { UiText } from '../i18n/ui';
+import { WAGE_REGIONS_TH } from '../i18n/catalogTh';
 import { ChartModalShell } from './ChartModalShell';
 
 type ViewTab = 'regional' | 'trend';
@@ -21,7 +24,9 @@ function buildHouseholdOption(
   data: HouseholdSesData,
   mode: ViewTab,
   isCompact: boolean,
-  enableDataZoom: boolean
+  enableDataZoom: boolean,
+  lang: Language,
+  t: UiText
 ): echarts.EChartsOption {
   if (mode === 'regional') {
     const regionalRows = data.rows.filter(
@@ -33,11 +38,11 @@ function buildHouseholdOption(
         r.incomeSouth !== null
     );
     const regions = [
-      { key: 'incomeGreaterBangkok' as const, label: 'Greater Bangkok' },
-      { key: 'incomeCentral' as const, label: 'Central' },
-      { key: 'incomeSouth' as const, label: 'Southern' },
-      { key: 'incomeNorth' as const, label: 'Northern' },
-      { key: 'incomeNortheast' as const, label: 'Northeastern' },
+      { key: 'incomeGreaterBangkok' as const, label: lang === 'th' ? WAGE_REGIONS_TH['Greater Bangkok'] : 'Greater Bangkok' },
+      { key: 'incomeCentral' as const, label: lang === 'th' ? WAGE_REGIONS_TH.Central : 'Central' },
+      { key: 'incomeSouth' as const, label: lang === 'th' ? WAGE_REGIONS_TH.Southern : 'Southern' },
+      { key: 'incomeNorth' as const, label: lang === 'th' ? WAGE_REGIONS_TH.Northern : 'Northern' },
+      { key: 'incomeNortheast' as const, label: lang === 'th' ? WAGE_REGIONS_TH.Northeastern : 'Northeastern' },
     ];
     const palette = ['#94a3b8', '#16a34a', '#0284c7'];
 
@@ -97,7 +102,7 @@ function buildHouseholdOption(
       },
       yAxis: {
         type: 'value',
-        name: 'THB / Month',
+        name: t.thbPerMonth,
         nameLocation: 'end',
         nameGap: 10,
         nameTextStyle: { align: 'left', color: '#475569', fontSize: isCompact ? 10 : 11, fontWeight: 600 },
@@ -181,38 +186,38 @@ function buildHouseholdOption(
       axisTick: { show: false },
       axisLabel: { color: '#64748b', fontSize: isCompact ? 10 : 11 },
     },
-    yAxis: {
-      type: 'value',
-      name: 'THB / Month',
-      nameLocation: 'end',
-      nameGap: 10,
-      nameTextStyle: { align: 'left', color: '#475569', fontSize: isCompact ? 10 : 11, fontWeight: 600 },
-      scale: true,
-      splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } },
-      axisLabel: {
-        color: '#64748b',
-        fontSize: isCompact ? 10 : 11,
-        formatter: (v: number) => `${(v / 1000).toFixed(1)}k`,
-      },
-    },
-    series: [
-      {
-        name: 'Average Monthly Income (Whole Kingdom)',
-        type: 'line',
-        smooth: 0.2,
-        symbolSize: 8,
-        lineStyle: { width: 3, color: '#16a34a' },
-        itemStyle: { color: '#16a34a' },
-        areaStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'rgba(22, 163, 74, 0.20)' },
-            { offset: 1, color: 'rgba(22, 163, 74, 0.02)' },
-          ]),
+      yAxis: {
+        type: 'value',
+        name: t.thbPerMonth,
+        nameLocation: 'end',
+        nameGap: 10,
+        nameTextStyle: { align: 'left', color: '#475569', fontSize: isCompact ? 10 : 11, fontWeight: 600 },
+        scale: true,
+        splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } },
+        axisLabel: {
+          color: '#64748b',
+          fontSize: isCompact ? 10 : 11,
+          formatter: (v: number) => `${(v / 1000).toFixed(1)}k`,
         },
-        data: incVals,
       },
-      {
-        name: 'Average Monthly Expenditure (Whole Kingdom)',
+      series: [
+        {
+          name: t.avgIncomeWkLegend,
+          type: 'line',
+          smooth: 0.2,
+          symbolSize: 8,
+          lineStyle: { width: 3, color: '#16a34a' },
+          itemStyle: { color: '#16a34a' },
+          areaStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: 'rgba(22, 163, 74, 0.20)' },
+              { offset: 1, color: 'rgba(22, 163, 74, 0.02)' },
+            ]),
+          },
+          data: incVals,
+        },
+        {
+          name: t.avgSpendWkLegend,
         type: 'line',
         smooth: 0.2,
         symbolSize: 7,
@@ -226,6 +231,7 @@ function buildHouseholdOption(
 }
 
 export const WageHouseholdCard: React.FC<WageHouseholdCardProps> = ({ data, onOpenDetail }) => {
+  const { lang, t } = useI18n();
   const [mode, setMode] = useState<ViewTab>('regional');
   const [expanded, setExpanded] = useState(false);
   const [modalMode, setModalMode] = useState<ViewTab>('regional');
@@ -269,8 +275,8 @@ export const WageHouseholdCard: React.FC<WageHouseholdCardProps> = ({ data, onOp
 
   useEffect(() => {
     if (!chartRef.current) return;
-    chartRef.current.setOption(buildHouseholdOption(data, mode, isCompact, false), true);
-  }, [data, mode, isCompact]);
+    chartRef.current.setOption(buildHouseholdOption(data, mode, isCompact, false, lang, t), true);
+  }, [data, mode, isCompact, lang, t]);
 
   const openExpanded = useCallback(() => {
     setModalMode(mode);
@@ -298,8 +304,11 @@ export const WageHouseholdCard: React.FC<WageHouseholdCardProps> = ({ data, onOp
 
   useEffect(() => {
     if (!expanded || !modalChartRef.current) return;
-    modalChartRef.current.setOption(buildHouseholdOption(data, modalMode, modalCompact, modalMode === 'trend'), true);
-  }, [expanded, data, modalMode, modalCompact]);
+    modalChartRef.current.setOption(
+      buildHouseholdOption(data, modalMode, modalCompact, modalMode === 'trend', lang, t),
+      true
+    );
+  }, [expanded, data, modalMode, modalCompact, lang, t]);
 
   const handleDownloadCsv = () => {
     downloadCsv(
@@ -339,17 +348,15 @@ export const WageHouseholdCard: React.FC<WageHouseholdCardProps> = ({ data, onOp
                 className="group/title inline-flex items-center gap-1.5 text-left focus:outline-none"
               >
                 <h3 className="text-sm font-bold text-slate-900 underline-offset-2 group-hover/title:text-blue-600 group-hover/title:underline sm:text-base">
-                  Household Income &amp; Regional Purchasing Power (NSO SES)
+                  {t.wageHouseholdTitle}
                 </h3>
                 <Info className="h-3.5 w-3.5 shrink-0 text-slate-400 group-hover/title:text-blue-600" />
               </button>
               <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
-                NSO Biennial Household Survey
+                {t.wageHouseholdBadge}
               </span>
             </div>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Official NSO Thailand average monthly household income across 5 regions (2023 vs. 2025) and nationwide income vs. expenditure trajectory (2015–2025)
-            </p>
+            <p className="mt-0.5 text-xs text-slate-500">{t.wageHouseholdSub}</p>
           </div>
 
           <div className="flex items-center gap-2 self-start">
@@ -361,7 +368,7 @@ export const WageHouseholdCard: React.FC<WageHouseholdCardProps> = ({ data, onOp
                   mode === 'regional' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                By Region
+                {t.byRegion}
               </button>
               <button
                 type="button"
@@ -370,14 +377,14 @@ export const WageHouseholdCard: React.FC<WageHouseholdCardProps> = ({ data, onOp
                   mode === 'trend' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Income vs. Spend
+                {t.incomeVsSpend}
               </button>
             </div>
             <button
               type="button"
               onClick={openExpanded}
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-900"
-              aria-label="Enlarge Household Income & Regional Purchasing Power chart"
+              aria-label={`${t.enlargeChart}: ${t.wageHouseholdTitle}`}
             >
               <Maximize2 className="h-3.5 w-3.5" />
             </button>
@@ -388,26 +395,36 @@ export const WageHouseholdCard: React.FC<WageHouseholdCardProps> = ({ data, onOp
         {latestRow && (
           <div className="mt-3.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
             <div className="rounded-xl bg-emerald-50/70 px-3 py-2.5 ring-1 ring-emerald-200/70">
-              <div className="text-[11px] font-semibold text-emerald-800">Whole Kingdom ({latestRow.year})</div>
+              <div className="text-[11px] font-semibold text-emerald-800">
+                {t.wholeKingdom} ({latestRow.year})
+              </div>
               <div className="mt-0.5 text-base font-extrabold text-slate-900">{fmtThb(latestRow.incomeWholeKingdom)}</div>
               <div className={`text-[11px] font-semibold ${(incDeltaPct ?? 0) >= 0 ? 'text-emerald-700' : 'text-rose-600'}`}>
-                {incDeltaPct !== null ? `${incDeltaPct >= 0 ? '+' : ''}${incDeltaPct.toFixed(1)}% vs. ${prevRow?.year}` : 'per month'}
+                {incDeltaPct !== null
+                  ? `${incDeltaPct >= 0 ? '+' : ''}${incDeltaPct.toFixed(1)}% ${t.vsPriorYear(prevRow?.year ?? '')}`
+                  : t.perMonth}
               </div>
             </div>
             <div className="rounded-xl bg-blue-50/70 px-3 py-2.5 ring-1 ring-blue-200/70">
-              <div className="text-[11px] font-semibold text-blue-800">Greater Bangkok ({latestRow.year})</div>
+              <div className="text-[11px] font-semibold text-blue-800">
+                {t.greaterBangkok} ({latestRow.year})
+              </div>
               <div className="mt-0.5 text-base font-extrabold text-slate-900">{fmtThb(latestRow.incomeGreaterBangkok)}</div>
-              <div className="text-[11px] text-slate-500">Highest regional market</div>
+              <div className="text-[11px] text-slate-500">{t.highestRegionalMarket}</div>
             </div>
             <div className="rounded-xl bg-rose-50/60 px-3 py-2.5 ring-1 ring-rose-200/70">
-              <div className="text-[11px] font-semibold text-rose-800">Monthly Spend ({latestRow.year})</div>
+              <div className="text-[11px] font-semibold text-rose-800">
+                {t.monthlySpend} ({latestRow.year})
+              </div>
               <div className="mt-0.5 text-base font-extrabold text-slate-900">{fmtThb(latestRow.expenditureWholeKingdom)}</div>
-              <div className="text-[11px] text-slate-500">Average household outlay</div>
+              <div className="text-[11px] text-slate-500">{t.avgHouseholdOutlay}</div>
             </div>
             <div className="rounded-xl bg-slate-50 px-3 py-2.5 ring-1 ring-slate-200/80">
-              <div className="text-[11px] font-semibold text-slate-600">Monthly Surplus ({latestRow.year})</div>
+              <div className="text-[11px] font-semibold text-slate-600">
+                {t.monthlySurplus} ({latestRow.year})
+              </div>
               <div className="mt-0.5 text-base font-extrabold text-slate-900">{fmtThb(surplus)}</div>
-              <div className="text-[11px] text-slate-500">Income minus expenditure</div>
+              <div className="text-[11px] text-slate-500">{t.incomeMinusSpend}</div>
             </div>
           </div>
         )}
@@ -420,15 +437,16 @@ export const WageHouseholdCard: React.FC<WageHouseholdCardProps> = ({ data, onOp
             {data.origin} • {data.sourceName}
           </span>
           <span className="font-medium text-slate-600">
-            Latest: {data.latestYear} • <span className="font-semibold text-indigo-700">Biennial Structural</span>
+            {t.latestPrefix} {data.latestYear} •{' '}
+            <span className="font-semibold text-indigo-700">{t.biennialStructural}</span>
           </span>
         </div>
       </article>
 
       <ChartModalShell
         open={expanded}
-        title="Household Income & Regional Purchasing Power (NSO SES)"
-        subtitle="Official NSO Thailand biennial average monthly household income & expenditure"
+        title={t.wageHouseholdTitle}
+        subtitle={t.wageHouseholdModalSub}
         onClose={() => setExpanded(false)}
         onOpenMethodology={onOpenDetail}
         onDownloadPng={() => downloadChartPng(modalChartRef.current, 'Thailand_Household_Income_SES')}
@@ -443,7 +461,7 @@ export const WageHouseholdCard: React.FC<WageHouseholdCardProps> = ({ data, onOp
                 modalMode === 'regional' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600'
               }`}
             >
-              By Region (2023 vs. 2025)
+              {t.byRegionFull}
             </button>
             <button
               type="button"
@@ -452,7 +470,7 @@ export const WageHouseholdCard: React.FC<WageHouseholdCardProps> = ({ data, onOp
                 modalMode === 'trend' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600'
               }`}
             >
-              Income vs. Expenditure (2015–2025)
+              {t.incomeVsSpendFull}
             </button>
           </div>
         </div>

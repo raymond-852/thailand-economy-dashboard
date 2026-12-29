@@ -3,7 +3,10 @@ import * as echarts from 'echarts';
 import { Info, Maximize2 } from 'lucide-react';
 import type { Scorecard, SeriesItem } from '../types';
 import { downloadChartPng, downloadCsv } from '../utils/export';
+import { getStatusLabel } from '../utils/format';
 import { computeSectorScoreBreakdown, type SectorScoreBreakdown } from '../utils/scoring';
+import { useI18n, type Language } from '../i18n/I18nContext';
+import type { UiText } from '../i18n/ui';
 import { ChartModalShell } from './ChartModalShell';
 
 interface SectorComparisonChartProps {
@@ -17,7 +20,9 @@ interface SectorComparisonChartProps {
 function buildComparisonOption(
   sorted: Scorecard[],
   breakdownMap: Map<string, SectorScoreBreakdown>,
-  isCompact: boolean
+  isCompact: boolean,
+  lang: Language,
+  t: UiText
 ): echarts.EChartsOption {
   return {
     animationDuration: 400,
@@ -45,7 +50,7 @@ function buildComparisonOption(
         const driverHtml =
           topDrivers.length > 0
             ? `<div style="margin-top:6px;padding-top:5px;border-top:1px solid rgba(148,163,184,0.25);font-size:11px">` +
-              `<div style="color:#94a3b8;margin-bottom:3px">Top Contributors (Σw = ${bd!.totalWeight.toFixed(1)}):</div>` +
+              `<div style="color:#94a3b8;margin-bottom:3px">${t.topContributors(bd!.totalWeight.toFixed(1))}</div>` +
               topDrivers
                 .map((d) => {
                   const pos = d.weightedContribution >= 0;
@@ -61,7 +66,7 @@ function buildComparisonOption(
 
         return `
           <div style="font-weight:700;margin-bottom:4px;color:#f8fafc">${sc.name}</div>
-          <div style="color:#e2e8f0">Status: <strong>${sc.status}</strong> · Score: <strong>${sc.prospectScore > 0 ? '+' : ''}${sc.prospectScore.toFixed(2)}</strong></div>
+          <div style="color:#e2e8f0">${t.statusLabel}: <strong>${getStatusLabel(sc.status, lang)}</strong> · ${t.scoreLabel}: <strong>${sc.prospectScore > 0 ? '+' : ''}${sc.prospectScore.toFixed(2)}</strong></div>
           ${driverHtml}
           <div style="margin-top:5px;max-width:260px;white-space:normal;color:#cbd5e1;font-size:11px">${sc.takeaway}</div>
         `;
@@ -124,6 +129,7 @@ export const SectorComparisonChart: React.FC<SectorComparisonChartProps> = ({
   onSelectIndustry,
   onOpenDetail,
 }) => {
+  const { lang, t } = useI18n();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<echarts.ECharts | null>(null);
   const modalContainerRef = useRef<HTMLDivElement | null>(null);
@@ -194,8 +200,8 @@ export const SectorComparisonChart: React.FC<SectorComparisonChartProps> = ({
   useEffect(() => {
     const chart = chartRef.current;
     if (!chart) return;
-    chart.setOption(buildComparisonOption(sorted, breakdownMap, isCompact), true);
-  }, [sorted, breakdownMap, isCompact]);
+    chart.setOption(buildComparisonOption(sorted, breakdownMap, isCompact, lang, t), true);
+  }, [sorted, breakdownMap, isCompact, lang, t]);
 
   // Enlarged Modal ECharts lifecycle
   useEffect(() => {
@@ -250,8 +256,8 @@ export const SectorComparisonChart: React.FC<SectorComparisonChartProps> = ({
     if (!expanded) return;
     const chart = modalChartRef.current;
     if (!chart) return;
-    chart.setOption(buildComparisonOption(sorted, breakdownMap, modalCompact), true);
-  }, [expanded, sorted, breakdownMap, modalCompact]);
+    chart.setOption(buildComparisonOption(sorted, breakdownMap, modalCompact, lang, t), true);
+  }, [expanded, sorted, breakdownMap, modalCompact, lang, t]);
 
   const handleDownloadCsv = () => {
     downloadCsv(
@@ -278,27 +284,25 @@ export const SectorComparisonChart: React.FC<SectorComparisonChartProps> = ({
               type="button"
               onClick={onOpenDetail}
               className="group/title inline-flex min-h-[32px] max-w-full items-center gap-1.5 rounded-lg text-left transition-colors hover:text-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-              title="Click for calculation method & scoring formula"
+              title={t.methodologyTooltip}
             >
               <h2 className="text-base font-bold text-slate-900 underline-offset-2 group-hover/title:text-blue-600 group-hover/title:underline">
-                Cross-Industry Business Prospect Momentum
+                {t.crossSectorTitle}
               </h2>
               <Info className="h-4 w-4 shrink-0 text-slate-400 transition-colors group-hover/title:text-blue-600" />
             </button>
-            <p className="text-xs text-slate-500">
-              Weighted composite YoY momentum across official macro indicators &amp; SET corporate leaders (&ge; +2 Expanding, &le; -2 Contracting).
-            </p>
+            <p className="text-xs text-slate-500">{t.crossSectorSubtitle}</p>
           </div>
           <div className="flex items-center justify-between gap-3 sm:justify-end">
             <div className="flex items-center gap-3 text-[11px] font-medium text-slate-500">
               <span className="inline-flex items-center gap-1">
-                <span className="h-2.5 w-2.5 rounded-xs bg-emerald-500" /> Expanding
+                <span className="h-2.5 w-2.5 rounded-xs bg-emerald-500" /> {t.expanding}
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="h-2.5 w-2.5 rounded-xs bg-amber-500" /> Stable
+                <span className="h-2.5 w-2.5 rounded-xs bg-amber-500" /> {t.stable}
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="h-2.5 w-2.5 rounded-xs bg-rose-500" /> Contracting
+                <span className="h-2.5 w-2.5 rounded-xs bg-rose-500" /> {t.contracting}
               </span>
             </div>
 
@@ -306,8 +310,8 @@ export const SectorComparisonChart: React.FC<SectorComparisonChartProps> = ({
               type="button"
               onClick={() => setExpanded(true)}
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-500 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-              aria-label="Enlarge Cross-Industry Business Prospect Momentum"
-              title="Enlarge chart"
+              aria-label={`${t.enlargeChart}: ${t.crossSectorTitle}`}
+              title={t.enlargeChart}
             >
               <Maximize2 className="h-3.5 w-3.5" />
             </button>
@@ -318,15 +322,15 @@ export const SectorComparisonChart: React.FC<SectorComparisonChartProps> = ({
           ref={containerRef}
           className="h-[260px] w-full sm:h-[290px]"
           role="img"
-          aria-label="Cross-industry business prospect momentum chart"
+          aria-label={t.crossSectorTitle}
         />
       </section>
 
       {/* Click-to-Enlarge Lightbox Modal */}
       <ChartModalShell
         open={expanded}
-        title="Cross-Industry Business Prospect Momentum"
-        subtitle="Weighted composite YoY momentum across official macro indicators & SET corporate leaders (≥ +2 Expanding, ≤ -2 Contracting). Click any bar to jump to that sector."
+        title={t.crossSectorTitle}
+        subtitle={t.crossSectorModalSubtitle}
         onClose={() => setExpanded(false)}
         onOpenMethodology={onOpenDetail}
         onDownloadPng={() =>
@@ -337,18 +341,16 @@ export const SectorComparisonChart: React.FC<SectorComparisonChartProps> = ({
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-500">
           <div className="flex items-center gap-4">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-xs bg-emerald-500" /> Expanding (&ge; +2.0)
+              <span className="h-2.5 w-2.5 rounded-xs bg-emerald-500" /> {t.thresholdExpanding}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-xs bg-amber-500" /> Stable
+              <span className="h-2.5 w-2.5 rounded-xs bg-amber-500" /> {t.stable}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-xs bg-rose-500" /> Contracting (&le; -2.0)
+              <span className="h-2.5 w-2.5 rounded-xs bg-rose-500" /> {t.thresholdContracting}
             </span>
           </div>
-          <span className="text-[11px] text-slate-400">
-            Click any sector bar to explore its charts
-          </span>
+          <span className="text-[11px] text-slate-400">{t.clickAnyBarHint}</span>
         </div>
 
         <div

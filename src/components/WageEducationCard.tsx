@@ -3,6 +3,9 @@ import * as echarts from 'echarts';
 import { Database, Info, Maximize2 } from 'lucide-react';
 import type { WageEducationData } from '../types';
 import { downloadChartPng, downloadCsv } from '../utils/export';
+import { useI18n, type Language } from '../i18n/I18nContext';
+import { localizeOrigin, type UiText } from '../i18n/ui';
+import { WAGE_EDUCATION_TH } from '../i18n/catalogTh';
 import { ChartModalShell } from './ChartModalShell';
 
 type EduView = 'ranked' | 'trend';
@@ -25,7 +28,9 @@ function buildEducationOption(
   data: WageEducationData,
   mode: EduView,
   isCompact: boolean,
-  enableDataZoom: boolean
+  enableDataZoom: boolean,
+  lang: Language,
+  t: UiText
 ): echarts.EChartsOption {
   if (mode === 'ranked') {
     const ordered = [...data.levels].reverse();
@@ -56,14 +61,14 @@ function buildEducationOption(
               : `${item.yoyPct >= 0 ? '+' : ''}${item.yoyPct.toFixed(1)}% YoY`;
           return [
             `<div style="font-weight:600;margin-bottom:4px;color:#e2e8f0">${item.name} (${data.latestPeriod})</div>`,
-            `<div style="display:flex;justify-content:space-between;gap:14px"><span style="color:#e2e8f0">Avg Monthly Wage:</span><strong>฿${Math.round(item.value).toLocaleString('en-US')}</strong></div>`,
-            `<div style="display:flex;justify-content:space-between;gap:14px"><span style="color:#e2e8f0">YoY Change:</span><strong style="color:${(item.yoyPct ?? 0) >= 0 ? '#34d399' : '#fb7185'}">${yoyStr}</strong></div>`,
+            `<div style="display:flex;justify-content:space-between;gap:14px"><span style="color:#e2e8f0">${t.avgMonthlyWageTooltip}</span><strong>฿${Math.round(item.value).toLocaleString('en-US')}</strong></div>`,
+            `<div style="display:flex;justify-content:space-between;gap:14px"><span style="color:#e2e8f0">${t.yoyChangeTooltip}</span><strong style="color:${(item.yoyPct ?? 0) >= 0 ? '#34d399' : '#fb7185'}">${yoyStr}</strong></div>`,
           ].join('');
         },
       },
       xAxis: {
         type: 'value',
-        name: 'THB / mo',
+        name: t.thbPerMoShort,
         nameLocation: 'end',
         nameTextStyle: { color: '#475569', fontSize: 10, fontWeight: 600 },
         splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } },
@@ -179,7 +184,7 @@ function buildEducationOption(
     },
     yAxis: {
       type: 'value',
-      name: 'THB / Month',
+      name: t.thbPerMonth,
       nameLocation: 'end',
       nameGap: 10,
       nameTextStyle: { align: 'left', color: '#475569', fontSize: isCompact ? 10 : 11, fontWeight: 600 },
@@ -191,19 +196,20 @@ function buildEducationOption(
         formatter: (v: number) => `${(v / 1000).toFixed(0)}k`,
       },
     },
-    series: TREND_KEYS.filter((t) => data.byLevelPeriod[t.key]).map((t) => ({
-      name: t.label,
+    series: TREND_KEYS.filter((tk) => data.byLevelPeriod[tk.key]).map((tk) => ({
+      name: lang === 'th' ? WAGE_EDUCATION_TH[tk.key] ?? tk.label : tk.label,
       type: 'line',
       smooth: 0.2,
       showSymbol: false,
-      lineStyle: { width: 2.2, color: t.color },
-      itemStyle: { color: t.color },
-      data: periods.map((p) => data.byLevelPeriod[t.key]?.[p] ?? null),
+      lineStyle: { width: 2.2, color: tk.color },
+      itemStyle: { color: tk.color },
+      data: periods.map((p) => data.byLevelPeriod[tk.key]?.[p] ?? null),
     })),
   };
 }
 
 export const WageEducationCard: React.FC<WageEducationCardProps> = ({ data, onOpenDetail }) => {
+  const { lang, t } = useI18n();
   const [mode, setMode] = useState<EduView>('ranked');
   const [expanded, setExpanded] = useState(false);
   const [modalMode, setModalMode] = useState<EduView>('ranked');
@@ -235,8 +241,8 @@ export const WageEducationCard: React.FC<WageEducationCardProps> = ({ data, onOp
 
   useEffect(() => {
     if (!chartRef.current) return;
-    chartRef.current.setOption(buildEducationOption(data, mode, isCompact, false), true);
-  }, [data, mode, isCompact]);
+    chartRef.current.setOption(buildEducationOption(data, mode, isCompact, false, lang, t), true);
+  }, [data, mode, isCompact, lang, t]);
 
   const openExpanded = useCallback(() => {
     setModalMode(mode);
@@ -265,10 +271,10 @@ export const WageEducationCard: React.FC<WageEducationCardProps> = ({ data, onOp
   useEffect(() => {
     if (!expanded || !modalChartRef.current) return;
     modalChartRef.current.setOption(
-      buildEducationOption(data, modalMode, modalCompact, modalMode === 'trend'),
+      buildEducationOption(data, modalMode, modalCompact, modalMode === 'trend', lang, t),
       true
     );
-  }, [expanded, data, modalMode, modalCompact]);
+  }, [expanded, data, modalMode, modalCompact, lang, t]);
 
   const handleDownloadCsv = () => {
     if (modalMode === 'ranked') {
@@ -299,17 +305,15 @@ export const WageEducationCard: React.FC<WageEducationCardProps> = ({ data, onOp
                 className="group/title inline-flex items-center gap-1.5 text-left focus:outline-none"
               >
                 <h3 className="text-sm font-bold text-slate-900 underline-offset-2 group-hover/title:text-blue-600 group-hover/title:underline sm:text-base">
-                  Average Monthly Wage by Education Level ({data.latestPeriod})
+                  {t.wageEducationTitle(data.latestPeriod)}
                 </h3>
                 <Info className="h-3.5 w-3.5 shrink-0 text-slate-400 group-hover/title:text-blue-600" />
               </button>
               <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
-                Whole Kingdom (All Employees)
+                {t.wageEducationBadge}
               </span>
             </div>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Official BOT/NSO quarterly employee wages across 9 educational attainment tiers — highlights Thailand’s graduate &amp; vocational skill wage premium
-            </p>
+            <p className="mt-0.5 text-xs text-slate-500">{t.wageEducationSub}</p>
           </div>
 
           <div className="flex items-center gap-2 self-start">
@@ -321,7 +325,7 @@ export const WageEducationCard: React.FC<WageEducationCardProps> = ({ data, onOp
                   mode === 'ranked' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                By Education Tier
+                {t.byEducationTier}
               </button>
               <button
                 type="button"
@@ -330,14 +334,14 @@ export const WageEducationCard: React.FC<WageEducationCardProps> = ({ data, onOp
                   mode === 'trend' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Quarterly Trend
+                {t.quarterlyTrend}
               </button>
             </div>
             <button
               type="button"
               onClick={openExpanded}
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-900"
-              aria-label="Enlarge Average Monthly Wage by Education Level chart"
+              aria-label={`${t.enlargeChart}: ${t.wageEducationTitle(data.latestPeriod)}`}
             >
               <Maximize2 className="h-3.5 w-3.5" />
             </button>
@@ -349,16 +353,19 @@ export const WageEducationCard: React.FC<WageEducationCardProps> = ({ data, onOp
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px] text-slate-500">
           <span className="inline-flex items-center gap-1 font-medium text-slate-600">
             <Database className="h-3 w-3 text-slate-400" />
-            BOT Open API • Bank of Thailand / NSO Labour Force Survey
+            {localizeOrigin('BOT Open API', lang)} •{' '}
+            {lang === 'th' ? 'ธนาคารแห่งประเทศไทย / สสช.' : 'Bank of Thailand / NSO Labour Force Survey'}
           </span>
-          <span className="font-medium text-slate-600">Latest: {data.latestPeriod}</span>
+          <span className="font-medium text-slate-600">
+            {t.latestPrefix} {data.latestPeriod}
+          </span>
         </div>
       </article>
 
       <ChartModalShell
         open={expanded}
-        title={`Average Monthly Wage by Education Level (${data.latestPeriod})`}
-        subtitle="Official BOT/NSO quarterly average monthly employee wage by educational attainment"
+        title={t.wageEducationTitle(data.latestPeriod)}
+        subtitle={t.wageEducationSub}
         onClose={() => setExpanded(false)}
         onOpenMethodology={onOpenDetail}
         onDownloadPng={() => downloadChartPng(modalChartRef.current, 'Thailand_Wages_By_Education')}
@@ -372,7 +379,7 @@ export const WageEducationCard: React.FC<WageEducationCardProps> = ({ data, onOp
               modalMode === 'ranked' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600'
             }`}
           >
-            By Education Tier
+            {t.byEducationTier}
           </button>
           <button
             type="button"
@@ -381,7 +388,7 @@ export const WageEducationCard: React.FC<WageEducationCardProps> = ({ data, onOp
               modalMode === 'trend' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600'
             }`}
           >
-            Quarterly Trend
+            {t.quarterlyTrend}
           </button>
         </div>
         <div ref={modalElRef} className="mt-3 h-[48vh] min-h-[340px] w-full sm:h-[56vh]" />
