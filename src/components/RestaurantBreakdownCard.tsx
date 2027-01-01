@@ -8,6 +8,7 @@ import { ChartModalShell } from './ChartModalShell';
 
 type MetricView = 'fb_trend' | 'receipts' | 'establishments';
 type ScaleMode = 'actual' | 'indexed';
+type TrendFreq = 'quarterly' | 'annual';
 
 interface RestaurantBreakdownCardProps {
   data?: RestaurantAnalyticsData | null;
@@ -151,13 +152,28 @@ function buildRestOption(
   data: RestaurantAnalyticsData,
   metric: MetricView,
   scaleMode: ScaleMode,
+  trendFreq: TrendFreq,
   isCompact: boolean,
   lang: Language
 ): echarts.EChartsOption {
   if (metric === 'fb_trend') {
-    const periods = data.trendPeriods;
+    const sub = data.fbSubCategories;
+    const useAnnual = trendFreq === 'annual' && Boolean(sub && sub.years.length > 0);
+    const periods = useAnnual ? sub!.years : data.trendPeriods;
     const fbRec = data.receiptsByTypePeriod.food_beverage ?? {};
     const fbEst = data.establishmentsByTypePeriod.food_beverage ?? {};
+    const recSeriesData = useAnnual
+      ? periods.map((yr) => {
+          const v = sub!.byYear[yr]?.totalReceiptsThbMn;
+          return v !== null && v !== undefined ? Number((v / 1000).toFixed(1)) : null;
+        })
+      : periods.map((p) => (fbRec[p] !== undefined ? Number((fbRec[p] / 1000).toFixed(1)) : null));
+    const estSeriesData = useAnnual
+      ? periods.map((yr) => {
+          const v = sub!.byYear[yr]?.totalEstablishments;
+          return v !== null && v !== undefined ? Number((v / 1000).toFixed(1)) : null;
+        })
+      : periods.map((p) => (fbEst[p] !== undefined ? Number((fbEst[p] / 1000).toFixed(1)) : null));
     return {
       animationDuration: 350,
       grid: { top: 40, right: isCompact ? 50 : 64, bottom: 26, left: isCompact ? 52 : 66 },
@@ -192,9 +208,9 @@ function buildRestOption(
         {
           name: lang === 'th' ? 'รายรับธุรกิจอาหารและเครื่องดื่ม (พันล้านบาท)' : 'F&B Receipts (THB Bn)',
           type: 'bar',
-          barMaxWidth: 26,
+          barMaxWidth: useAnnual ? 36 : 26,
           itemStyle: { color: '#ea580c', borderRadius: [4, 4, 0, 0] },
-          data: periods.map((p) => (fbRec[p] !== undefined ? Number((fbRec[p] / 1000).toFixed(1)) : null)),
+          data: recSeriesData,
         },
         {
           name: lang === 'th' ? 'จำนวนสถานประกอบการ (พันแห่ง)' : 'F&B Establishments (Thousands)',
@@ -204,7 +220,7 @@ function buildRestOption(
           symbolSize: 6,
           lineStyle: { width: 2.5, color: '#0f766e' },
           itemStyle: { color: '#0f766e' },
-          data: periods.map((p) => (fbEst[p] !== undefined ? Number((fbEst[p] / 1000).toFixed(1)) : null)),
+          data: estSeriesData,
         },
       ],
     };
@@ -397,9 +413,11 @@ export const RestaurantBreakdownCard: React.FC<RestaurantBreakdownCardProps> = (
   const { lang, t } = useI18n();
   const [metric, setMetric] = useState<MetricView>('fb_trend');
   const [scaleMode, setScaleMode] = useState<ScaleMode>('actual');
+  const [trendFreq, setTrendFreq] = useState<TrendFreq>('quarterly');
   const [expanded, setExpanded] = useState(false);
   const [modalMetric, setModalMetric] = useState<MetricView>('fb_trend');
   const [modalScaleMode, setModalScaleMode] = useState<ScaleMode>('actual');
+  const [modalTrendFreq, setModalTrendFreq] = useState<TrendFreq>('quarterly');
   const [isCompact, setIsCompact] = useState(false);
   const [modalCompact, setModalCompact] = useState(false);
 
@@ -435,8 +453,8 @@ export const RestaurantBreakdownCard: React.FC<RestaurantBreakdownCardProps> = (
 
   useEffect(() => {
     if (!data) return;
-    chartRef.current?.setOption(buildRestOption(data, metric, scaleMode, isCompact, lang), true);
-  }, [data, metric, scaleMode, isCompact, lang]);
+    chartRef.current?.setOption(buildRestOption(data, metric, scaleMode, trendFreq, isCompact, lang), true);
+  }, [data, metric, scaleMode, trendFreq, isCompact, lang]);
 
   useEffect(() => {
     if (!expanded || !data) return;
@@ -458,9 +476,10 @@ export const RestaurantBreakdownCard: React.FC<RestaurantBreakdownCardProps> = (
 
   useEffect(() => {
     if (!expanded || !data) return;
-    modalChartRef.current?.setOption(buildRestOption(data, modalMetric, modalScaleMode, modalCompact, lang), true);
-  }, [expanded, data, modalMetric, modalScaleMode, modalCompact, lang]);
+    modalChartRef.current?.setOption(buildRestOption(data, modalMetric, modalScaleMode, modalTrendFreq, modalCompact, lang), true);
+  }, [expanded, data, modalMetric, modalScaleMode, modalTrendFreq, modalCompact, lang]);
 
+  const isAnnualTrend = metric === 'fb_trend' && trendFreq === 'annual' && Boolean(sub);
   const title =
     lang === 'th'
       ? `รายรับและจำนวนสถานประกอบการร้านอาหารแยกตามประเภท (สสช.)`
@@ -469,9 +488,13 @@ export const RestaurantBreakdownCard: React.FC<RestaurantBreakdownCardProps> = (
     ? lang === 'th'
       ? `แนวโน้มรายปี (${baseYr}–${latestYr}) จำแนกตามประเภทย่อยธุรกิจอาหารและเครื่องดื่ม TSIC 56 (ภัตตาคาร คาเฟ่ บาร์ จัดเลี้ยง และอื่นๆ)`
       : `Multi-year trend (${baseYr}–${latestYr}) across official NSO TSIC Division 56 F&B sub-categories (Restaurants, Cafés, Bars, Catering & Other)`
-    : lang === 'th'
-      ? 'ข้อมูลการสำรวจยอดขายรายไตรมาสจากสำนักงานสถิติแห่งชาติ (สสช.) แยกรายรับและจำนวนสถานประกอบการธุรกิจอาหารและเครื่องดื่ม'
-      : 'Official NSO Thailand Quarterly Sales Survey tracking food & beverage receipts and active establishments';
+    : isAnnualTrend
+      ? lang === 'th'
+        ? `แนวโน้มรายปี (${baseYr}–${latestYr}) จากโครงการสำรวจธุรกิจทางการค้าและบริการ / สำมะโนธุรกิจ สสช.`
+        : `10-year biennial annual trend (${baseYr}–${latestYr}) from NSO Business Trade & Services Survey / Census`
+      : lang === 'th'
+        ? 'ข้อมูลการสำรวจยอดขายรายไตรมาสจากสำนักงานสถิติแห่งชาติ (สสช.) แยกรายรับและจำนวนสถานประกอบการธุรกิจอาหารและเครื่องดื่ม'
+        : 'Official NSO Thailand Quarterly Sales Survey tracking food & beverage receipts and active establishments';
 
   const renderToggle = (active: MetricView, onChange: (v: MetricView) => void) => (
     <div className="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
@@ -498,6 +521,32 @@ export const RestaurantBreakdownCard: React.FC<RestaurantBreakdownCardProps> = (
       </button>
     </div>
   );
+
+  const renderTrendFreqToggle = (curFreq: TrendFreq, onChange: (f: TrendFreq) => void) => {
+    if (!sub || sub.years.length === 0) return null;
+    return (
+      <div className="inline-flex items-center gap-1 rounded-xl bg-slate-100/90 p-1 text-[11px] font-semibold">
+        <button
+          type="button"
+          onClick={() => onChange('quarterly')}
+          className={`rounded-lg px-2.5 py-0.5 transition-all ${
+            curFreq === 'quarterly' ? 'bg-white text-orange-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          {lang === 'th' ? 'รายไตรมาส (2023–2025)' : 'Quarterly (2023–2025)'}
+        </button>
+        <button
+          type="button"
+          onClick={() => onChange('annual')}
+          className={`rounded-lg px-2.5 py-0.5 transition-all ${
+            curFreq === 'annual' ? 'bg-white text-orange-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          {lang === 'th' ? `รายปี (${baseYr}–${latestYr})` : `Annual (${baseYr}–${latestYr})`}
+        </button>
+      </div>
+    );
+  };
 
   const renderScaleToggle = (curMode: ScaleMode, onChange: (m: ScaleMode) => void) => (
     <div className="inline-flex items-center gap-1 rounded-xl bg-slate-100/90 p-1 text-[11px] font-semibold">
@@ -548,6 +597,7 @@ export const RestaurantBreakdownCard: React.FC<RestaurantBreakdownCardProps> = (
                 onClick={() => {
                   setModalMetric(metric);
                   setModalScaleMode(scaleMode);
+                  setModalTrendFreq(trendFreq);
                   setExpanded(true);
                 }}
                 className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-900"
@@ -654,46 +704,65 @@ export const RestaurantBreakdownCard: React.FC<RestaurantBreakdownCardProps> = (
                 </div>
               </>
             ) : (
-              <div className="mt-3.5 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                <div className="rounded-xl bg-orange-50/70 px-3 py-2">
-                  <div className="text-[11px] font-medium text-orange-800">
-                    {lang === 'th' ? `รายรับ F&B (${data.latestPeriod})` : `F&B Receipts (${data.latestPeriod})`}
+              <>
+                {sub && sub.years.length > 0 && (
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                    {renderTrendFreqToggle(trendFreq, setTrendFreq)}
                   </div>
-                  <div className="text-sm font-extrabold text-orange-950">
-                    {data.totalReceiptsThbMn !== null
-                      ? `฿${(data.totalReceiptsThbMn / 1000).toFixed(1)} Bn`
-                      : '—'}
+                )}
+                <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  <div className="rounded-xl bg-orange-50/70 px-3 py-2">
+                    <div className="text-[11px] font-medium text-orange-800">
+                      {isAnnualTrend
+                        ? lang === 'th' ? `รายรับ F&B รวม (${latestYr})` : `Annual F&B Receipts (${latestYr})`
+                        : lang === 'th' ? `รายรับ F&B (${data.latestPeriod})` : `F&B Receipts (${data.latestPeriod})`}
+                    </div>
+                    <div className="text-sm font-extrabold text-orange-950">
+                      {isAnnualTrend && latestYrData?.totalReceiptsThbMn !== null && latestYrData?.totalReceiptsThbMn !== undefined
+                        ? `฿${(latestYrData.totalReceiptsThbMn / 1000).toFixed(1)} Bn`
+                        : data.totalReceiptsThbMn !== null
+                          ? `฿${(data.totalReceiptsThbMn / 1000).toFixed(1)} Bn`
+                          : '—'}
+                    </div>
+                  </div>
+                  <div className="rounded-xl bg-amber-50/70 px-3 py-2">
+                    <div className="text-[11px] font-medium text-amber-800">
+                      {lang === 'th' ? 'สถานประกอบการ F&B' : 'F&B Establishments'}
+                    </div>
+                    <div className="text-sm font-extrabold text-amber-950">
+                      {isAnnualTrend && latestYrData?.totalEstablishments !== null && latestYrData?.totalEstablishments !== undefined
+                        ? latestYrData.totalEstablishments.toLocaleString('en-US')
+                        : data.totalEstablishments !== null
+                          ? data.totalEstablishments.toLocaleString('en-US')
+                          : '—'}
+                    </div>
+                  </div>
+                  <div className="col-span-2 rounded-xl bg-slate-50 px-3 py-2 sm:col-span-1">
+                    <div className="text-[11px] font-medium text-slate-500">
+                      {isAnnualTrend
+                        ? lang === 'th' ? 'เฉลี่ยรายรับ/แห่ง (ต่อปี)' : 'Avg Annual Receipts / Store'
+                        : lang === 'th' ? 'เฉลี่ยรายรับ/แห่ง (ไตรมาส)' : 'Avg Quarterly Receipts / Store'}
+                    </div>
+                    <div className="text-sm font-extrabold text-slate-900">
+                      {isAnnualTrend && latestYrData?.totalReceiptsThbMn && latestYrData?.totalEstablishments
+                        ? formatAvgPerStore((latestYrData.totalReceiptsThbMn * 1000) / latestYrData.totalEstablishments)
+                        : data.totalReceiptsThbMn && data.totalEstablishments
+                          ? `฿${Math.round((data.totalReceiptsThbMn * 1_000_000) / data.totalEstablishments).toLocaleString('en-US')}`
+                          : '—'}
+                    </div>
                   </div>
                 </div>
-                <div className="rounded-xl bg-amber-50/70 px-3 py-2">
-                  <div className="text-[11px] font-medium text-amber-800">
-                    {lang === 'th' ? 'สถานประกอบการ F&B' : 'F&B Establishments'}
-                  </div>
-                  <div className="text-sm font-extrabold text-amber-950">
-                    {data.totalEstablishments !== null ? data.totalEstablishments.toLocaleString('en-US') : '—'}
-                  </div>
-                </div>
-                <div className="col-span-2 rounded-xl bg-slate-50 px-3 py-2 sm:col-span-1">
-                  <div className="text-[11px] font-medium text-slate-500">
-                    {lang === 'th' ? 'เฉลี่ยรายรับ/แห่ง (ไตรมาส)' : 'Avg Quarterly Receipts / Store'}
-                  </div>
-                  <div className="text-sm font-extrabold text-slate-900">
-                    {data.totalReceiptsThbMn && data.totalEstablishments
-                      ? `฿${Math.round((data.totalReceiptsThbMn * 1_000_000) / data.totalEstablishments).toLocaleString('en-US')}`
-                      : '—'}
-                  </div>
-                </div>
-              </div>
+              </>
             )}
 
             <div ref={chartElRef} className="mt-3 h-[340px] w-full sm:h-[390px]" />
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px] text-slate-500">
               <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
                 <HardDrive className="h-3 w-3 text-slate-400" />
-                Local ETL · {isSubView && sub ? sub.sourceName : data.sourceName}
+                Local ETL · {(isSubView || isAnnualTrend) && sub ? sub.sourceName : data.sourceName}
               </span>
               <span className="font-medium text-slate-600">
-                {t.latestPrefix} {isSubView ? `${baseYr}–${latestYr}` : data.latestPeriod}
+                {t.latestPrefix} {isSubView || isAnnualTrend ? `${baseYr}–${latestYr}` : data.latestPeriod}
               </span>
             </div>
           </>
@@ -730,6 +799,18 @@ export const RestaurantBreakdownCard: React.FC<RestaurantBreakdownCardProps> = (
               );
               return;
             }
+            if (modalMetric === 'fb_trend' && modalTrendFreq === 'annual' && sub) {
+              downloadCsv(
+                ['Survey Year', 'Total F&B Receipts (THB Mn)', 'Total F&B Establishments'],
+                sub.years.map((yr) => [
+                  yr,
+                  sub.byYear[yr]?.totalReceiptsThbMn ?? null,
+                  sub.byYear[yr]?.totalEstablishments ?? null,
+                ]),
+                `Thailand F&B Annual Trend (${baseYr}-${latestYr})`
+              );
+              return;
+            }
             downloadCsv(
               ['Period', 'F&B Receipts (THB Mn)', 'F&B Establishments'],
               data.trendPeriods.map((p) => [
@@ -743,7 +824,9 @@ export const RestaurantBreakdownCard: React.FC<RestaurantBreakdownCardProps> = (
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             {renderToggle(modalMetric, setModalMetric)}
-            {modalMetric !== 'fb_trend' && renderScaleToggle(modalScaleMode, setModalScaleMode)}
+            {modalMetric !== 'fb_trend'
+              ? renderScaleToggle(modalScaleMode, setModalScaleMode)
+              : renderTrendFreqToggle(modalTrendFreq, setModalTrendFreq)}
           </div>
           <div ref={modalElRef} className="mt-3 h-[50vh] min-h-[380px] w-full sm:h-[58vh]" />
         </ChartModalShell>
