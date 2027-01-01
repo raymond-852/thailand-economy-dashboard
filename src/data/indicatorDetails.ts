@@ -1308,7 +1308,7 @@ const DETAILS_BY_ID: Record<string, RawDetailSpec> = {
   },
   tourism_demographics: {
     whatItMeasures:
-      'International tourist arrivals to Thailand broken down by top 18 nationalities, 8 world regions of residence, and inbound age/gender profile.',
+      'International tourist arrivals to Thailand broken down by top 18 nationalities and 8 world regions of residence.',
     calculationMethod:
       'Compiled directly from the Ministry of Tourism and Sports (MOTS) official monthly International Tourist Arrivals Excel release (2026P YTD vs. 2025P YTD).',
     businessImplication:
@@ -1868,8 +1868,8 @@ export function getSpecialChartDetail(
     const links = resolveSourceLinks(id, spec.seriesCode, 'MOTS Thailand', 'Cloud API');
     return mergeTh({
       id,
-      title: 'Foreign Tourist Arrivals by Nationality, Region & Profile',
-      subtitle: 'Official MOTS breakdown across top 18 source markets, 8 world regions, and age/gender',
+      title: 'Foreign Tourist Arrivals by Nationality & Region',
+      subtitle: 'Official MOTS breakdown across top 18 source markets and 8 world regions',
       ...spec,
       sourceName: 'Ministry of Tourism and Sports (MOTS Thailand)',
       sourceUrl: links[0]?.url,
