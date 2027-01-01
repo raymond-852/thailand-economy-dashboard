@@ -39,12 +39,14 @@ from etl.fetchers import (
     fetch_bot_api_series,
     fetch_dbnomics_series,
     fetch_imf_datamapper_series,
+    fetch_mots_tourism_analytics,
     fetch_oie_series,
     fetch_thailand_population_pyramid,
     fetch_us_treasury_yields,
     fetch_worldbank_series,
     load_nso_lfs_education_wages,
     load_nso_lfs_industry_wages,
+    load_nso_restaurant_analytics,
     fetch_yahoo_basket,
     fetch_yahoo_dual_rebased,
     fetch_yahoo_single,
@@ -1338,6 +1340,37 @@ def main() -> int:
         "Expanding" if avg_score >= 2.0 else ("Contracting" if avg_score <= -2.0 else "Stable")
     )
 
+    # 5c. Fetch Official MOTS Tourism Analytics (Nationality, Region, Receipts + optional Port/Demographics CSVs)
+    #     & Load Optional NSO Restaurant Receipts / Establishments by Type (local_drop)
+    print("[ETL] Fetching Official MOTS Tourism Analytics (2026P Arrivals + 2025 Receipts)...")
+    prev_full_payload: dict[str, Any] = {}
+    if DASHBOARD_JSON.exists():
+        try:
+            prev_full_payload = json.loads(DASHBOARD_JSON.read_text(encoding="utf-8"))
+        except Exception:
+            prev_full_payload = {}
+
+    tourism_analytics_data = fetch_mots_tourism_analytics(LOCAL_DROP_DIR)
+    if tourism_analytics_data:
+        nat_cnt = len(tourism_analytics_data.get("byNationality", []))
+        sp = tourism_analytics_data.get("spending") or {}
+        print(
+            f"  [MOTS] tourismAnalytics | period={tourism_analytics_data['arrivalsPeriod']} "
+            f"| total={tourism_analytics_data['totalArrivals']:,} | nationalities={nat_cnt} "
+            f"| receipts={sp.get('totalReceiptsThbBn', 'N/A')} THB Bn"
+        )
+    elif prev_full_payload.get("tourismAnalytics"):
+        tourism_analytics_data = prev_full_payload["tourismAnalytics"]
+
+    restaurant_analytics_data = load_nso_restaurant_analytics(LOCAL_DROP_DIR)
+    if restaurant_analytics_data:
+        print(
+            f"  [NSO]  restaurantAnalytics | period={restaurant_analytics_data['latestPeriod']} "
+            f"| types={len(restaurant_analytics_data['byType'])}"
+        )
+    elif prev_full_payload.get("restaurantAnalytics"):
+        restaurant_analytics_data = prev_full_payload["restaurantAnalytics"]
+
     # 7. Rolling 50-Refresh Update Log Persistence
     prev_update_log: list[dict[str, Any]] = []
     if DASHBOARD_JSON.exists():
@@ -1438,6 +1471,8 @@ def main() -> int:
         "series": all_series_output,
         "updateLog": update_log,
         "wageAnalytics": wage_analytics_data,
+        "restaurantAnalytics": restaurant_analytics_data,
+        "tourismAnalytics": tourism_analytics_data,
         "populationPyramid": pyramid_data,
         "vitalStats": vital_stats_data,
         "localConnectors": [

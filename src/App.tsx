@@ -43,6 +43,10 @@ import { WageHouseholdCard } from './components/WageHouseholdCard';
 import { WageEducationCard } from './components/WageEducationCard';
 import { WageOccupationCard } from './components/WageOccupationCard';
 import { WageIndustryCompareCard } from './components/WageIndustryCompareCard';
+import { TourismDemographicsCard } from './components/TourismDemographicsCard';
+import { TourismSpendingCard } from './components/TourismSpendingCard';
+import { TourismPortOfEntryCard } from './components/TourismPortOfEntryCard';
+import { RestaurantBreakdownCard } from './components/RestaurantBreakdownCard';
 import { ScoreBreakdownModal, type ScoreModalTarget } from './components/ScoreBreakdownModal';
 import { FeedbackModal } from './components/FeedbackModal';
 import {
@@ -297,6 +301,43 @@ export default function App() {
           ['Education Level', 'Avg Monthly Wage (THB)', 'YoY (%)'],
           edu.levels.map((l) => [l.name, l.value, l.yoyPct]),
           'Average Monthly Wage by Education Level'
+        );
+    }
+    if (id === 'tourism_demographics' && rawData.tourismAnalytics) {
+      const ta = rawData.tourismAnalytics;
+      return () =>
+        downloadCsv(
+          ['Nationality', 'Region', `Arrivals (${ta.arrivalsPeriod})`, 'Share (%)', 'YoY (%)'],
+          ta.byNationality.map((n) => [n.name, n.region, n.arrivals, n.sharePct, n.yoyPct]),
+          `Thailand Tourist Arrivals by Nationality ${ta.arrivalsPeriod}`
+        );
+    }
+    if (id === 'tourism_spending' && rawData.tourismAnalytics?.spending) {
+      const sp = rawData.tourismAnalytics.spending;
+      return () =>
+        downloadCsv(
+          ['Nationality', 'Region', 'Arrivals', 'Receipts (THB Bn)', 'Share (%)', 'Spend/Trip (THB)', 'Spend/Day (THB)', 'Stay (Days)'],
+          sp.items.map((x) => [x.nationality, x.region, x.arrivals, x.totalReceiptsThbBn, x.sharePct, x.avgSpendPerTripThb, x.avgSpendPerDayThb, x.avgLengthOfStayDays]),
+          `Thailand Tourist Spending by Nationality ${sp.latestPeriod}`
+        );
+    }
+    if (id === 'tourism_ports' && rawData.tourismAnalytics?.portsOfEntry) {
+      const pt = rawData.tourismAnalytics.portsOfEntry;
+      const all = [...pt.airports, ...pt.landBorders, ...pt.seaports];
+      return () =>
+        downloadCsv(
+          ['Mode', 'Code', 'Checkpoint', 'Border Country', 'Arrivals', 'Share (%)', 'YoY (%)'],
+          all.map((p) => [p.mode, p.code, p.name, p.borderCountry ?? '', p.arrivals, p.sharePct, p.yoyPct]),
+          `Thailand Tourism Port of Entry ${pt.latestPeriod}`
+        );
+    }
+    if (id === 'restaurant_breakdown' && rawData.restaurantAnalytics) {
+      const ra = rawData.restaurantAnalytics;
+      return () =>
+        downloadCsv(
+          ['Restaurant Type', 'Receipts (THB Mn)', 'Receipts YoY (%)', 'Establishments', 'Establishments YoY (%)'],
+          ra.byType.map((x) => [x.name, x.receiptsThbMn, x.receiptsYoyPct, x.establishments, x.establishmentsYoyPct]),
+          `Thailand Restaurant Breakdown ${ra.latestPeriod}`
         );
     }
     return undefined;
@@ -930,6 +971,38 @@ export default function App() {
                     data={data.wageAnalytics.educationEarnings}
                     onOpenDetail={() =>
                       setSelectedDetail(getSpecialChartDetail('wage_education', lang))
+                    }
+                  />
+                )}
+                {activeIndustry.id === 'tourism' && data.tourismAnalytics && (
+                  <TourismDemographicsCard
+                    data={data.tourismAnalytics}
+                    onOpenDetail={() =>
+                      setSelectedDetail(getSpecialChartDetail('tourism_demographics', lang))
+                    }
+                  />
+                )}
+                {activeIndustry.id === 'tourism' && data.tourismAnalytics?.spending && (
+                  <TourismSpendingCard
+                    data={data.tourismAnalytics.spending}
+                    onOpenDetail={() =>
+                      setSelectedDetail(getSpecialChartDetail('tourism_spending', lang))
+                    }
+                  />
+                )}
+                {activeIndustry.id === 'tourism' && (
+                  <TourismPortOfEntryCard
+                    data={data.tourismAnalytics?.portsOfEntry}
+                    onOpenDetail={() =>
+                      setSelectedDetail(getSpecialChartDetail('tourism_ports', lang))
+                    }
+                  />
+                )}
+                {activeIndustry.id === 'food_beverage' && (
+                  <RestaurantBreakdownCard
+                    data={data.restaurantAnalytics}
+                    onOpenDetail={() =>
+                      setSelectedDetail(getSpecialChartDetail('restaurant_breakdown', lang))
                     }
                   />
                 )}

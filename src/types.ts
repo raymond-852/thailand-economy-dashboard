@@ -263,6 +263,105 @@ export interface WageAnalyticsData {
   } | null;
 }
 
+export interface RestaurantTypeItem {
+  code: string;
+  name: string;
+  receiptsThbMn: number | null;
+  receiptsYoyPct: number | null;
+  establishments: number | null;
+  establishmentsYoyPct: number | null;
+}
+
+export interface RestaurantAnalyticsData {
+  latestPeriod: string;
+  sourceName: string;
+  origin: string;
+  totalReceiptsThbMn: number | null;
+  totalEstablishments: number | null;
+  byType: RestaurantTypeItem[];
+  trendPeriods: string[];
+  receiptsByTypePeriod: Record<string, Record<string, number>>;
+  establishmentsByTypePeriod: Record<string, Record<string, number>>;
+}
+
+export interface TourismNationalityItem {
+  code: string;
+  name: string;
+  region: string;
+  arrivals: number;
+  sharePct: number;
+  yoyPct: number | null;
+}
+
+export interface TourismRegionItem {
+  region: string;
+  arrivals: number;
+  sharePct: number;
+  yoyPct: number | null;
+}
+
+export interface TourismDemographicsProfile {
+  latestPeriod: string;
+  malePct: number;
+  femalePct: number;
+  ageGroups: { group: string; sharePct: number; arrivals?: number }[];
+}
+
+export interface TourismPortItem {
+  code: string;
+  name: string;
+  mode: 'air' | 'land' | 'sea';
+  borderCountry?: 'Malaysia' | 'Laos' | 'Cambodia' | 'Myanmar';
+  arrivals: number;
+  sharePct: number;
+  yoyPct: number | null;
+}
+
+export interface TourismPortsData {
+  latestPeriod: string;
+  sourceName: string;
+  modeSummary: {
+    mode: 'air' | 'land' | 'sea';
+    arrivals: number;
+    sharePct: number;
+    yoyPct: number | null;
+  }[];
+  airports: TourismPortItem[];
+  landBorders: TourismPortItem[];
+  seaports: TourismPortItem[];
+}
+
+export interface TourismSpendingItem {
+  nationality: string;
+  region: string;
+  arrivals: number;
+  totalReceiptsThbBn: number;
+  sharePct: number;
+  avgSpendPerTripThb: number;
+  avgSpendPerDayThb: number;
+  avgLengthOfStayDays: number;
+}
+
+export interface TourismAnalyticsData {
+  arrivalsPeriod: string;
+  arrivalsSourceName: string;
+  origin: string;
+  totalArrivals: number;
+  totalArrivalsYoyPct: number | null;
+  byNationality: TourismNationalityItem[];
+  byRegion: TourismRegionItem[];
+  demographics?: TourismDemographicsProfile | null;
+  portsOfEntry?: TourismPortsData | null;
+  spending?: {
+    latestPeriod: string;
+    sourceName: string;
+    totalReceiptsThbBn: number;
+    avgSpendPerDayThb: number;
+    avgLengthOfStayDays: number;
+    items: TourismSpendingItem[];
+  } | null;
+}
+
 export interface DashboardPayload {
   meta: {
     title: string;
@@ -287,6 +386,8 @@ export interface DashboardPayload {
   series: SeriesItem[];
   updateLog?: UpdateLogEntry[];
   wageAnalytics?: WageAnalyticsData | null;
+  restaurantAnalytics?: RestaurantAnalyticsData | null;
+  tourismAnalytics?: TourismAnalyticsData | null;
   populationPyramid?: PopulationPyramidData | null;
   vitalStats?: VitalStatsData | null;
   localConnectors: LocalConnector[];

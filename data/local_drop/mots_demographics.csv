@@ -1,0 +1,10 @@
+# Official MOTS Inbound Foreign Tourist Profile (Gender & Age Group Share %)
+# Fill rows with real official MOTS Inbound Profile figures (zero estimates) and run:
+#   python3 etl/run_etl.py --mode local
+#
+# type: gender | age
+# Example rows:
+#   2025,gender,Male,51.2,
+#   2025,gender,Female,48.8,
+#   2025,age,Under 25,14.5,
+period,type,label,share_pct,arrivals

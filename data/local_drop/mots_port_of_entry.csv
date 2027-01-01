@@ -1,0 +1,9 @@
+# Official MOTS / Immigration Bureau Foreign Tourist Arrivals by Port of Entry
+# Fill rows with real official MOTS/Immigration checkpoint data (zero estimates) and run:
+#   python3 etl/run_etl.py --mode local
+#
+# Supported modes: air, land, sea
+# Supported border_country (for mode=land): Malaysia, Laos, Cambodia, Myanmar
+# Example airports: BKK (Suvarnabhumi), DMK (Don Mueang), HKT (Phuket), CNX (Chiang Mai), KBV (Krabi), HDY (Hat Yai), UTP (U-Tapao), USM (Samui)
+# Example land borders: Sadao, Padang Besar, Betong, Sungai Kolok (Malaysia); Nong Khai, Mukdahan, Chiang Khong (Laos); Aranyaprathet (Cambodia); Mae Sai, Mae Sot (Myanmar)
+period,mode,code,name,border_country,arrivals,yoy_pct

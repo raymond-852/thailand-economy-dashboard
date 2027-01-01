@@ -1273,3 +1273,524 @@ def load_nso_lfs_education_wages(local_drop_dir: Path) -> dict[str, Any] | None:
         "trendPeriods": all_periods,
         "byLevelPeriod": by_key_period,
     }
+
+
+def _parse_xlsx_sheets(raw_bytes: bytes) -> dict[str, list[dict[str, str]]]:
+    """Parse all sheets of an XLSX workbook into {sheet_name: [{col_letter: value}]} using stdlib only."""
+    out: dict[str, list[dict[str, str]]] = {}
+    ns = {
+        "s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
+        "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
+    }
+    with zipfile.ZipFile(io.BytesIO(raw_bytes)) as zf:
+        wb = ET.fromstring(zf.read("xl/workbook.xml"))
+        rels = ET.fromstring(zf.read("xl/_rels/workbook.xml.rels"))
+        rid_to_target = {rel.attrib["Id"]: rel.attrib["Target"] for rel in rels}
+        ss: list[str] = []
+        if "xl/sharedStrings.xml" in zf.namelist():
+            sroot = ET.fromstring(zf.read("xl/sharedStrings.xml"))
+            for si in sroot.findall("s:si", ns):
+                ss.append("".join(t.text or "" for t in si.findall(".//s:t", ns)))
+        for sh in wb.findall(".//s:sheet", ns):
+            name = sh.attrib["name"]
+            rid = sh.attrib["{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"]
+            target = "xl/" + rid_to_target[rid].lstrip("/")
+            if target.startswith("xl/xl/"):
+                target = target[3:]
+            if target not in zf.namelist():
+                continue
+            sxml = ET.fromstring(zf.read(target))
+            rows_out: list[dict[str, str]] = []
+            for r in sxml.findall(".//s:sheetData/s:row", ns):
+                row_map: dict[str, str] = {}
+                for c in r.findall("s:c", ns):
+                    t = c.attrib.get("t")
+                    v = c.find("s:v", ns)
+                    if v is None or v.text is None:
+                        continue
+                    txt = ss[int(v.text)] if t == "s" else v.text
+                    col = "".join(ch for ch in c.attrib["r"] if ch.isalpha())
+                    if txt.strip():
+                        row_map[col] = txt.strip()
+                if row_map:
+                    rows_out.append(row_map)
+            out[name] = rows_out
+    return out
+
+
+_MOTS_REGION_HEADERS = {
+    "South-East Asia": "South-East Asia",
+    "North-East Asia": "East Asia",
+    "East Asia": "East Asia",
+    "South Asia": "South Asia",
+    "Oceania": "Oceania",
+    "Europe": "Europe",
+    "America": "The Americas",
+    "Americas": "The Americas",
+    "The Americas": "The Americas",
+    "Middle East": "Middle East",
+    "Africa": "Africa",
+}
+_MOTS_SKIP_LABELS = {
+    "Asia and the Pacific",
+    "North-East Asia",
+    "Central/Eastern Europe",
+    "Western Europe",
+    "Northern Europe",
+    "Southern/Mediterranean Europe",
+    "Southern/Medit. Europe",
+    "Southern Europe",
+    "East/Mediterranean Europe",
+    "North America",
+    "Central/South America",
+    "Central America",
+    "South America",
+    "Caribbean",
+    "Grand Total",
+    "Total",
+    "Country of",
+    "Nationality",
+    "Country",
+    "of Nationality",
+    "East Asia (incl. ASEAN)",
+}
+
+
+def _normalize_mots_country(label: str) -> str:
+    clean_map = {
+        "Korea": "South Korea",
+        "Korea (Republic of)": "South Korea",
+        "Russian Federation": "Russia",
+        "The United States of America": "United States",
+        "United States of America": "United States",
+    }
+    return clean_map.get(label, label)
+
+
+def _discover_latest_mots_xlsx(category_url: str, fallback_url: str, keyword: str = "") -> str:
+    """Discover the newest .xlsx link on a MOTS category page, falling back to a known verified URL."""
+    try:
+        html = http_get(category_url, timeout=15, retries=1)
+        matches = re.findall(r'<a[^>]+href="([^"]+\.xlsx[^"]*)"[^>]*>(.*?)</a>', html, re.S | re.I)
+        for u, txt in matches:
+            clean = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", txt)).strip()
+            if not keyword or keyword.lower() in clean.lower():
+                return u if u.startswith("http") else f"https://www.mots.go.th/{u.lstrip('/')}"
+    except Exception:
+        pass
+    return fallback_url
+
+
+def fetch_mots_tourism_analytics(local_drop_dir: Path) -> dict[str, Any] | None:
+    """
+    Fetch official Ministry of Tourism and Sports (MOTS) Thailand live Excel workbooks:
+      1. 2026P International Tourist Arrivals by Nationality & Region (category/817)
+      2. 2025 Tourism Receipts, Spend/Day, & Length of Stay by Nationality (category/836)
+    Optionally merges local_drop CSVs for Port of Entry (mots_port_of_entry.csv) and
+    Age/Gender Profile (mots_demographics.csv) when dropped by the user — zero estimates.
+    """
+    arrivals_url = _discover_latest_mots_xlsx(
+        "https://www.mots.go.th/news/category/817",
+        "https://www.mots.go.th/images/v2022_7f223ebc-5de1-4670-ba1e-f90f494bf43c.xlsx",
+    )
+    receipts_url = _discover_latest_mots_xlsx(
+        "https://www.mots.go.th/news/category/836",
+        "https://www.mots.go.th/images/v2022_5a7fbad7-1fcf-4410-a387-f29bb17486e2.xlsx",
+        keyword="TOURISM RECEIPTS FROM INTERNATIONAL TOURIST ARRIVALS Q1",
+    )
+
+    arrivals_period = "Jan–Nov 2026P"
+    total_arrivals = 0
+    total_arrivals_yoy: float | None = None
+    nationalities: list[dict[str, Any]] = []
+    regions: list[dict[str, Any]] = []
+
+    try:
+        raw_arr = http_get_bytes(arrivals_url, timeout=25, retries=2)
+        sheets = _parse_xlsx_sheets(raw_arr)
+        first_rows = next(iter(sheets.values()), [])
+
+        # Detect YTD column letters dynamically from header row containing 'YTD'
+        ytd_cur_col = "M"
+        ytd_prev_col = "Y"
+        for r in first_rows[:8]:
+            ytd_cols = [c for c, v in r.items() if "YTD" in v.upper()]
+            if len(ytd_cols) >= 2:
+                ytd_cur_col, ytd_prev_col = ytd_cols[0], ytd_cols[1]
+                m_rng = re.search(r"\(([^)]+)\)", r[ytd_cur_col])
+                if m_rng:
+                    arrivals_period = f"{m_rng.group(1)} 2026P"
+                break
+
+        cur_region = "East Asia"
+        east_asia_sum = 0.0
+        east_asia_prev = 0.0
+        region_rows: dict[str, tuple[float, float]] = {}
+
+        for r in first_rows:
+            label = re.sub(r"\s+", " ", r.get("A", "")).strip()
+            if not label:
+                continue
+            if label == "Grand Total":
+                try:
+                    total_arrivals = int(round(float(r.get(ytd_cur_col, "0"))))
+                    prev_tot = float(r.get(ytd_prev_col, "0"))
+                    if prev_tot > 0:
+                        total_arrivals_yoy = round(((total_arrivals - prev_tot) / prev_tot) * 100.0, 2)
+                except ValueError:
+                    pass
+                continue
+            if label in _MOTS_REGION_HEADERS:
+                cur_region = _MOTS_REGION_HEADERS[label]
+                try:
+                    val_cur = float(r.get(ytd_cur_col, "0"))
+                    val_prev = float(r.get(ytd_prev_col, "0"))
+                    if val_cur > 0:
+                        region_rows[cur_region] = (val_cur, val_prev)
+                except ValueError:
+                    pass
+                continue
+            if label in _MOTS_SKIP_LABELS or label.startswith("หมายเหตุ") or label.startswith("ที่มา") or label.startswith("จำนวน"):
+                continue
+
+            # MOTS lists East Asia countries (China, Japan, Korea, Hong Kong, Taiwan) directly after South-East Asia
+            if label in ("China", "Hong Kong", "Japan", "Korea", "South Korea", "Taiwan", "Mongolia", "Macau"):
+                cur_region = "East Asia"
+
+            try:
+                val_cur = float(r.get(ytd_cur_col, "0"))
+                val_prev = float(r.get(ytd_prev_col, "0"))
+            except ValueError:
+                continue
+            if val_cur <= 0:
+                continue
+
+            if cur_region == "East Asia":
+                east_asia_sum += val_cur
+                east_asia_prev += val_prev
+
+            if not label.lower().startswith("other"):
+                yoy = round(((val_cur - val_prev) / val_prev) * 100.0, 2) if val_prev > 0 else None
+                nationalities.append(
+                    {
+                        "code": re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_"),
+                        "name": _normalize_mots_country(label),
+                        "region": cur_region,
+                        "arrivals": int(round(val_cur)),
+                        "sharePct": 0.0,
+                        "yoyPct": yoy,
+                    }
+                )
+
+        if east_asia_sum > 0 and "East Asia" not in region_rows:
+            region_rows["East Asia"] = (east_asia_sum, east_asia_prev)
+
+        denom = float(total_arrivals or sum(n["arrivals"] for n in nationalities) or 1)
+        for n in nationalities:
+            n["sharePct"] = round((n["arrivals"] / denom) * 100.0, 2)
+        nationalities.sort(key=lambda x: x["arrivals"], reverse=True)
+        nationalities = nationalities[:18]
+
+        for reg_name, (vc, vp) in region_rows.items():
+            regions.append(
+                {
+                    "region": reg_name,
+                    "arrivals": int(round(vc)),
+                    "sharePct": round((vc / denom) * 100.0, 2),
+                    "yoyPct": round(((vc - vp) / vp) * 100.0, 2) if vp > 0 else None,
+                }
+            )
+        regions.sort(key=lambda x: x["arrivals"], reverse=True)
+    except Exception as exc:
+        print(f"  [WARN] MOTS 2026P Arrivals XLSX fetch failed: {exc}")
+
+    # 2. Fetch MOTS 2025 Tourism Receipts by Nationality (Q1-Q4 summary sheet)
+    spending_payload: dict[str, Any] | None = None
+    try:
+        raw_rec = http_get_bytes(receipts_url, timeout=25, retries=2)
+        rec_sheets = _parse_xlsx_sheets(raw_rec)
+        q14_rows = rec_sheets.get("Q1-Q4") or list(rec_sheets.values())[-1]
+        cur_reg = "East Asia"
+        tot_receipts_bn = 0.0
+        tot_avg_day = 0.0
+        tot_los = 0.0
+        spend_items: list[dict[str, Any]] = []
+
+        for r in q14_rows:
+            label = re.sub(r"\s+", " ", r.get("A", "")).strip()
+            if not label:
+                continue
+            if label == "Grand Total":
+                try:
+                    tot_los = round(float(r.get("C", "0")), 2)
+                    tot_avg_day = round(float(r.get("D", "0")), 0)
+                    tot_receipts_bn = round(float(r.get("F", "0")) / 1000.0, 2)
+                except ValueError:
+                    pass
+                continue
+            if label in _MOTS_REGION_HEADERS:
+                cur_reg = _MOTS_REGION_HEADERS[label]
+                continue
+            if label in _MOTS_SKIP_LABELS or label.startswith("Note") or label.startswith("TOURISM") or label.startswith("JANUARY"):
+                continue
+            if label in ("China", "Hong Kong", "Japan", "Korea", "South Korea", "Taiwan"):
+                cur_reg = "East Asia"
+            if label.lower().startswith("other"):
+                continue
+            try:
+                arr_v = int(round(float(r.get("B", "0"))))
+                los_v = round(float(r.get("C", "0")), 2)
+                day_v = round(float(r.get("D", "0")), 0)
+                rec_mn = float(r.get("F", "0"))
+            except ValueError:
+                continue
+            if arr_v <= 0 or rec_mn <= 0:
+                continue
+            rec_bn = round(rec_mn / 1000.0, 2)
+            trip_thb = round((rec_mn * 1_000_000.0) / arr_v, 0)
+            spend_items.append(
+                {
+                    "nationality": _normalize_mots_country(label),
+                    "region": cur_reg,
+                    "arrivals": arr_v,
+                    "totalReceiptsThbBn": rec_bn,
+                    "sharePct": 0.0,
+                    "avgSpendPerTripThb": trip_thb,
+                    "avgSpendPerDayThb": day_v,
+                    "avgLengthOfStayDays": los_v,
+                }
+            )
+
+        if spend_items:
+            rec_denom = tot_receipts_bn or sum(x["totalReceiptsThbBn"] for x in spend_items)
+            for it in spend_items:
+                it["sharePct"] = round((it["totalReceiptsThbBn"] / rec_denom) * 100.0, 2) if rec_denom > 0 else 0.0
+            spend_items.sort(key=lambda x: x["totalReceiptsThbBn"], reverse=True)
+            spending_payload = {
+                "latestPeriod": "2025 (Q1–Q4)",
+                "sourceName": "Ministry of Tourism and Sports (MOTS Thailand)",
+                "totalReceiptsThbBn": round(rec_denom, 2),
+                "avgSpendPerDayThb": tot_avg_day,
+                "avgLengthOfStayDays": tot_los,
+                "items": spend_items[:18],
+            }
+    except Exception as exc:
+        print(f"  [WARN] MOTS 2025 Receipts XLSX fetch failed: {exc}")
+
+    # 3. Optional local CSV drops for Port of Entry & Age/Gender Demographics (zero estimates)
+    ports_payload: dict[str, Any] | None = None
+    ports_path = local_drop_dir / "mots_port_of_entry.csv"
+    if ports_path.exists():
+        airports, lands, seas = [], [], []
+        mode_totals = {"air": 0.0, "land": 0.0, "sea": 0.0}
+        latest_p = ""
+        with ports_path.open("r", encoding="utf-8-sig", errors="replace") as fh:
+            clean_lines = [ln for ln in fh if ln.strip() and not ln.lstrip().startswith("#")]
+            if len(clean_lines) >= 2:
+                for row in csv.DictReader(io.StringIO("".join(clean_lines))):
+                    mode = (row.get("mode") or "").strip().lower()
+                    if mode not in mode_totals:
+                        continue
+                    try:
+                        arr = int(round(float((row.get("arrivals") or "0").replace(",", ""))))
+                    except ValueError:
+                        continue
+                    if arr <= 0:
+                        continue
+                    latest_p = (row.get("period") or latest_p).strip()
+                    yoy_raw = (row.get("yoy_pct") or "").strip()
+                    yoy_v = float(yoy_raw) if yoy_raw else None
+                    item = {
+                        "code": (row.get("code") or "").strip(),
+                        "name": (row.get("name") or "").strip(),
+                        "mode": mode,
+                        "arrivals": arr,
+                        "sharePct": 0.0,
+                        "yoyPct": yoy_v,
+                    }
+                    bc = (row.get("border_country") or "").strip()
+                    if bc:
+                        item["borderCountry"] = bc
+                    mode_totals[mode] += arr
+                    if mode == "air":
+                        airports.append(item)
+                    elif mode == "land":
+                        lands.append(item)
+                    else:
+                        seas.append(item)
+        tot_p = sum(mode_totals.values())
+        if tot_p > 0:
+            for lst in (airports, lands, seas):
+                for it in lst:
+                    it["sharePct"] = round((it["arrivals"] / tot_p) * 100.0, 2)
+                lst.sort(key=lambda x: x["arrivals"], reverse=True)
+            ports_payload = {
+                "latestPeriod": latest_p or arrivals_period,
+                "sourceName": "Ministry of Tourism and Sports (MOTS) / Immigration Bureau",
+                "modeSummary": [
+                    {"mode": m, "arrivals": int(round(v)), "sharePct": round((v / tot_p) * 100.0, 2), "yoyPct": None}
+                    for m, v in mode_totals.items()
+                ],
+                "airports": airports,
+                "landBorders": lands,
+                "seaports": seas,
+            }
+
+    demo_payload: dict[str, Any] | None = None
+    demo_path = local_drop_dir / "mots_demographics.csv"
+    if demo_path.exists():
+        male_pct, female_pct = 0.0, 0.0
+        age_groups = []
+        latest_d = ""
+        with demo_path.open("r", encoding="utf-8-sig", errors="replace") as fh:
+            clean_lines = [ln for ln in fh if ln.strip() and not ln.lstrip().startswith("#")]
+            if len(clean_lines) >= 2:
+                for row in csv.DictReader(io.StringIO("".join(clean_lines))):
+                    kind = (row.get("type") or "").strip().lower()
+                    lbl = (row.get("label") or "").strip()
+                    latest_d = (row.get("period") or latest_d).strip()
+                    try:
+                        pct = float((row.get("share_pct") or "0").replace(",", ""))
+                    except ValueError:
+                        continue
+                    if kind == "gender":
+                        if lbl.lower().startswith("m"):
+                            male_pct = pct
+                        elif lbl.lower().startswith("f"):
+                            female_pct = pct
+                    elif kind == "age":
+                        arr_s = (row.get("arrivals") or "").strip()
+                        age_groups.append(
+                            {
+                                "group": lbl,
+                                "sharePct": pct,
+                                **({"arrivals": int(round(float(arr_s.replace(",", ""))))} if arr_s else {}),
+                            }
+                        )
+        if age_groups or (male_pct > 0 and female_pct > 0):
+            demo_payload = {
+                "latestPeriod": latest_d or "2025",
+                "malePct": male_pct,
+                "femalePct": female_pct,
+                "ageGroups": age_groups,
+            }
+
+    if not nationalities and not spending_payload and not ports_payload:
+        return None
+
+    return {
+        "arrivalsPeriod": arrivals_period,
+        "arrivalsSourceName": "Ministry of Tourism and Sports (MOTS Thailand)",
+        "origin": "Cloud API",
+        "totalArrivals": total_arrivals,
+        "totalArrivalsYoyPct": total_arrivals_yoy,
+        "byNationality": nationalities,
+        "byRegion": regions,
+        "demographics": demo_payload,
+        "portsOfEntry": ports_payload,
+        "spending": spending_payload,
+    }
+
+
+def load_nso_restaurant_analytics(local_drop_dir: Path) -> dict[str, Any] | None:
+    """
+    Load official NSO Thailand Quarterly Sales Survey Restaurant Receipts & Establishments by type
+    from data/local_drop/nso_qrs_receipts.csv (QRS_ADD_0504_14_0013_01) and
+    data/local_drop/nso_qrs_establishments.csv (QRS_ADD_0504_14_0012_01).
+    Returns None cleanly if neither CSV is present (zero fabricated data).
+    """
+    rec_path = local_drop_dir / "nso_qrs_receipts.csv"
+    est_path = local_drop_dir / "nso_qrs_establishments.csv"
+    if not rec_path.exists() and not est_path.exists():
+        return None
+
+    def _parse_qrs_csv(fpath: Path) -> dict[str, dict[str, float]]:
+        if not fpath.exists():
+            return {}
+        out: dict[str, dict[str, float]] = {}
+        with fpath.open("r", encoding="utf-8-sig", errors="replace") as fh:
+            reader = csv.DictReader(fh)
+            if not reader.fieldnames:
+                return {}
+            cols = {c.lower().strip(): c for c in reader.fieldnames}
+            yr_col = cols.get("year") or reader.fieldnames[0]
+            q_col = cols.get("quarter") or cols.get("qtr")
+            act_col = cols.get("activity") or cols.get("industry") or cols.get("tsic") or cols.get("type") or reader.fieldnames[2]
+            val_col = cols.get("value") or cols.get("val") or reader.fieldnames[-2]
+            for row in reader:
+                act = (row.get(act_col) or "").strip()
+                if not act:
+                    continue
+                # Match food & beverage / restaurant subcategories (Thai or English)
+                if not any(k in act.lower() for k in ("อาหาร", "ภัตตาคาร", "เครื่องดื่ม", "restaurant", "beverage", "food", "catering", "cafe", "561", "562", "563")):
+                    continue
+                yr_s = (row.get(yr_col) or "").strip()
+                q_s = (row.get(q_col) or "").strip() if q_col else ""
+                v_s = (row.get(val_col) or "").strip().replace(",", "")
+                if not yr_s or not v_s:
+                    continue
+                try:
+                    yr_i = int(re.search(r"\d{4}", yr_s).group(0))  # type: ignore[union-attr]
+                    yr_ce = yr_i - 543 if yr_i > 2400 else yr_i
+                    val = float(v_s)
+                except Exception:
+                    continue
+                if val <= 0:
+                    continue
+                m_q = re.search(r"([1-4])", q_s)
+                period = f"{yr_ce}-Q{m_q.group(1)}" if m_q else str(yr_ce)
+                out.setdefault(act, {})[period] = round(val, 2)
+        return out
+
+    rec_map = _parse_qrs_csv(rec_path)
+    est_map = _parse_qrs_csv(est_path)
+    all_types = sorted(set(rec_map.keys()) | set(est_map.keys()))
+    all_periods = sorted(
+        {p for d in list(rec_map.values()) + list(est_map.values()) for p in d.keys()}
+    )
+    if not all_types or not all_periods:
+        return None
+
+    latest_p = all_periods[-1]
+    prev_yr_p = f"{int(latest_p[:4]) - 1}{latest_p[4:]}"
+
+    by_type = []
+    rec_by_code: dict[str, dict[str, float]] = {}
+    est_by_code: dict[str, dict[str, float]] = {}
+    for idx, tname in enumerate(all_types):
+        code = f"rest_{idx + 1}"
+        rm = rec_map.get(tname, {})
+        em = est_map.get(tname, {})
+        if rm:
+            rec_by_code[code] = rm
+        if em:
+            est_by_code[code] = em
+        rv = rm.get(latest_p)
+        rp = rm.get(prev_yr_p)
+        ev = em.get(latest_p)
+        ep = em.get(prev_yr_p)
+        by_type.append(
+            {
+                "code": code,
+                "name": tname,
+                "receiptsThbMn": rv,
+                "receiptsYoyPct": round(((rv - rp) / rp) * 100.0, 2) if (rv is not None and rp and rp > 0) else None,
+                "establishments": int(round(ev)) if ev is not None else None,
+                "establishmentsYoyPct": round(((ev - ep) / ep) * 100.0, 2) if (ev is not None and ep and ep > 0) else None,
+            }
+        )
+
+    by_type.sort(key=lambda x: (x["receiptsThbMn"] or 0.0, x["establishments"] or 0), reverse=True)
+    tot_rec = sum(x["receiptsThbMn"] for x in by_type if x["receiptsThbMn"] is not None)
+    tot_est = sum(x["establishments"] for x in by_type if x["establishments"] is not None)
+    return {
+        "latestPeriod": latest_p,
+        "sourceName": "National Statistical Office (NSO Thailand) — Quarterly Sales Survey",
+        "origin": "Local ETL",
+        "totalReceiptsThbMn": round(tot_rec, 2) if tot_rec > 0 else None,
+        "totalEstablishments": int(tot_est) if tot_est > 0 else None,
+        "byType": by_type,
+        "trendPeriods": all_periods,
+        "receiptsByTypePeriod": rec_by_code,
+        "establishmentsByTypePeriod": est_by_code,
+    }

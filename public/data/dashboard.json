@@ -69896,5 +69896,399 @@
       "portalUrl": "https://www.nso.go.th/nsoweb/nso/survey_detail/iM",
       "active": true
     }
-  ]
+  ],
+  "tourismAnalytics": {
+    "arrivalsPeriod": "Jan-Nov 2026P",
+    "arrivalsSourceName": "Ministry of Tourism and Sports (MOTS Thailand)",
+    "origin": "Cloud API",
+    "totalArrivals": 28278406,
+    "totalArrivalsYoyPct": -4.48,
+    "byNationality": [
+      {
+        "code": "china",
+        "name": "China",
+        "region": "East Asia",
+        "arrivals": 4517123,
+        "sharePct": 15.97,
+        "yoyPct": 10.13
+      },
+      {
+        "code": "malaysia",
+        "name": "Malaysia",
+        "region": "South-East Asia",
+        "arrivals": 3533690,
+        "sharePct": 12.5,
+        "yoyPct": -15.44
+      },
+      {
+        "code": "india",
+        "name": "India",
+        "region": "South Asia",
+        "arrivals": 2142574,
+        "sharePct": 7.58,
+        "yoyPct": -3.54
+      },
+      {
+        "code": "russian_federation",
+        "name": "Russia",
+        "region": "Europe",
+        "arrivals": 1638748,
+        "sharePct": 5.8,
+        "yoyPct": 0.38
+      },
+      {
+        "code": "korea_republic_of",
+        "name": "South Korea",
+        "region": "East Asia",
+        "arrivals": 1033455,
+        "sharePct": 3.65,
+        "yoyPct": -26.43
+      },
+      {
+        "code": "the_united_states_of_america",
+        "name": "United States",
+        "region": "The Americas",
+        "arrivals": 966967,
+        "sharePct": 3.42,
+        "yoyPct": 1.47
+      },
+      {
+        "code": "taiwan",
+        "name": "Taiwan",
+        "region": "East Asia",
+        "arrivals": 963055,
+        "sharePct": 3.41,
+        "yoyPct": 6.84
+      },
+      {
+        "code": "japan",
+        "name": "Japan",
+        "region": "East Asia",
+        "arrivals": 941070,
+        "sharePct": 3.33,
+        "yoyPct": -4.52
+      },
+      {
+        "code": "united_kingdom",
+        "name": "United Kingdom",
+        "region": "Europe",
+        "arrivals": 914800,
+        "sharePct": 3.23,
+        "yoyPct": -3.18
+      },
+      {
+        "code": "germany",
+        "name": "Germany",
+        "region": "Europe",
+        "arrivals": 827930,
+        "sharePct": 2.93,
+        "yoyPct": -2.02
+      },
+      {
+        "code": "singapore",
+        "name": "Singapore",
+        "region": "South-East Asia",
+        "arrivals": 785124,
+        "sharePct": 2.78,
+        "yoyPct": -7.92
+      },
+      {
+        "code": "france",
+        "name": "France",
+        "region": "Europe",
+        "arrivals": 727438,
+        "sharePct": 2.57,
+        "yoyPct": -0.02
+      },
+      {
+        "code": "australia",
+        "name": "Australia",
+        "region": "Oceania",
+        "arrivals": 722272,
+        "sharePct": 2.55,
+        "yoyPct": -0.35
+      },
+      {
+        "code": "laos",
+        "name": "Laos",
+        "region": "South-East Asia",
+        "arrivals": 685278,
+        "sharePct": 2.42,
+        "yoyPct": -14.93
+      },
+      {
+        "code": "myanmar",
+        "name": "Myanmar",
+        "region": "South-East Asia",
+        "arrivals": 638780,
+        "sharePct": 2.26,
+        "yoyPct": 4.44
+      },
+      {
+        "code": "hong_kong_china",
+        "name": "Hong Kong (China)",
+        "region": "East Asia",
+        "arrivals": 586068,
+        "sharePct": 2.07,
+        "yoyPct": 1.5
+      },
+      {
+        "code": "philippines",
+        "name": "Philippines",
+        "region": "South-East Asia",
+        "arrivals": 585277,
+        "sharePct": 2.07,
+        "yoyPct": -8.37
+      },
+      {
+        "code": "indonesia",
+        "name": "Indonesia",
+        "region": "South-East Asia",
+        "arrivals": 557928,
+        "sharePct": 1.97,
+        "yoyPct": -22.32
+      }
+    ],
+    "byRegion": [
+      {
+        "region": "East Asia",
+        "arrivals": 8113719,
+        "sharePct": 28.69,
+        "yoyPct": 0.97
+      },
+      {
+        "region": "South-East Asia",
+        "arrivals": 7395811,
+        "sharePct": 26.15,
+        "yoyPct": -14.84
+      },
+      {
+        "region": "Europe",
+        "arrivals": 7176547,
+        "sharePct": 25.38,
+        "yoyPct": 0.51
+      },
+      {
+        "region": "South Asia",
+        "arrivals": 2559052,
+        "sharePct": 9.05,
+        "yoyPct": -3.96
+      },
+      {
+        "region": "The Americas",
+        "arrivals": 1395769,
+        "sharePct": 4.94,
+        "yoyPct": 0.19
+      },
+      {
+        "region": "Oceania",
+        "arrivals": 812638,
+        "sharePct": 2.87,
+        "yoyPct": -0.93
+      },
+      {
+        "region": "Middle East",
+        "arrivals": 659613,
+        "sharePct": 2.33,
+        "yoyPct": -5.25
+      },
+      {
+        "region": "Africa",
+        "arrivals": 162140,
+        "sharePct": 0.57,
+        "yoyPct": -3.0
+      }
+    ],
+    "demographics": null,
+    "portsOfEntry": null,
+    "spending": {
+      "latestPeriod": "2025 (Q1–Q4)",
+      "sourceName": "Ministry of Tourism and Sports (MOTS Thailand)",
+      "totalReceiptsThbBn": 1587.21,
+      "avgSpendPerDayThb": 4865.0,
+      "avgLengthOfStayDays": 9.89,
+      "items": [
+        {
+          "nationality": "China",
+          "region": "East Asia",
+          "arrivals": 4473992,
+          "totalReceiptsThbBn": 240.11,
+          "sharePct": 15.13,
+          "avgSpendPerTripThb": 53668.0,
+          "avgSpendPerDayThb": 6055.0,
+          "avgLengthOfStayDays": 8.86
+        },
+        {
+          "nationality": "Russia",
+          "region": "Europe",
+          "arrivals": 1898837,
+          "totalReceiptsThbBn": 112.28,
+          "sharePct": 7.07,
+          "avgSpendPerTripThb": 59129.0,
+          "avgSpendPerDayThb": 3953.0,
+          "avgLengthOfStayDays": 14.96
+        },
+        {
+          "nationality": "Malaysia",
+          "region": "South-East Asia",
+          "arrivals": 4520856,
+          "totalReceiptsThbBn": 112.18,
+          "sharePct": 7.07,
+          "avgSpendPerTripThb": 24814.0,
+          "avgSpendPerDayThb": 5172.0,
+          "avgLengthOfStayDays": 4.8
+        },
+        {
+          "nationality": "India",
+          "region": "South Asia",
+          "arrivals": 2487319,
+          "totalReceiptsThbBn": 93.06,
+          "sharePct": 5.86,
+          "avgSpendPerTripThb": 37415.0,
+          "avgSpendPerDayThb": 5217.0,
+          "avgLengthOfStayDays": 7.17
+        },
+        {
+          "nationality": "United Kingdom",
+          "region": "Europe",
+          "arrivals": 1083162,
+          "totalReceiptsThbBn": 74.46,
+          "sharePct": 4.69,
+          "avgSpendPerTripThb": 68739.0,
+          "avgSpendPerDayThb": 4320.0,
+          "avgLengthOfStayDays": 15.91
+        },
+        {
+          "nationality": "Germany",
+          "region": "Europe",
+          "arrivals": 965898,
+          "totalReceiptsThbBn": 65.4,
+          "sharePct": 4.12,
+          "avgSpendPerTripThb": 67706.0,
+          "avgSpendPerDayThb": 3743.0,
+          "avgLengthOfStayDays": 18.09
+        },
+        {
+          "nationality": "United States",
+          "region": "The Americas",
+          "arrivals": 1081929,
+          "totalReceiptsThbBn": 65.03,
+          "sharePct": 4.1,
+          "avgSpendPerTripThb": 60110.0,
+          "avgSpendPerDayThb": 4955.0,
+          "avgLengthOfStayDays": 12.13
+        },
+        {
+          "nationality": "South Korea",
+          "region": "East Asia",
+          "arrivals": 1555227,
+          "totalReceiptsThbBn": 59.41,
+          "sharePct": 3.74,
+          "avgSpendPerTripThb": 38202.0,
+          "avgSpendPerDayThb": 5826.0,
+          "avgLengthOfStayDays": 6.56
+        },
+        {
+          "nationality": "Australia",
+          "region": "Oceania",
+          "arrivals": 808682,
+          "totalReceiptsThbBn": 48.36,
+          "sharePct": 3.05,
+          "avgSpendPerTripThb": 59803.0,
+          "avgSpendPerDayThb": 5012.0,
+          "avgLengthOfStayDays": 11.93
+        },
+        {
+          "nationality": "France",
+          "region": "Europe",
+          "arrivals": 816935,
+          "totalReceiptsThbBn": 47.9,
+          "sharePct": 3.02,
+          "avgSpendPerTripThb": 58633.0,
+          "avgSpendPerDayThb": 3677.0,
+          "avgLengthOfStayDays": 15.95
+        },
+        {
+          "nationality": "Japan",
+          "region": "East Asia",
+          "arrivals": 1091227,
+          "totalReceiptsThbBn": 44.21,
+          "sharePct": 2.79,
+          "avgSpendPerTripThb": 40515.0,
+          "avgSpendPerDayThb": 5232.0,
+          "avgLengthOfStayDays": 7.74
+        },
+        {
+          "nationality": "Israel",
+          "region": "Europe",
+          "arrivals": 410125,
+          "totalReceiptsThbBn": 41.7,
+          "sharePct": 2.63,
+          "avgSpendPerTripThb": 101685.0,
+          "avgSpendPerDayThb": 5604.0,
+          "avgLengthOfStayDays": 18.15
+        },
+        {
+          "nationality": "Singapore",
+          "region": "South-East Asia",
+          "arrivals": 967341,
+          "totalReceiptsThbBn": 39.73,
+          "sharePct": 2.5,
+          "avgSpendPerTripThb": 41071.0,
+          "avgSpendPerDayThb": 6331.0,
+          "avgLengthOfStayDays": 6.49
+        },
+        {
+          "nationality": "Myanmar",
+          "region": "South-East Asia",
+          "arrivals": 688678,
+          "totalReceiptsThbBn": 37.33,
+          "sharePct": 2.35,
+          "avgSpendPerTripThb": 54206.0,
+          "avgSpendPerDayThb": 4416.0,
+          "avgLengthOfStayDays": 12.27
+        },
+        {
+          "nationality": "Taiwan",
+          "region": "East Asia",
+          "arrivals": 987633,
+          "totalReceiptsThbBn": 36.75,
+          "sharePct": 2.32,
+          "avgSpendPerTripThb": 37214.0,
+          "avgSpendPerDayThb": 5467.0,
+          "avgLengthOfStayDays": 6.81
+        },
+        {
+          "nationality": "Laos",
+          "region": "South-East Asia",
+          "arrivals": 868368,
+          "totalReceiptsThbBn": 36.73,
+          "sharePct": 2.31,
+          "avgSpendPerTripThb": 42303.0,
+          "avgSpendPerDayThb": 3368.0,
+          "avgLengthOfStayDays": 12.56
+        },
+        {
+          "nationality": "Hong Kong (China)",
+          "region": "East Asia",
+          "arrivals": 643158,
+          "totalReceiptsThbBn": 32.49,
+          "sharePct": 2.05,
+          "avgSpendPerTripThb": 50519.0,
+          "avgSpendPerDayThb": 6962.0,
+          "avgLengthOfStayDays": 7.26
+        },
+        {
+          "nationality": "Vietnam",
+          "region": "South-East Asia",
+          "arrivals": 660386,
+          "totalReceiptsThbBn": 22.75,
+          "sharePct": 1.43,
+          "avgSpendPerTripThb": 34449.0,
+          "avgSpendPerDayThb": 4877.0,
+          "avgLengthOfStayDays": 7.06
+        }
+      ]
+    }
+  }
 }

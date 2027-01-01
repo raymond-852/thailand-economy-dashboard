@@ -1306,6 +1306,42 @@ const DETAILS_BY_ID: Record<string, RawDetailSpec> = {
     specialNote: BOT_LFS_WAGE_NOTE,
     seriesCode: 'BOT RLLFSWAGEQ01272 vs. RLLFSWAGEQ01233',
   },
+  tourism_demographics: {
+    whatItMeasures:
+      'International tourist arrivals to Thailand broken down by top 18 nationalities, 8 world regions of residence, and inbound age/gender profile.',
+    calculationMethod:
+      'Compiled directly from the Ministry of Tourism and Sports (MOTS) official monthly International Tourist Arrivals Excel release (2026P YTD vs. 2025P YTD).',
+    businessImplication:
+      'Reveals market concentration risk and growth engines (e.g., China vs. Malaysia vs. India vs. Russia/Europe), helping hotels, airlines, retailers, and F&B operators tailor marketing and capacity.',
+    seriesCode: 'MOTS International Tourist Arrivals (Category 817)',
+  },
+  tourism_spending: {
+    whatItMeasures:
+      'Total foreign tourism receipts (THB Billions), average spending per trip (THB), average spending per day (THB), and average length of stay (days) by nationality.',
+    calculationMethod:
+      'Extracted directly from MOTS official Tourism Receipts from International Tourist Arrivals Q1–Q4 annual summary Excel workbook (Category 836).',
+    businessImplication:
+      'Separates high-volume short-stay markets (e.g., Malaysia ~4.8 days) from high-yield long-haul spenders (e.g., Europe & US ~฿60K–70K/trip), guiding luxury hotel, medical tourism, and retail strategy.',
+    seriesCode: 'MOTS Tourism Receipts Q1–Q4 (Category 836)',
+  },
+  tourism_ports: {
+    whatItMeasures:
+      'Foreign tourist arrivals classified by port of entry: Air (BKK, DMK, HKT, CNX, KBV, HDY, UTP, USM), Land Borders (Malaysia, Laos, Cambodia, Myanmar checkpoints), and Seaports.',
+    calculationMethod:
+      'Maintained via data/local_drop/mots_port_of_entry.csv using official MOTS / Immigration Bureau checkpoint arrival totals (zero estimates).',
+    businessImplication:
+      'Tracks regional tourism dispersion beyond Bangkok (e.g., Phuket/Chiang Mai direct flights, Malaysian border crossings via Sadao/Padang Besar, and cruise/seaport traffic).',
+    seriesCode: 'MOTS / Immigration Checkpoints (mots_port_of_entry.csv)',
+  },
+  restaurant_breakdown: {
+    whatItMeasures:
+      'Thailand food & beverage business receipts (THB Millions) and active number of establishments broken down by restaurant sub-sector.',
+    calculationMethod:
+      'Compiled from National Statistical Office (NSO Thailand) Quarterly Sales Survey tables QRS_ADD_0504_14_0013_01 (Receipts) and QRS_ADD_0504_14_0012_01 (Establishments) via data/local_drop/.',
+    businessImplication:
+      'Shows which dining formats (full-service restaurants, QSR/fast food, cafés/beverage chains, catering) are capturing revenue share vs. facing store-count saturation.',
+    seriesCode: 'NSO QRS_ADD_0504_14_0013_01 & 0504_14_0012_01',
+  },
 };
 
 function resolveSourceLinks(
@@ -1388,6 +1424,31 @@ function resolveSourceLinks(
       { label: 'BOT Statistics Hub', url: 'https://www.bot.or.th/en/statistics.html' },
       { label: 'BOT Open API Portal', url: 'https://portal.api.bot.or.th/' },
       { label: 'NSO Thailand', url: 'https://www.nso.go.th/' },
+    ];
+  }
+
+  if (id === 'tourism_demographics') {
+    return [
+      { label: 'MOTS 2026P International Arrivals', url: 'https://www.mots.go.th/news/category/817' },
+      { label: 'MOTS Tourism Statistics Portal', url: 'https://www.mots.go.th/news/category/411' },
+    ];
+  }
+  if (id === 'tourism_spending') {
+    return [
+      { label: 'MOTS 2025 Tourism Receipts (Q1–Q4)', url: 'https://www.mots.go.th/news/category/836' },
+      { label: 'MOTS Tourism Statistics Portal', url: 'https://www.mots.go.th/news/category/411' },
+    ];
+  }
+  if (id === 'tourism_ports') {
+    return [
+      { label: 'MOTS Tourism Statistics Portal', url: 'https://www.mots.go.th/news/category/411' },
+    ];
+  }
+  if (id === 'restaurant_breakdown') {
+    return [
+      { label: 'NSO Receipts CSV (QRS_0504_14_0013)', url: 'https://catalogapi.nso.go.th/api/index?table=QRS_ADD_0504_14_0013_01&format=csv' },
+      { label: 'NSO Establishments CSV (QRS_0504_14_0012)', url: 'https://catalogapi.nso.go.th/api/index?table=QRS_ADD_0504_14_0012_01&format=csv' },
+      { label: 'NSO Open Data Catalog', url: 'https://catalog.nso.go.th/' },
     ];
   }
 
@@ -1676,7 +1737,11 @@ export function getSpecialChartDetail(
     | 'wage_household_ses'
     | 'wage_education'
     | 'wage_occupation'
-    | 'wage_industry_compare',
+    | 'wage_industry_compare'
+    | 'tourism_demographics'
+    | 'tourism_spending'
+    | 'tourism_ports'
+    | 'restaurant_breakdown',
   lang: Language = 'en'
 ): IndicatorDetail {
   const spec = DETAILS_BY_ID[id];
@@ -1794,6 +1859,82 @@ export function getSpecialChartDetail(
         lang === 'th'
           ? 'เกณฑ์เปรียบเทียบค่าจ้างและต้นทุนแรงงานข้ามอุตสาหกรรมหลักของไทย'
           : 'Cross-sector labour-cost and wage competitiveness benchmark',
+    });
+  }
+  if (id === 'tourism_demographics') {
+    const links = resolveSourceLinks(id, spec.seriesCode, 'MOTS Thailand', 'Cloud API');
+    return mergeTh({
+      id,
+      title: 'Foreign Tourist Arrivals by Nationality, Region & Profile',
+      subtitle: 'Official MOTS breakdown across top 18 source markets, 8 world regions, and age/gender',
+      ...spec,
+      sourceName: 'Ministry of Tourism and Sports (MOTS Thailand)',
+      sourceUrl: links[0]?.url,
+      sourceLinkLabel: links[0]?.label,
+      sourceLinks: links,
+      frequency: 'Monthly (YTD)',
+      origin: 'Cloud API',
+      scoringRole:
+        lang === 'th'
+          ? 'มุมมองเจาะลึกตลาดนักท่องเที่ยวต่างชาติ (ไม่นำมาคิดคะแนนกลุ่มซ้ำ)'
+          : 'Granular source-market perspective inside Tourism (neutral weight 0.0)',
+    });
+  }
+  if (id === 'tourism_spending') {
+    const links = resolveSourceLinks(id, spec.seriesCode, 'MOTS Thailand', 'Cloud API');
+    return mergeTh({
+      id,
+      title: 'Foreign Tourist Spending & Receipts by Nationality',
+      subtitle: 'Total tourism receipts (THB Bn), spend/trip, spend/day & length of stay by market',
+      ...spec,
+      sourceName: 'Ministry of Tourism and Sports (MOTS Thailand)',
+      sourceUrl: links[0]?.url,
+      sourceLinkLabel: links[0]?.label,
+      sourceLinks: links,
+      frequency: 'Annual / Quarterly',
+      origin: 'Cloud API',
+      scoringRole:
+        lang === 'th'
+          ? 'มุมมองเจาะลึกคุณภาพการใช้จ่ายนักท่องเที่ยวรายสัญชาติ (น้ำหนัก 0.0)'
+          : 'Tourism yield & revenue-per-visitor perspective inside Tourism (neutral weight 0.0)',
+    });
+  }
+  if (id === 'tourism_ports') {
+    const links = resolveSourceLinks(id, spec.seriesCode, 'MOTS / Immigration Bureau', 'Local ETL');
+    return mergeTh({
+      id,
+      title: 'Foreign Tourist Arrivals by Port of Entry',
+      subtitle: 'Airports (BKK, DMK, HKT, CNX, KBV, HDY, UTP, USM), land borders & seaports',
+      ...spec,
+      sourceName: 'MOTS / Thailand Immigration Bureau',
+      sourceUrl: links[0]?.url,
+      sourceLinkLabel: links[0]?.label,
+      sourceLinks: links,
+      frequency: 'Monthly / Annual',
+      origin: 'Local ETL',
+      scoringRole:
+        lang === 'th'
+          ? 'มุมมองการกระจายตัวนักท่องเที่ยวตามสนามบินและด่านพรมแดน (น้ำหนัก 0.0)'
+          : 'Gateway & regional dispersion perspective inside Tourism (neutral weight 0.0)',
+    });
+  }
+  if (id === 'restaurant_breakdown') {
+    const links = resolveSourceLinks(id, spec.seriesCode, 'NSO Thailand', 'Local ETL');
+    return mergeTh({
+      id,
+      title: 'Restaurant Receipts & Establishments by Restaurant Type',
+      subtitle: 'NSO Quarterly Sales Survey food & beverage receipts and active store counts',
+      ...spec,
+      sourceName: 'National Statistical Office (NSO Thailand)',
+      sourceUrl: links[0]?.url,
+      sourceLinkLabel: links[0]?.label,
+      sourceLinks: links,
+      frequency: 'Quarterly',
+      origin: 'Local ETL',
+      scoringRole:
+        lang === 'th'
+          ? 'มุมมองเจาะลึกโครงสร้างรายรับและจำนวนร้านอาหารแยกประเภท (น้ำหนัก 0.0)'
+          : 'Sub-sector revenue & store-count perspective inside Food & Beverage (neutral weight 0.0)',
     });
   }
   if (id === 'vital_births_deaths') {
