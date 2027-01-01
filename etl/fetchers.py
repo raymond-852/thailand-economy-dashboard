@@ -1358,11 +1358,16 @@ _MOTS_SKIP_LABELS = {
 
 def _normalize_mots_country(label: str) -> str:
     clean_map = {
+        "Hong Kong": "Hong Kong (China)",
+        "Taiwan Province of China": "Taiwan",
+        "Taiwan (China)": "Taiwan",
         "Korea": "South Korea",
         "Korea (Republic of)": "South Korea",
         "Russian Federation": "Russia",
+        "USA": "United States",
         "The United States of America": "United States",
         "United States of America": "United States",
+        "United State of America": "United States",
     }
     return clean_map.get(label, label)
 
@@ -1504,75 +1509,141 @@ def fetch_mots_tourism_analytics(local_drop_dir: Path) -> dict[str, Any] | None:
     except Exception as exc:
         print(f"  [WARN] MOTS 2026P Arrivals XLSX fetch failed: {exc}")
 
-    # 2. Fetch MOTS 2025 Tourism Receipts by Nationality (Q1-Q4 summary sheet)
+    # 2. Fetch MOTS 2022–2025 Tourism Receipts by Nationality (Q1–Q4 summary + 16-quarter trend)
     spending_payload: dict[str, Any] | None = None
     try:
         raw_rec = http_get_bytes(receipts_url, timeout=25, retries=2)
         rec_sheets = _parse_xlsx_sheets(raw_rec)
-        q14_rows = rec_sheets.get("Q1-Q4") or list(rec_sheets.values())[-1]
-        cur_reg = "East Asia"
-        tot_receipts_bn = 0.0
-        tot_avg_day = 0.0
-        tot_los = 0.0
-        spend_items: list[dict[str, Any]] = []
+        q14_rows = rec_sheets.get("Q1-Q4") or rec_sheets.get("Q1_Q4") or list(rec_sheets.values())[-1]
 
-        for r in q14_rows:
-            label = re.sub(r"\s+", " ", r.get("A", "")).strip()
-            if not label:
-                continue
-            if label == "Grand Total":
+        def _parse_mots_receipts_sheet(rows: list[dict[str, str]]) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+            cur_reg = "East Asia"
+            gt: dict[str, Any] = {"receiptsBn": None, "spendTrip": None, "spendDay": None, "los": None}
+            by_nat: dict[str, dict[str, Any]] = {}
+            for r in rows:
+                label = re.sub(r"\s+", " ", r.get("A", "")).strip()
+                if not label:
+                    continue
+                if label.lower() == "grand total":
+                    try:
+                        arr_gt = float(r.get("B", "0"))
+                        los_gt = round(float(r.get("C", "0")), 2)
+                        day_gt = round(float(r.get("D", "0")), 0)
+                        rec_mn_gt = float(r.get("F", "0"))
+                        gt = {
+                            "receiptsBn": round(rec_mn_gt / 1000.0, 2) if rec_mn_gt > 0 else None,
+                            "spendTrip": round((rec_mn_gt * 1_000_000.0) / arr_gt, 0) if (arr_gt > 0 and rec_mn_gt > 0) else None,
+                            "spendDay": day_gt if day_gt > 0 else None,
+                            "los": los_gt if los_gt > 0 else None,
+                        }
+                    except ValueError:
+                        pass
+                    continue
+                if label in _MOTS_REGION_HEADERS:
+                    cur_reg = _MOTS_REGION_HEADERS[label]
+                    continue
+                if label in _MOTS_SKIP_LABELS or label.startswith("Note") or label.startswith("TOURISM") or label.startswith("JANUARY") or label.startswith("January"):
+                    continue
+                if label in ("China", "Hong Kong", "Japan", "Korea", "South Korea", "Taiwan"):
+                    cur_reg = "East Asia"
+                if label.lower().startswith("other"):
+                    continue
                 try:
-                    tot_los = round(float(r.get("C", "0")), 2)
-                    tot_avg_day = round(float(r.get("D", "0")), 0)
-                    tot_receipts_bn = round(float(r.get("F", "0")) / 1000.0, 2)
+                    arr_v = int(round(float(r.get("B", "0"))))
+                    los_v = round(float(r.get("C", "0")), 2)
+                    day_v = round(float(r.get("D", "0")), 0)
+                    rec_mn = float(r.get("F", "0"))
                 except ValueError:
-                    pass
-                continue
-            if label in _MOTS_REGION_HEADERS:
-                cur_reg = _MOTS_REGION_HEADERS[label]
-                continue
-            if label in _MOTS_SKIP_LABELS or label.startswith("Note") or label.startswith("TOURISM") or label.startswith("JANUARY"):
-                continue
-            if label in ("China", "Hong Kong", "Japan", "Korea", "South Korea", "Taiwan"):
-                cur_reg = "East Asia"
-            if label.lower().startswith("other"):
-                continue
-            try:
-                arr_v = int(round(float(r.get("B", "0"))))
-                los_v = round(float(r.get("C", "0")), 2)
-                day_v = round(float(r.get("D", "0")), 0)
-                rec_mn = float(r.get("F", "0"))
-            except ValueError:
-                continue
-            if arr_v <= 0 or rec_mn <= 0:
-                continue
-            rec_bn = round(rec_mn / 1000.0, 2)
-            trip_thb = round((rec_mn * 1_000_000.0) / arr_v, 0)
-            spend_items.append(
-                {
-                    "nationality": _normalize_mots_country(label),
+                    continue
+                if arr_v <= 0 or rec_mn <= 0:
+                    continue
+                nat = _normalize_mots_country(label)
+                by_nat[nat] = {
+                    "nationality": nat,
                     "region": cur_reg,
                     "arrivals": arr_v,
-                    "totalReceiptsThbBn": rec_bn,
+                    "totalReceiptsThbBn": round(rec_mn / 1000.0, 2),
                     "sharePct": 0.0,
-                    "avgSpendPerTripThb": trip_thb,
+                    "avgSpendPerTripThb": round((rec_mn * 1_000_000.0) / arr_v, 0),
                     "avgSpendPerDayThb": day_v,
                     "avgLengthOfStayDays": los_v,
                 }
-            )
+            return gt, by_nat
+
+        gt_2025, by_nat_2025 = _parse_mots_receipts_sheet(q14_rows)
+        spend_items = list(by_nat_2025.values())
 
         if spend_items:
-            rec_denom = tot_receipts_bn or sum(x["totalReceiptsThbBn"] for x in spend_items)
+            tot_receipts_bn = gt_2025["receiptsBn"] or sum(x["totalReceiptsThbBn"] for x in spend_items)
             for it in spend_items:
-                it["sharePct"] = round((it["totalReceiptsThbBn"] / rec_denom) * 100.0, 2) if rec_denom > 0 else 0.0
+                it["sharePct"] = round((it["totalReceiptsThbBn"] / tot_receipts_bn) * 100.0, 2) if tot_receipts_bn > 0 else 0.0
             spend_items.sort(key=lambda x: x["totalReceiptsThbBn"], reverse=True)
+            top18_items = spend_items[:18]
+            tracked_nats = [x["nationality"] for x in top18_items]
+
+            # Build 16-quarter official MOTS trend (2022-Q1 to 2025-Q4)
+            hist_workbooks: list[tuple[str, dict[str, list[dict[str, str]]]]] = []
+            hist_sources = [
+                ("2022", "https://www.mots.go.th/images/v2022_7ff3b3df-e380-4994-ae83-f9b2fab67039.xlsx"),
+                ("2023", "https://www.mots.go.th/images/v2022_01af0cbe-292f-4b38-be2b-bad511b2c1aa.xlsx"),
+                ("2024", "https://www.mots.go.th/images/v2022_c1331820-8936-4423-84cd-65278cebf658.xlsx"),
+            ]
+            for yr_s, direct_u in hist_sources:
+                try:
+                    raw_h = http_get_bytes(direct_u, timeout=20, retries=1)
+                    hist_workbooks.append((yr_s, _parse_xlsx_sheets(raw_h)))
+                except Exception as exc_h:
+                    print(f"  [WARN] MOTS {yr_s} Receipts XLSX fetch failed: {exc_h}")
+            hist_workbooks.append(("2025", rec_sheets))
+
+            q_periods: list[str] = []
+            all_f_trend: dict[str, list[float | None]] = {
+                "receiptsThbBn": [],
+                "avgSpendPerTripThb": [],
+                "avgSpendPerDayThb": [],
+                "avgLengthOfStayDays": [],
+            }
+            nat_trend: dict[str, dict[str, list[float | None]]] = {
+                nat: {
+                    "receiptsThbBn": [],
+                    "avgSpendPerTripThb": [],
+                    "avgSpendPerDayThb": [],
+                    "avgLengthOfStayDays": [],
+                }
+                for nat in tracked_nats
+            }
+            for yr_s, sh_map in hist_workbooks:
+                for q_name in ("Q1", "Q2", "Q3", "Q4"):
+                    q_rows = sh_map.get(q_name)
+                    if not q_rows:
+                        continue
+                    q_gt, q_nats = _parse_mots_receipts_sheet(q_rows)
+                    if not q_nats:
+                        continue
+                    q_periods.append(f"{yr_s}-{q_name}")
+                    all_f_trend["receiptsThbBn"].append(q_gt["receiptsBn"])
+                    all_f_trend["avgSpendPerTripThb"].append(q_gt["spendTrip"])
+                    all_f_trend["avgSpendPerDayThb"].append(q_gt["spendDay"])
+                    all_f_trend["avgLengthOfStayDays"].append(q_gt["los"])
+                    for nat in tracked_nats:
+                        entry = q_nats.get(nat)
+                        nat_trend[nat]["receiptsThbBn"].append(entry["totalReceiptsThbBn"] if entry else None)
+                        nat_trend[nat]["avgSpendPerTripThb"].append(entry["avgSpendPerTripThb"] if entry else None)
+                        nat_trend[nat]["avgSpendPerDayThb"].append(entry["avgSpendPerDayThb"] if entry else None)
+                        nat_trend[nat]["avgLengthOfStayDays"].append(entry["avgLengthOfStayDays"] if entry else None)
+
             spending_payload = {
                 "latestPeriod": "2025 (Q1–Q4)",
                 "sourceName": "Ministry of Tourism and Sports (MOTS Thailand)",
-                "totalReceiptsThbBn": round(rec_denom, 2),
-                "avgSpendPerDayThb": tot_avg_day,
-                "avgLengthOfStayDays": tot_los,
-                "items": spend_items[:18],
+                "totalReceiptsThbBn": round(tot_receipts_bn, 2),
+                "avgSpendPerDayThb": gt_2025["spendDay"] or 0.0,
+                "avgLengthOfStayDays": gt_2025["los"] or 0.0,
+                "items": top18_items,
+                "quarterlyTrend": {
+                    "periods": q_periods,
+                    "allForeigners": all_f_trend,
+                    "byNationality": nat_trend,
+                } if q_periods else None,
             }
     except Exception as exc:
         print(f"  [WARN] MOTS 2025 Receipts XLSX fetch failed: {exc}")

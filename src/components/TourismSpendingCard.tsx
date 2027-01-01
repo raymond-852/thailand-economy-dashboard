@@ -8,18 +8,177 @@ import { localizeOrigin } from '../i18n/ui';
 import { ChartModalShell } from './ChartModalShell';
 
 type SpendView = 'receipts' | 'perTrip' | 'perDay';
+type DisplayMode = 'ranking' | 'trend';
 
 interface TourismSpendingCardProps {
   data: NonNullable<TourismAnalyticsData['spending']>;
   onOpenDetail: () => void;
 }
 
+const TREND_PALETTE = ['#059669', '#2563eb', '#ea580c', '#7c3aed', '#0d9488', '#db2777'];
+
+function getTop6ForMode(
+  data: NonNullable<TourismAnalyticsData['spending']>,
+  mode: SpendView
+): string[] {
+  const qt = data.quarterlyTrend;
+  if (!qt) return [];
+  return [...data.items]
+    .filter((it) => Boolean(qt.byNationality[it.nationality]))
+    .sort((a, b) =>
+      mode === 'receipts'
+        ? b.totalReceiptsThbBn - a.totalReceiptsThbBn
+        : mode === 'perTrip'
+          ? b.avgSpendPerTripThb - a.avgSpendPerTripThb
+          : b.avgSpendPerDayThb - a.avgSpendPerDayThb
+    )
+    .slice(0, 6)
+    .map((it) => it.nationality);
+}
+
 function buildSpendOption(
   data: NonNullable<TourismAnalyticsData['spending']>,
   mode: SpendView,
+  displayMode: DisplayMode,
   isCompact: boolean,
   lang: Language
 ): echarts.EChartsOption {
+  const qt = data.quarterlyTrend;
+
+  if (displayMode === 'trend' && qt && qt.periods.length > 0) {
+    const periods = qt.periods;
+    const topNats = getTop6ForMode(data, mode);
+    const metricKey =
+      mode === 'receipts'
+        ? 'receiptsThbBn'
+        : mode === 'perTrip'
+          ? 'avgSpendPerTripThb'
+          : 'avgSpendPerDayThb';
+    const allLabel = lang === 'th' ? 'นักท่องเที่ยวต่างชาติทั้งหมด (เฉลี่ย)' : 'All Foreigners (Avg)';
+
+    const series: echarts.SeriesOption[] = topNats.map((nat, idx) => ({
+      name: nat,
+      type: 'line',
+      smooth: 0.2,
+      connectNulls: false,
+      symbol: 'circle',
+      symbolSize: 5,
+      lineStyle: { width: 2.3, color: TREND_PALETTE[idx % TREND_PALETTE.length] },
+      itemStyle: { color: TREND_PALETTE[idx % TREND_PALETTE.length] },
+      emphasis: { focus: 'series' },
+      data: qt.byNationality[nat]?.[metricKey] ?? [],
+    }));
+
+    // Include All Foreigners dashed benchmark on Spend / Trip & Spend / Day
+    if (mode !== 'receipts') {
+      series.push({
+        name: allLabel,
+        type: 'line',
+        smooth: 0.2,
+        connectNulls: false,
+        symbol: 'none',
+        lineStyle: { width: 2, type: 'dashed', color: '#334155' },
+        itemStyle: { color: '#334155' },
+        emphasis: { focus: 'series' },
+        data: qt.allForeigners[metricKey] ?? [],
+      });
+    }
+
+    return {
+      animationDuration: 350,
+      grid: {
+        top: isCompact ? 76 : 56,
+        right: isCompact ? 14 : 24,
+        bottom: 30,
+        left: isCompact ? 50 : 64,
+      },
+      legend: {
+        top: 0,
+        type: 'scroll',
+        selectedMode: true,
+        itemWidth: 14,
+        itemHeight: 8,
+        textStyle: { color: '#334155', fontSize: isCompact ? 10 : 11, fontWeight: 500 },
+      },
+      tooltip: {
+        trigger: 'axis',
+        confine: true,
+        backgroundColor: 'rgba(15, 23, 42, 0.96)',
+        borderColor: 'rgba(148, 163, 184, 0.25)',
+        textStyle: { color: '#f8fafc', fontSize: isCompact ? 11 : 12 },
+        formatter: (params: unknown) => {
+          const arr = Array.isArray(params) ? params : [params];
+          const first = arr[0] as { dataIndex?: number; axisValueLabel?: string } | undefined;
+          const pIdx = first?.dataIndex ?? 0;
+          const pLabel = first?.axisValueLabel ?? periods[pIdx] ?? '';
+          const lines: string[] = [
+            `<div style="font-weight:700;margin-bottom:4px;color:#f8fafc">${pLabel}</div>`,
+          ];
+          if (mode === 'receipts') {
+            const allRec = qt.allForeigners.receiptsThbBn[pIdx];
+            if (allRec !== null && allRec !== undefined) {
+              lines.push(
+                `<div style="margin-bottom:4px;padding-bottom:4px;border-bottom:1px solid rgba(148,163,184,0.25);color:#cbd5e1">${lang === 'th' ? 'รายรับต่างชาติรวม:' : 'All Foreigners Total:'} <strong style="color:#34d399">฿${allRec.toFixed(1)} Bn</strong></div>`
+              );
+            }
+          }
+          for (const rawP of arr) {
+            const p = rawP as { seriesName?: string; value?: number | null; color?: string };
+            if (p.value === null || p.value === undefined) continue;
+            const valStr =
+              mode === 'receipts'
+                ? `฿${Number(p.value).toFixed(1)} Bn`
+                : `฿${Math.round(Number(p.value)).toLocaleString('en-US')}`;
+            lines.push(
+              `<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:2px"><span><span style="display:inline-block;width:8px;height:8px;border-radius:999px;background:${p.color ?? '#94a3b8'};margin-right:6px"></span>${p.seriesName}</span><strong>${valStr}</strong></div>`
+            );
+          }
+          return lines.join('');
+        },
+      },
+      xAxis: {
+        type: 'category',
+        data: periods,
+        boundaryGap: false,
+        axisLine: { lineStyle: { color: '#cbd5e1' } },
+        axisLabel: {
+          color: '#64748b',
+          fontSize: isCompact ? 10 : 11,
+          interval: isCompact ? 2 : 1,
+        },
+      },
+      yAxis: {
+        type: 'value',
+        name:
+          mode === 'receipts'
+            ? lang === 'th'
+              ? 'พันล้านบาท'
+              : 'THB Bn'
+            : mode === 'perTrip'
+              ? lang === 'th'
+                ? 'บาท/ทริป'
+                : 'THB / Trip'
+              : lang === 'th'
+                ? 'บาท/วัน'
+                : 'THB / Day',
+        nameTextStyle: { color: '#64748b', fontSize: 10 },
+        splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } },
+        axisLabel: {
+          color: '#64748b',
+          fontSize: isCompact ? 10 : 11,
+          formatter: (v: number) =>
+            mode === 'receipts'
+              ? `฿${Number(v.toFixed(0))}B`
+              : v >= 1000
+                ? `฿${Number((v / 1000).toFixed(v < 10000 ? 1 : 0))}k`
+                : `฿${v}`,
+        },
+      },
+      series,
+    };
+  }
+
+  // Ranking horizontal bar chart (latest full year)
   const sorted = [...data.items].sort((a, b) =>
     mode === 'receipts'
       ? b.totalReceiptsThbBn - a.totalReceiptsThbBn
@@ -116,8 +275,10 @@ export const TourismSpendingCard: React.FC<TourismSpendingCardProps> = ({
 }) => {
   const { lang, t } = useI18n();
   const [mode, setMode] = useState<SpendView>('receipts');
+  const [displayMode, setDisplayMode] = useState<DisplayMode>('ranking');
   const [expanded, setExpanded] = useState(false);
   const [modalMode, setModalMode] = useState<SpendView>('receipts');
+  const [modalDisplayMode, setModalDisplayMode] = useState<DisplayMode>('ranking');
   const [isCompact, setIsCompact] = useState(false);
   const [modalCompact, setModalCompact] = useState(false);
 
@@ -126,6 +287,10 @@ export const TourismSpendingCard: React.FC<TourismSpendingCardProps> = ({
   const modalElRef = useRef<HTMLDivElement | null>(null);
   const modalChartRef = useRef<echarts.ECharts | null>(null);
 
+  const hasTrend = Boolean(data.quarterlyTrend && data.quarterlyTrend.periods.length > 0);
+  const trendRange = hasTrend
+    ? `${data.quarterlyTrend!.periods[0]}–${data.quarterlyTrend!.periods[data.quarterlyTrend!.periods.length - 1]}`
+    : data.latestPeriod;
   const topRev = data.items[0];
   const topTrip = [...data.items].sort((a, b) => b.avgSpendPerTripThb - a.avgSpendPerTripThb)[0];
 
@@ -147,8 +312,8 @@ export const TourismSpendingCard: React.FC<TourismSpendingCardProps> = ({
   }, []);
 
   useEffect(() => {
-    chartRef.current?.setOption(buildSpendOption(data, mode, isCompact, lang), true);
-  }, [data, mode, isCompact, lang]);
+    chartRef.current?.setOption(buildSpendOption(data, mode, displayMode, isCompact, lang), true);
+  }, [data, mode, displayMode, isCompact, lang]);
 
   useEffect(() => {
     if (!expanded) return;
@@ -170,17 +335,24 @@ export const TourismSpendingCard: React.FC<TourismSpendingCardProps> = ({
 
   useEffect(() => {
     if (!expanded) return;
-    modalChartRef.current?.setOption(buildSpendOption(data, modalMode, modalCompact, lang), true);
-  }, [expanded, data, modalMode, modalCompact, lang]);
+    modalChartRef.current?.setOption(
+      buildSpendOption(data, modalMode, modalDisplayMode, modalCompact, lang),
+      true
+    );
+  }, [expanded, data, modalMode, modalDisplayMode, modalCompact, lang]);
 
   const title =
     lang === 'th'
-      ? `รายรับและค่าใช้จ่ายนักท่องเที่ยวต่างชาติแยกตามสัญชาติ (${data.latestPeriod})`
-      : `Foreign Tourist Spending & Receipts by Nationality (${data.latestPeriod})`;
+      ? `รายรับและค่าใช้จ่ายนักท่องเที่ยวต่างชาติแยกตามสัญชาติ (${displayMode === 'trend' && hasTrend ? trendRange : data.latestPeriod})`
+      : `Foreign Tourist Spending & Receipts by Nationality (${displayMode === 'trend' && hasTrend ? trendRange : data.latestPeriod})`;
   const subtitle =
-    lang === 'th'
-      ? 'รายรับท่องเที่ยวรวม (พันล้านบาท) ค่าใช้จ่ายเฉลี่ยต่อทริป ค่าใช้จ่ายต่อวัน และจำนวนวันพักเฉลี่ยจาก กกท. (MOTS)'
-      : 'Official MOTS total tourism receipts (THB Bn), average spend per trip, spend per day, and length of stay across top markets';
+    displayMode === 'trend' && hasTrend
+      ? lang === 'th'
+        ? `แนวโน้มรายไตรมาส (${trendRange}) ของตลาดหลัก 6 อันดับแรกในแต่ละมิติ จาก กกท. (MOTS)`
+        : `Quarterly trend (${trendRange}) across the top 6 markets for the selected metric from MOTS Thailand`
+      : lang === 'th'
+        ? 'รายรับท่องเที่ยวรวม (พันล้านบาท) ค่าใช้จ่ายเฉลี่ยต่อทริป ค่าใช้จ่ายต่อวัน และจำนวนวันพักเฉลี่ยจาก กกท. (MOTS)'
+        : 'Official MOTS total tourism receipts (THB Bn), average spend per trip, spend per day, and length of stay across top markets';
 
   const renderToggle = (active: SpendView, onChange: (v: SpendView) => void) => (
     <div className="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
@@ -208,7 +380,54 @@ export const TourismSpendingCard: React.FC<TourismSpendingCardProps> = ({
     </div>
   );
 
-  const handleDownloadCsv = () => {
+  const renderDisplayToggle = (active: DisplayMode, onChange: (v: DisplayMode) => void) => {
+    if (!hasTrend) return null;
+    return (
+      <div className="inline-flex items-center gap-1 rounded-xl bg-slate-100/90 p-1 text-[11px] font-semibold">
+        <button
+          type="button"
+          onClick={() => onChange('ranking')}
+          className={`rounded-lg px-2.5 py-0.5 transition-all ${
+            active === 'ranking' ? 'bg-white text-emerald-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          {lang === 'th' ? 'จัดอันดับ' : 'Ranking'}
+        </button>
+        <button
+          type="button"
+          onClick={() => onChange('trend')}
+          className={`rounded-lg px-2.5 py-0.5 transition-all ${
+            active === 'trend' ? 'bg-white text-emerald-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          {lang === 'th' ? 'แนวโน้มรายไตรมาส' : 'Quarterly Trend'}
+        </button>
+      </div>
+    );
+  };
+
+  const handleDownloadCsv = (curMode: SpendView, curDisp: DisplayMode) => {
+    const qt = data.quarterlyTrend;
+    if (curDisp === 'trend' && qt && qt.periods.length > 0) {
+      const topNats = getTop6ForMode(data, curMode);
+      const metricKey =
+        curMode === 'receipts'
+          ? 'receiptsThbBn'
+          : curMode === 'perTrip'
+            ? 'avgSpendPerTripThb'
+            : 'avgSpendPerDayThb';
+      const unitLbl = curMode === 'receipts' ? 'THB Bn' : 'THB';
+      downloadCsv(
+        ['Quarter', `All Foreigners (${unitLbl})`, ...topNats.map((n) => `${n} (${unitLbl})`)],
+        qt.periods.map((p, idx) => [
+          p,
+          qt.allForeigners[metricKey][idx] ?? null,
+          ...topNats.map((n) => qt.byNationality[n]?.[metricKey]?.[idx] ?? null),
+        ]),
+        `Thailand Tourist Spending Trend ${curMode} (${trendRange})`
+      );
+      return;
+    }
     downloadCsv(
       ['Nationality', 'Region', 'Arrivals', 'Total Receipts (THB Bn)', 'Share (%)', 'Avg Spend/Trip (THB)', 'Avg Spend/Day (THB)', 'Avg Stay (Days)'],
       data.items.map((it) => [
@@ -249,6 +468,7 @@ export const TourismSpendingCard: React.FC<TourismSpendingCardProps> = ({
               type="button"
               onClick={() => {
                 setModalMode(mode);
+                setModalDisplayMode(displayMode);
                 setExpanded(true);
               }}
               className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-900"
@@ -260,7 +480,20 @@ export const TourismSpendingCard: React.FC<TourismSpendingCardProps> = ({
           </div>
         </div>
 
-        <div className="mt-3.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {hasTrend && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            {renderDisplayToggle(displayMode, setDisplayMode)}
+            {displayMode === 'trend' && (
+              <span className="text-[11px] font-medium text-slate-500">
+                {lang === 'th'
+                  ? 'คลิกที่ชื่อประเทศในคำอธิบายกราฟเพื่อซ่อนหรือแยกดูเฉพาะตลาด'
+                  : 'Tip: Click any legend item to hide or isolate markets'}
+              </span>
+            )}
+          </div>
+        )}
+
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           <div className="rounded-xl bg-emerald-50/70 px-3 py-2">
             <div className="text-[11px] font-medium text-emerald-800">
               {lang === 'th' ? 'รายรับต่างชาติรวม' : 'Total Foreign Receipts'}
@@ -314,7 +547,7 @@ export const TourismSpendingCard: React.FC<TourismSpendingCardProps> = ({
             {localizeOrigin('Cloud API', lang)} · {data.sourceName}
           </span>
           <span className="font-medium text-slate-600">
-            {t.latestPrefix} {data.latestPeriod}
+            {t.latestPrefix} {displayMode === 'trend' && hasTrend ? trendRange : data.latestPeriod}
           </span>
         </div>
       </article>
@@ -325,11 +558,14 @@ export const TourismSpendingCard: React.FC<TourismSpendingCardProps> = ({
         subtitle={subtitle}
         onClose={() => setExpanded(false)}
         onOpenMethodology={onOpenDetail}
-        onDownloadPng={() => downloadChartPng(modalChartRef.current, `Thailand Tourist Spending ${modalMode}`)}
-        onDownloadCsv={handleDownloadCsv}
+        onDownloadPng={() =>
+          downloadChartPng(modalChartRef.current, `Thailand Tourist Spending ${modalMode} ${modalDisplayMode}`)
+        }
+        onDownloadCsv={() => handleDownloadCsv(modalMode, modalDisplayMode)}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           {renderToggle(modalMode, setModalMode)}
+          {renderDisplayToggle(modalDisplayMode, setModalDisplayMode)}
         </div>
         <div ref={modalElRef} className="mt-3 h-[50vh] min-h-[380px] w-full sm:h-[58vh]" />
       </ChartModalShell>

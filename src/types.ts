@@ -370,6 +370,13 @@ export interface TourismSpendingItem {
   avgLengthOfStayDays: number;
 }
 
+export interface TourismSpendingTrendSeries {
+  receiptsThbBn: (number | null)[];
+  avgSpendPerTripThb: (number | null)[];
+  avgSpendPerDayThb: (number | null)[];
+  avgLengthOfStayDays: (number | null)[];
+}
+
 export interface TourismAnalyticsData {
   arrivalsPeriod: string;
   arrivalsSourceName: string;
@@ -387,6 +394,11 @@ export interface TourismAnalyticsData {
     avgSpendPerDayThb: number;
     avgLengthOfStayDays: number;
     items: TourismSpendingItem[];
+    quarterlyTrend?: {
+      periods: string[];
+      allForeigners: TourismSpendingTrendSeries;
+      byNationality: Record<string, TourismSpendingTrendSeries>;
+    } | null;
   } | null;
 }
 
