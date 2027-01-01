@@ -8,6 +8,7 @@ import { localizeOrigin } from '../i18n/ui';
 import { ChartModalShell } from './ChartModalShell';
 
 type DemoView = 'nationality' | 'region';
+type DisplayMode = 'ranking' | 'trend';
 
 interface TourismDemographicsCardProps {
   data: TourismAnalyticsData;
@@ -24,6 +25,8 @@ const REGION_COLORS: Record<string, string> = {
   'Middle East': '#8b5cf6',
   Africa: '#64748b',
 };
+
+const NAT_PALETTE = ['#0891b2', '#10b981', '#f59e0b', '#6366f1', '#ec4899', '#0284c7'];
 
 const REGION_TH: Record<string, string> = {
   'East Asia': 'เอเชียตะวันออก',
@@ -45,9 +48,123 @@ function fmtArrivals(v: number, lang: Language): string {
 function buildOption(
   data: TourismAnalyticsData,
   mode: DemoView,
+  displayMode: DisplayMode,
   isCompact: boolean,
   lang: Language
 ): echarts.EChartsOption {
+  const mt = data.monthlyTrend;
+
+  if (displayMode === 'trend' && mt && mt.periods.length > 0) {
+    const periods = mt.periods;
+    const isNat = mode === 'nationality';
+    const seriesList: echarts.SeriesOption[] = isNat
+      ? data.byNationality
+          .filter((n) => Boolean(mt.byNationality[n.name]))
+          .slice(0, 6)
+          .map((n, idx) => ({
+            name: n.name,
+            type: 'line',
+            smooth: 0.2,
+            connectNulls: false,
+            symbol: 'circle',
+            symbolSize: 5,
+            lineStyle: { width: 2.3, color: NAT_PALETTE[idx % NAT_PALETTE.length] },
+            itemStyle: { color: NAT_PALETTE[idx % NAT_PALETTE.length] },
+            emphasis: { focus: 'series' },
+            data: mt.byNationality[n.name] ?? [],
+          }))
+      : data.byRegion
+          .filter((r) => Boolean(mt.byRegion[r.region]))
+          .map((r) => ({
+            name: lang === 'th' ? REGION_TH[r.region] ?? r.region : r.region,
+            type: 'line',
+            smooth: 0.2,
+            connectNulls: false,
+            symbol: 'circle',
+            symbolSize: 5,
+            lineStyle: { width: 2.3, color: REGION_COLORS[r.region] ?? '#0891b2' },
+            itemStyle: { color: REGION_COLORS[r.region] ?? '#0891b2' },
+            emphasis: { focus: 'series' },
+            data: mt.byRegion[r.region] ?? [],
+          }));
+
+    return {
+      animationDuration: 350,
+      grid: {
+        top: isCompact ? 76 : 56,
+        right: isCompact ? 14 : 24,
+        bottom: 30,
+        left: isCompact ? 50 : 64,
+      },
+      legend: {
+        top: 0,
+        type: 'scroll',
+        selectedMode: true,
+        itemWidth: 14,
+        itemHeight: 8,
+        textStyle: { color: '#334155', fontSize: isCompact ? 10 : 11, fontWeight: 500 },
+      },
+      tooltip: {
+        trigger: 'axis',
+        confine: true,
+        backgroundColor: 'rgba(15, 23, 42, 0.96)',
+        borderColor: 'rgba(148, 163, 184, 0.25)',
+        textStyle: { color: '#f8fafc', fontSize: isCompact ? 11 : 12 },
+        formatter: (params: unknown) => {
+          const arr = Array.isArray(params) ? params : [params];
+          const first = arr[0] as { dataIndex?: number; axisValueLabel?: string } | undefined;
+          const pIdx = first?.dataIndex ?? 0;
+          const pLabel = first?.axisValueLabel ?? periods[pIdx] ?? '';
+          const totVal = mt.total[pIdx];
+          const lines: string[] = [
+            `<div style="font-weight:700;margin-bottom:4px;color:#f8fafc">${pLabel}</div>`,
+          ];
+          if (totVal !== null && totVal !== undefined) {
+            lines.push(
+              `<div style="margin-bottom:4px;padding-bottom:4px;border-bottom:1px solid rgba(148,163,184,0.25);color:#cbd5e1">${lang === 'th' ? 'นักท่องเที่ยวรวมทั้งหมด:' : 'All Foreigners Total:'} <strong style="color:#38bdf8">${totVal.toLocaleString('en-US')}</strong></div>`
+            );
+          }
+          for (const rawP of arr) {
+            const p = rawP as { seriesName?: string; value?: number | null; color?: string };
+            if (p.value === null || p.value === undefined) continue;
+            lines.push(
+              `<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:2px"><span><span style="display:inline-block;width:8px;height:8px;border-radius:999px;background:${p.color ?? '#94a3b8'};margin-right:6px"></span>${p.seriesName}</span><strong>${Number(p.value).toLocaleString('en-US')}</strong></div>`
+            );
+          }
+          return lines.join('');
+        },
+      },
+      xAxis: {
+        type: 'category',
+        data: periods,
+        boundaryGap: false,
+        axisLine: { lineStyle: { color: '#cbd5e1' } },
+        axisLabel: {
+          color: '#64748b',
+          fontSize: isCompact ? 10 : 11,
+          interval: isCompact ? 3 : 2,
+        },
+      },
+      yAxis: {
+        type: 'value',
+        name: lang === 'th' ? 'จำนวนคน' : 'Arrivals',
+        nameTextStyle: { color: '#64748b', fontSize: 10 },
+        splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } },
+        axisLabel: {
+          color: '#64748b',
+          fontSize: isCompact ? 10 : 11,
+          formatter: (v: number) =>
+            v >= 1_000_000
+              ? `${Number((v / 1_000_000).toFixed(1))}M`
+              : v >= 1_000
+                ? `${Math.round(v / 1_000)}K`
+                : `${v}`,
+        },
+      },
+      series: seriesList,
+    };
+  }
+
   if (mode === 'nationality') {
     const items = [...data.byNationality.slice(0, isCompact ? 12 : 15)].reverse();
     return {
@@ -205,8 +322,10 @@ export const TourismDemographicsCard: React.FC<TourismDemographicsCardProps> = (
 }) => {
   const { lang, t } = useI18n();
   const [mode, setMode] = useState<DemoView>('nationality');
+  const [displayMode, setDisplayMode] = useState<DisplayMode>('ranking');
   const [expanded, setExpanded] = useState(false);
   const [modalMode, setModalMode] = useState<DemoView>('nationality');
+  const [modalDisplayMode, setModalDisplayMode] = useState<DisplayMode>('ranking');
   const [isCompact, setIsCompact] = useState(false);
   const [modalCompact, setModalCompact] = useState(false);
 
@@ -215,6 +334,10 @@ export const TourismDemographicsCard: React.FC<TourismDemographicsCardProps> = (
   const modalElRef = useRef<HTMLDivElement | null>(null);
   const modalChartRef = useRef<echarts.ECharts | null>(null);
 
+  const hasTrend = Boolean(data.monthlyTrend && data.monthlyTrend.periods.length > 0);
+  const trendRange = hasTrend
+    ? `${data.monthlyTrend!.periods[0]}–${data.monthlyTrend!.periods[data.monthlyTrend!.periods.length - 1]}`
+    : data.arrivalsPeriod;
   const topNat = data.byNationality[0];
   const secondNat = data.byNationality[1];
   const topReg = data.byRegion[0];
@@ -239,8 +362,8 @@ export const TourismDemographicsCard: React.FC<TourismDemographicsCardProps> = (
 
   useEffect(() => {
     if (!chartRef.current) return;
-    chartRef.current.setOption(buildOption(data, mode, isCompact, lang), true);
-  }, [data, mode, isCompact, lang]);
+    chartRef.current.setOption(buildOption(data, mode, displayMode, isCompact, lang), true);
+  }, [data, mode, displayMode, isCompact, lang]);
 
   useEffect(() => {
     if (!expanded) return;
@@ -263,11 +386,33 @@ export const TourismDemographicsCard: React.FC<TourismDemographicsCardProps> = (
 
   useEffect(() => {
     if (!expanded || !modalChartRef.current) return;
-    modalChartRef.current.setOption(buildOption(data, modalMode, modalCompact, lang), true);
-  }, [expanded, data, modalMode, modalCompact, lang]);
+    modalChartRef.current.setOption(
+      buildOption(data, modalMode, modalDisplayMode, modalCompact, lang),
+      true
+    );
+  }, [expanded, data, modalMode, modalDisplayMode, modalCompact, lang]);
 
-  const handleDownloadCsv = () => {
-    if (modalMode === 'region') {
+  const handleDownloadCsv = (curMode: DemoView, curDisp: DisplayMode) => {
+    const mt = data.monthlyTrend;
+    if (curDisp === 'trend' && mt && mt.periods.length > 0) {
+      if (curMode === 'region') {
+        const regs = data.byRegion.filter((r) => Boolean(mt.byRegion[r.region])).map((r) => r.region);
+        downloadCsv(
+          ['Month', 'All Foreigners', ...regs],
+          mt.periods.map((p, idx) => [p, mt.total[idx] ?? null, ...regs.map((r) => mt.byRegion[r]?.[idx] ?? null)]),
+          `Thailand Monthly Arrivals by Region (${trendRange})`
+        );
+        return;
+      }
+      const nats = data.byNationality.filter((n) => Boolean(mt.byNationality[n.name])).slice(0, 6).map((n) => n.name);
+      downloadCsv(
+        ['Month', 'All Foreigners', ...nats],
+        mt.periods.map((p, idx) => [p, mt.total[idx] ?? null, ...nats.map((n) => mt.byNationality[n]?.[idx] ?? null)]),
+        `Thailand Monthly Arrivals by Nationality (${trendRange})`
+      );
+      return;
+    }
+    if (curMode === 'region') {
       downloadCsv(
         ['Region', `Arrivals (${data.arrivalsPeriod})`, 'Share (%)', 'YoY (%)'],
         data.byRegion.map((r) => [r.region, r.arrivals, r.sharePct, r.yoyPct]),
@@ -284,12 +429,16 @@ export const TourismDemographicsCard: React.FC<TourismDemographicsCardProps> = (
 
   const title =
     lang === 'th'
-      ? `นักท่องเที่ยวต่างชาติแยกตามสัญชาติและภูมิภาค (${data.arrivalsPeriod})`
-      : `Foreign Tourist Arrivals by Nationality & Region (${data.arrivalsPeriod})`;
+      ? `นักท่องเที่ยวต่างชาติแยกตามสัญชาติและภูมิภาค (${displayMode === 'trend' && hasTrend ? trendRange : data.arrivalsPeriod})`
+      : `Foreign Tourist Arrivals by Nationality & Region (${displayMode === 'trend' && hasTrend ? trendRange : data.arrivalsPeriod})`;
   const subtitle =
-    lang === 'th'
-      ? 'ข้อมูลทางการจากกระทรวงการท่องเที่ยวและกีฬา (กกท.) แยกสัญชาติหลัก 18 ประเทศ และ 8 ภูมิภาคโลก'
-      : 'Official MOTS Thailand international visitor breakdown across top 18 nationalities and 8 world regions';
+    displayMode === 'trend' && hasTrend
+      ? lang === 'th'
+        ? `แนวโน้มรายเดือน (${trendRange}) จาก กกท. (MOTS) แยก 6 สัญชาติหลัก และ 8 ภูมิภาคโลก (ธ.ค. 2025 ไม่มีในตารางเปรียบเทียบ Jan–Nov)`
+        : `Monthly arrivals trend (${trendRange}) from MOTS Thailand across top 6 nationalities and all 8 world regions (2025-12 omitted from Jan–Nov YTD table)`
+      : lang === 'th'
+        ? 'ข้อมูลทางการจากกระทรวงการท่องเที่ยวและกีฬา (กกท.) แยกสัญชาติหลัก 18 ประเทศ และ 8 ภูมิภาคโลก'
+        : 'Official MOTS Thailand international visitor breakdown across top 18 nationalities and 8 world regions';
 
   const renderToggle = (active: DemoView, onChange: (v: DemoView) => void) => (
     <div className="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
@@ -309,6 +458,32 @@ export const TourismDemographicsCard: React.FC<TourismDemographicsCardProps> = (
       </button>
     </div>
   );
+
+  const renderDisplayToggle = (active: DisplayMode, onChange: (v: DisplayMode) => void) => {
+    if (!hasTrend) return null;
+    return (
+      <div className="inline-flex items-center gap-1 rounded-xl bg-slate-100/90 p-1 text-[11px] font-semibold">
+        <button
+          type="button"
+          onClick={() => onChange('ranking')}
+          className={`rounded-lg px-2.5 py-0.5 transition-all ${
+            active === 'ranking' ? 'bg-white text-cyan-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          {lang === 'th' ? 'จัดอันดับ' : 'Ranking'}
+        </button>
+        <button
+          type="button"
+          onClick={() => onChange('trend')}
+          className={`rounded-lg px-2.5 py-0.5 transition-all ${
+            active === 'trend' ? 'bg-white text-cyan-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          {lang === 'th' ? 'แนวโน้มรายเดือน' : 'Monthly Trend'}
+        </button>
+      </div>
+    );
+  };
 
   return (
     <>
@@ -334,6 +509,7 @@ export const TourismDemographicsCard: React.FC<TourismDemographicsCardProps> = (
               type="button"
               onClick={() => {
                 setModalMode(mode);
+                setModalDisplayMode(displayMode);
                 setExpanded(true);
               }}
               className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-900"
@@ -345,8 +521,21 @@ export const TourismDemographicsCard: React.FC<TourismDemographicsCardProps> = (
           </div>
         </div>
 
+        {hasTrend && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            {renderDisplayToggle(displayMode, setDisplayMode)}
+            {displayMode === 'trend' && (
+              <span className="text-[11px] font-medium text-slate-500">
+                {lang === 'th'
+                  ? 'คลิกที่ชื่อตลาดในคำอธิบายกราฟเพื่อซ่อนหรือแยกดูเฉพาะกลุ่ม'
+                  : 'Tip: Click any legend item to hide or isolate markets'}
+              </span>
+            )}
+          </div>
+        )}
+
         {/* 4 Summary KPI Tiles */}
-        <div className="mt-3.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           <div className="rounded-xl bg-cyan-50/70 px-3 py-2">
             <div className="text-[11px] font-medium text-cyan-800">
               {lang === 'th' ? `นักท่องเที่ยวสะสม (${data.arrivalsPeriod})` : `Total Arrivals (${data.arrivalsPeriod})`}
@@ -404,7 +593,7 @@ export const TourismDemographicsCard: React.FC<TourismDemographicsCardProps> = (
             {localizeOrigin(data.origin, lang)} · {data.arrivalsSourceName}
           </span>
           <span className="font-medium text-slate-600">
-            {t.latestPrefix} {data.arrivalsPeriod}
+            {t.latestPrefix} {displayMode === 'trend' && hasTrend ? trendRange : data.arrivalsPeriod}
           </span>
         </div>
       </article>
@@ -415,11 +604,14 @@ export const TourismDemographicsCard: React.FC<TourismDemographicsCardProps> = (
         subtitle={subtitle}
         onClose={() => setExpanded(false)}
         onOpenMethodology={onOpenDetail}
-        onDownloadPng={() => downloadChartPng(modalChartRef.current, `Thailand Tourism ${modalMode}`)}
-        onDownloadCsv={handleDownloadCsv}
+        onDownloadPng={() =>
+          downloadChartPng(modalChartRef.current, `Thailand Tourism ${modalMode} ${modalDisplayMode}`)
+        }
+        onDownloadCsv={() => handleDownloadCsv(modalMode, modalDisplayMode)}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           {renderToggle(modalMode, setModalMode)}
+          {renderDisplayToggle(modalDisplayMode, setModalDisplayMode)}
         </div>
         <div ref={modalElRef} className="mt-3 h-[50vh] min-h-[380px] w-full sm:h-[58vh]" />
       </ChartModalShell>

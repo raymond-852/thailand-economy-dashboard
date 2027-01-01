@@ -1409,15 +1409,22 @@ def fetch_mots_tourism_analytics(local_drop_dir: Path) -> dict[str, Any] | None:
     total_arrivals_yoy: float | None = None
     nationalities: list[dict[str, Any]] = []
     regions: list[dict[str, Any]] = []
+    monthly_trend_payload: dict[str, Any] | None = None
 
     try:
         raw_arr = http_get_bytes(arrivals_url, timeout=25, retries=2)
         sheets = _parse_xlsx_sheets(raw_arr)
         first_rows = next(iter(sheets.values()), [])
 
-        # Detect YTD column letters dynamically from header row containing 'YTD'
+        # Detect YTD and monthly column letters dynamically from header rows
         ytd_cur_col = "M"
         ytd_prev_col = "Y"
+        cur_m_cols: list[tuple[str, str]] = []   # [(col_letter, '2026-01'), ...]
+        prev_m_cols: list[tuple[str, str]] = []  # [(col_letter, '2025-01'), ...]
+        month_abbr_to_num = {
+            "JAN": "01", "FEB": "02", "MAR": "03", "APR": "04", "MAY": "05", "JUN": "06",
+            "JUL": "07", "AUG": "08", "SEP": "09", "OCT": "10", "NOV": "11", "DEC": "12",
+        }
         for r in first_rows[:8]:
             ytd_cols = [c for c, v in r.items() if "YTD" in v.upper()]
             if len(ytd_cols) >= 2:
@@ -1425,12 +1432,59 @@ def fetch_mots_tourism_analytics(local_drop_dir: Path) -> dict[str, Any] | None:
                 m_rng = re.search(r"\(([^)]+)\)", r[ytd_cur_col])
                 if m_rng:
                     arrivals_period = f"{m_rng.group(1)} 2026P"
+                # Collect monthly columns in sheet order before ytd_cur_col (2026) and between ytd_cur_col..ytd_prev_col (2025)
+                def _col_idx(c: str) -> int:
+                    n = 0
+                    for ch in c:
+                        n = n * 26 + (ord(ch.upper()) - 64)
+                    return n
+                cur_ytd_i = _col_idx(ytd_cur_col)
+                prev_ytd_i = _col_idx(ytd_prev_col)
+                for c, v in sorted(r.items(), key=lambda kv: _col_idx(kv[0])):
+                    ci = _col_idx(c)
+                    m_num = month_abbr_to_num.get(v.strip()[:3].upper())
+                    if not m_num:
+                        continue
+                    if 1 < ci < cur_ytd_i:
+                        cur_m_cols.append((c, f"2026-{m_num}"))
+                    elif cur_ytd_i < ci < prev_ytd_i:
+                        prev_m_cols.append((c, f"2025-{m_num}"))
                 break
+
+        # Build chronological monthly timeline (2025-01..2025-11, 2025-12=null if absent, 2026-01..2026-11)
+        m_periods: list[str] = [p for _, p in prev_m_cols]
+        has_dec_2025 = "2025-12" in m_periods
+        if prev_m_cols and cur_m_cols and not has_dec_2025:
+            m_periods.append("2025-12")
+        m_periods.extend(p for _, p in cur_m_cols)
+
+        def _extract_monthly_series(row_d: dict[str, str]) -> list[int | None]:
+            out_m: list[int | None] = []
+            for c, _ in prev_m_cols:
+                try:
+                    v = int(round(float(row_d.get(c, ""))))
+                    out_m.append(v if v > 0 else None)
+                except ValueError:
+                    out_m.append(None)
+            if prev_m_cols and cur_m_cols and not has_dec_2025:
+                out_m.append(None)
+            for c, _ in cur_m_cols:
+                try:
+                    v = int(round(float(row_d.get(c, ""))))
+                    out_m.append(v if v > 0 else None)
+                except ValueError:
+                    out_m.append(None)
+            return out_m
 
         cur_region = "East Asia"
         east_asia_sum = 0.0
         east_asia_prev = 0.0
+        east_asia_monthly: list[int] = [0] * len(m_periods)
+        east_asia_monthly_has: list[bool] = [False] * len(m_periods)
         region_rows: dict[str, tuple[float, float]] = {}
+        monthly_total: list[int | None] = [None] * len(m_periods)
+        monthly_by_nat: dict[str, list[int | None]] = {}
+        monthly_by_reg: dict[str, list[int | None]] = {}
 
         for r in first_rows:
             label = re.sub(r"\s+", " ", r.get("A", "")).strip()
@@ -1444,6 +1498,8 @@ def fetch_mots_tourism_analytics(local_drop_dir: Path) -> dict[str, Any] | None:
                         total_arrivals_yoy = round(((total_arrivals - prev_tot) / prev_tot) * 100.0, 2)
                 except ValueError:
                     pass
+                if m_periods:
+                    monthly_total = _extract_monthly_series(r)
                 continue
             if label in _MOTS_REGION_HEADERS:
                 cur_region = _MOTS_REGION_HEADERS[label]
@@ -1452,6 +1508,8 @@ def fetch_mots_tourism_analytics(local_drop_dir: Path) -> dict[str, Any] | None:
                     val_prev = float(r.get(ytd_prev_col, "0"))
                     if val_cur > 0:
                         region_rows[cur_region] = (val_cur, val_prev)
+                        if m_periods:
+                            monthly_by_reg[cur_region] = _extract_monthly_series(r)
                 except ValueError:
                     pass
                 continue
@@ -1470,31 +1528,58 @@ def fetch_mots_tourism_analytics(local_drop_dir: Path) -> dict[str, Any] | None:
             if val_cur <= 0:
                 continue
 
+            row_m = _extract_monthly_series(r) if m_periods else []
             if cur_region == "East Asia":
                 east_asia_sum += val_cur
                 east_asia_prev += val_prev
+                for mi, mv in enumerate(row_m):
+                    if mv is not None:
+                        east_asia_monthly[mi] += mv
+                        east_asia_monthly_has[mi] = True
 
             if not label.lower().startswith("other"):
                 yoy = round(((val_cur - val_prev) / val_prev) * 100.0, 2) if val_prev > 0 else None
+                norm_name = _normalize_mots_country(label)
                 nationalities.append(
                     {
                         "code": re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_"),
-                        "name": _normalize_mots_country(label),
+                        "name": norm_name,
                         "region": cur_region,
                         "arrivals": int(round(val_cur)),
                         "sharePct": 0.0,
                         "yoyPct": yoy,
                     }
                 )
+                if row_m:
+                    monthly_by_nat[norm_name] = row_m
 
         if east_asia_sum > 0 and "East Asia" not in region_rows:
             region_rows["East Asia"] = (east_asia_sum, east_asia_prev)
+            if m_periods:
+                monthly_by_reg["East Asia"] = [
+                    east_asia_monthly[i] if east_asia_monthly_has[i] else None
+                    for i in range(len(m_periods))
+                ]
 
         denom = float(total_arrivals or sum(n["arrivals"] for n in nationalities) or 1)
         for n in nationalities:
             n["sharePct"] = round((n["arrivals"] / denom) * 100.0, 2)
         nationalities.sort(key=lambda x: x["arrivals"], reverse=True)
         nationalities = nationalities[:18]
+        monthly_trend_payload = (
+            {
+                "periods": m_periods,
+                "total": monthly_total,
+                "byNationality": {
+                    n["name"]: monthly_by_nat[n["name"]]
+                    for n in nationalities
+                    if n["name"] in monthly_by_nat
+                },
+                "byRegion": monthly_by_reg,
+            }
+            if m_periods
+            else None
+        )
 
         for reg_name, (vc, vp) in region_rows.items():
             regions.append(
@@ -1648,19 +1733,17 @@ def fetch_mots_tourism_analytics(local_drop_dir: Path) -> dict[str, Any] | None:
     except Exception as exc:
         print(f"  [WARN] MOTS 2025 Receipts XLSX fetch failed: {exc}")
 
-    # 3. Optional local CSV drops for Port of Entry & Age/Gender Demographics (zero estimates)
+    # 3. Optional local CSV drops for Port of Entry (supports single-year or multi-year AOT trend) & Demographics
     ports_payload: dict[str, Any] | None = None
     ports_path = local_drop_dir / "mots_port_of_entry.csv"
     if ports_path.exists():
-        airports, lands, seas = [], [], []
-        mode_totals = {"air": 0.0, "land": 0.0, "sea": 0.0}
-        latest_p = ""
+        rows_by_period: dict[str, list[dict[str, Any]]] = {}
         with ports_path.open("r", encoding="utf-8-sig", errors="replace") as fh:
             clean_lines = [ln for ln in fh if ln.strip() and not ln.lstrip().startswith("#")]
             if len(clean_lines) >= 2:
                 for row in csv.DictReader(io.StringIO("".join(clean_lines))):
                     mode = (row.get("mode") or "").strip().lower()
-                    if mode not in mode_totals:
+                    if mode not in ("air", "land", "sea"):
                         continue
                     try:
                         arr = int(round(float((row.get("arrivals") or "0").replace(",", ""))))
@@ -1668,10 +1751,10 @@ def fetch_mots_tourism_analytics(local_drop_dir: Path) -> dict[str, Any] | None:
                         continue
                     if arr <= 0:
                         continue
-                    latest_p = (row.get("period") or latest_p).strip()
+                    per = (row.get("period") or arrivals_period).strip()
                     yoy_raw = (row.get("yoy_pct") or "").strip()
                     yoy_v = float(yoy_raw) if yoy_raw else None
-                    item = {
+                    item: dict[str, Any] = {
                         "code": (row.get("code") or "").strip(),
                         "name": (row.get("name") or "").strip(),
                         "mode": mode,
@@ -1682,30 +1765,53 @@ def fetch_mots_tourism_analytics(local_drop_dir: Path) -> dict[str, Any] | None:
                     bc = (row.get("border_country") or "").strip()
                     if bc:
                         item["borderCountry"] = bc
-                    mode_totals[mode] += arr
-                    if mode == "air":
-                        airports.append(item)
-                    elif mode == "land":
-                        lands.append(item)
-                    else:
-                        seas.append(item)
-        tot_p = sum(mode_totals.values())
-        if tot_p > 0:
-            for lst in (airports, lands, seas):
-                for it in lst:
-                    it["sharePct"] = round((it["arrivals"] / tot_p) * 100.0, 2)
-                lst.sort(key=lambda x: x["arrivals"], reverse=True)
-            ports_payload = {
-                "latestPeriod": latest_p or arrivals_period,
-                "sourceName": "Ministry of Tourism and Sports (MOTS) / Immigration Bureau",
-                "modeSummary": [
-                    {"mode": m, "arrivals": int(round(v)), "sharePct": round((v / tot_p) * 100.0, 2), "yoyPct": None}
-                    for m, v in mode_totals.items()
-                ],
-                "airports": airports,
-                "landBorders": lands,
-                "seaports": seas,
-            }
+                    rows_by_period.setdefault(per, []).append(item)
+        if rows_by_period:
+            sorted_periods = sorted(rows_by_period.keys())
+            latest_p = sorted_periods[-1]
+            airports, lands, seas = [], [], []
+            mode_totals = {"air": 0.0, "land": 0.0, "sea": 0.0}
+            for it in rows_by_period[latest_p]:
+                mode_totals[it["mode"]] += it["arrivals"]
+                if it["mode"] == "air":
+                    airports.append(it)
+                elif it["mode"] == "land":
+                    lands.append(it)
+                else:
+                    seas.append(it)
+            tot_p = sum(mode_totals.values())
+            if tot_p > 0:
+                for lst in (airports, lands, seas):
+                    for it in lst:
+                        it["sharePct"] = round((it["arrivals"] / tot_p) * 100.0, 2)
+                    lst.sort(key=lambda x: x["arrivals"], reverse=True)
+                annual_trend = None
+                if len(sorted_periods) >= 2:
+                    ap_codes = [a["code"] for a in airports]
+                    by_ap: dict[str, list[int | None]] = {c: [] for c in ap_codes}
+                    tot_ap: list[int | None] = []
+                    for per in sorted_periods:
+                        ap_map = {r["code"]: r["arrivals"] for r in rows_by_period[per] if r["mode"] == "air"}
+                        tot_ap.append(sum(ap_map.values()) if ap_map else None)
+                        for c in ap_codes:
+                            by_ap[c].append(ap_map.get(c))
+                    annual_trend = {
+                        "periods": sorted_periods,
+                        "total": tot_ap,
+                        "byAirport": by_ap,
+                    }
+                ports_payload = {
+                    "latestPeriod": latest_p,
+                    "sourceName": "Airports of Thailand (AOT) — Air Transport Statistics",
+                    "modeSummary": [
+                        {"mode": m, "arrivals": int(round(v)), "sharePct": round((v / tot_p) * 100.0, 2), "yoyPct": None}
+                        for m, v in mode_totals.items()
+                    ],
+                    "airports": airports,
+                    "landBorders": lands,
+                    "seaports": seas,
+                    "annualTrend": annual_trend,
+                }
 
     demo_payload: dict[str, Any] | None = None
     demo_path = local_drop_dir / "mots_demographics.csv"
@@ -1757,6 +1863,7 @@ def fetch_mots_tourism_analytics(local_drop_dir: Path) -> dict[str, Any] | None:
         "totalArrivalsYoyPct": total_arrivals_yoy,
         "byNationality": nationalities,
         "byRegion": regions,
+        "monthlyTrend": monthly_trend_payload,
         "demographics": demo_payload,
         "portsOfEntry": ports_payload,
         "spending": spending_payload,

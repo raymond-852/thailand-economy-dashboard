@@ -6,7 +6,7 @@ import { downloadChartPng, downloadCsv } from '../utils/export';
 import { useI18n, type Language } from '../i18n/I18nContext';
 import { ChartModalShell } from './ChartModalShell';
 
-type PortView = 'airports' | 'yoy' | 'land_sea';
+type PortView = 'airports' | 'yoy' | 'trend' | 'land_sea';
 
 interface TourismPortOfEntryCardProps {
   data?: TourismPortsData | null;
@@ -22,6 +22,15 @@ const AIRPORT_TH: Record<string, string> = {
   CEI: 'แม่ฟ้าหลวง เชียงราย (CEI)',
 };
 
+const AIRPORT_COLORS: Record<string, string> = {
+  BKK: '#0891b2',
+  DMK: '#0284c7',
+  HKT: '#10b981',
+  CNX: '#6366f1',
+  HDY: '#f59e0b',
+  CEI: '#ec4899',
+};
+
 function fmtPassengers(v: number, lang: Language): string {
   if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(2)}${lang === 'th' ? ' ล้าน' : 'M'}`;
   if (v >= 1_000) return `${(v / 1_000).toFixed(1)}K`;
@@ -34,8 +43,63 @@ function buildPortOption(
   isCompact: boolean,
   lang: Language
 ): echarts.EChartsOption {
+  if (mode === 'trend' && data.annualTrend && data.annualTrend.periods.length >= 2) {
+    const at = data.annualTrend;
+    const series: echarts.SeriesOption[] = data.airports
+      .filter((a) => Boolean(at.byAirport[a.code]))
+      .map((a) => ({
+        name: lang === 'th' ? AIRPORT_TH[a.code] ?? `${a.name} (${a.code})` : `${a.name} (${a.code})`,
+        type: 'line',
+        smooth: 0.2,
+        connectNulls: false,
+        symbol: 'circle',
+        symbolSize: 6,
+        lineStyle: { width: 2.4, color: AIRPORT_COLORS[a.code] ?? '#64748b' },
+        itemStyle: { color: AIRPORT_COLORS[a.code] ?? '#64748b' },
+        emphasis: { focus: 'series' },
+        data: at.byAirport[a.code] ?? [],
+      }));
+
+    return {
+      animationDuration: 350,
+      grid: { top: isCompact ? 76 : 56, right: isCompact ? 16 : 24, bottom: 28, left: isCompact ? 50 : 64 },
+      legend: {
+        top: 0,
+        type: 'scroll',
+        selectedMode: true,
+        itemWidth: 14,
+        itemHeight: 8,
+        textStyle: { color: '#334155', fontSize: isCompact ? 10 : 11, fontWeight: 500 },
+      },
+      tooltip: {
+        trigger: 'axis',
+        confine: true,
+        backgroundColor: 'rgba(15, 23, 42, 0.96)',
+        textStyle: { color: '#f8fafc', fontSize: isCompact ? 11 : 12 },
+      },
+      xAxis: {
+        type: 'category',
+        data: at.periods,
+        boundaryGap: false,
+        axisLine: { lineStyle: { color: '#cbd5e1' } },
+        axisLabel: { color: '#475569', fontSize: isCompact ? 10 : 11, fontWeight: 600 },
+      },
+      yAxis: {
+        type: 'value',
+        name: lang === 'th' ? 'ผู้โดยสาร' : 'Passengers',
+        nameTextStyle: { color: '#64748b', fontSize: 10 },
+        splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } },
+        axisLabel: {
+          color: '#64748b',
+          fontSize: isCompact ? 10 : 11,
+          formatter: (v: number) => (v >= 1_000_000 ? `${(v / 1_000_000).toFixed(0)}M` : `${(v / 1_000).toFixed(0)}K`),
+        },
+      },
+      series,
+    };
+  }
+
   if (mode === 'yoy') {
-    // Exclude extreme low-base outlier (>100% e.g. CEI route resumption) from linear bar scale or cap visually while showing exact label
     const items = [...data.airports]
       .filter((a) => a.yoyPct !== null && a.arrivals >= 100_000)
       .sort((a, b) => (b.yoyPct ?? 0) - (a.yoyPct ?? 0))
@@ -119,7 +183,7 @@ function buildPortOption(
           arrivals: a.arrivals,
           sharePct: a.sharePct,
           yoyPct: a.yoyPct,
-          color: a.code === 'BKK' ? '#0891b2' : a.code === 'DMK' ? '#0284c7' : a.code === 'HKT' ? '#10b981' : '#6366f1',
+          color: AIRPORT_COLORS[a.code] ?? '#6366f1',
         }));
 
   const ordered = [...rows].reverse();
@@ -258,6 +322,7 @@ export const TourismPortOfEntryCard: React.FC<TourismPortOfEntryCardProps> = ({
   if (!data || data.airports.length === 0) return null;
 
   const hasLandSea = data.landBorders.length > 0 || data.seaports.length > 0;
+  const hasTrend = Boolean(data.annualTrend && data.annualTrend.periods.length >= 2);
   const totalAir = data.airports.reduce((acc, a) => acc + a.arrivals, 0);
   const topAirport = data.airports[0];
   const fastestMajor = [...data.airports]
@@ -289,6 +354,15 @@ export const TourismPortOfEntryCard: React.FC<TourismPortOfEntryCardProps> = ({
       >
         {lang === 'th' ? 'เติบโต YoY %' : 'YoY % Growth'}
       </button>
+      {hasTrend && (
+        <button
+          type="button"
+          onClick={() => onChange('trend')}
+          className={`rounded-lg px-2.5 py-1 transition-all ${active === 'trend' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`}
+        >
+          {lang === 'th' ? 'แนวโน้มรายปี' : 'Annual Trend'}
+        </button>
+      )}
       {hasLandSea && (
         <button
           type="button"
@@ -391,6 +465,16 @@ export const TourismPortOfEntryCard: React.FC<TourismPortOfEntryCardProps> = ({
         onOpenMethodology={onOpenDetail}
         onDownloadPng={() => downloadChartPng(modalChartRef.current, `Thailand AOT Airports ${modalMode}`)}
         onDownloadCsv={() => {
+          if (modalMode === 'trend' && data.annualTrend) {
+            const at = data.annualTrend;
+            const codes = data.airports.map((a) => a.code);
+            downloadCsv(
+              ['Fiscal Year', 'Total AOT 6 Airports', ...codes],
+              at.periods.map((per, idx) => [per, at.total[idx] ?? null, ...codes.map((c) => at.byAirport[c]?.[idx] ?? null)]),
+              `Thailand AOT International Airport Traffic Trend`
+            );
+            return;
+          }
           const all = [...data.airports, ...data.landBorders, ...data.seaports];
           downloadCsv(
             ['Mode', 'Code', 'Airport / Checkpoint', 'Intl. Passengers', 'Share (%)', 'YoY (%)'],

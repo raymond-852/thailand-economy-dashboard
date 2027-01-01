@@ -357,6 +357,11 @@ export interface TourismPortsData {
   airports: TourismPortItem[];
   landBorders: TourismPortItem[];
   seaports: TourismPortItem[];
+  annualTrend?: {
+    periods: string[];
+    total: (number | null)[];
+    byAirport: Record<string, (number | null)[]>;
+  } | null;
 }
 
 export interface TourismSpendingItem {
@@ -385,6 +390,12 @@ export interface TourismAnalyticsData {
   totalArrivalsYoyPct: number | null;
   byNationality: TourismNationalityItem[];
   byRegion: TourismRegionItem[];
+  monthlyTrend?: {
+    periods: string[];
+    total: (number | null)[];
+    byNationality: Record<string, (number | null)[]>;
+    byRegion: Record<string, (number | null)[]>;
+  } | null;
   demographics?: TourismDemographicsProfile | null;
   portsOfEntry?: TourismPortsData | null;
   spending?: {
