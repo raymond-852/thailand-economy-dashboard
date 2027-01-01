@@ -1,7 +1,42 @@
-# Official Airports of Thailand (AOT) International Passenger Movements — FY 2025 (Oct 2024 – Sep 2025)
-# Source: Airports of Thailand (AOT) Air Transport Statistics (https://www.airportthai.co.th/en/air-transport-statistic/)
-# Total AOT 6 Airports: 76,636,387 international passengers (+5.45% YoY)
+# Official Airports of Thailand (AOT) International Passenger Movements — FY 2019 to FY 2025 (Oct–Sep Fiscal Years)
+# Source: Airports of Thailand (AOT) Investor Relations Air Transport Statistics (https://investor.airportthai.co.th/transport_archive.html)
 period,mode,code,name,border_country,arrivals,yoy_pct
+FY 2019,air,BKK,Suvarnabhumi,,52694699,3.01
+FY 2019,air,DMK,Don Mueang,,17263362,9.04
+FY 2019,air,HKT,Phuket,,10318327,-0.77
+FY 2019,air,CNX,Chiang Mai,,3135466,23.32
+FY 2019,air,HDY,Hat Yai,,298305,-13.96
+FY 2019,air,CEI,Mae Fah Luang Chiang Rai,,339156,57.91
+FY 2020,air,BKK,Suvarnabhumi,,23514640,-55.38
+FY 2020,air,DMK,Don Mueang,,7303535,-57.69
+FY 2020,air,HKT,Phuket,,5127922,-50.30
+FY 2020,air,CNX,Chiang Mai,,1327535,-57.66
+FY 2020,air,HDY,Hat Yai,,109127,-63.42
+FY 2020,air,CEI,Mae Fah Luang Chiang Rai,,102279,-69.84
+FY 2021,air,BKK,Suvarnabhumi,,884093,-96.24
+FY 2021,air,DMK,Don Mueang,,5527,-99.92
+FY 2021,air,HKT,Phuket,,62488,-98.78
+FY 2021,air,CNX,Chiang Mai,,13,-100.00
+FY 2021,air,HDY,Hat Yai,,177,-99.84
+FY 2021,air,CEI,Mae Fah Luang Chiang Rai,,0,-100.00
+FY 2022,air,BKK,Suvarnabhumi,,10585839,1097.37
+FY 2022,air,DMK,Don Mueang,,1170354,21075.21
+FY 2022,air,HKT,Phuket,,2000454,3101.34
+FY 2022,air,CNX,Chiang Mai,,84440,649438.46
+FY 2022,air,HDY,Hat Yai,,57169,32198.87
+FY 2022,air,CEI,Mae Fah Luang Chiang Rai,,48,
+FY 2023,air,BKK,Suvarnabhumi,,36579307,245.55
+FY 2023,air,DMK,Don Mueang,,8704587,643.76
+FY 2023,air,HKT,Phuket,,6899110,244.88
+FY 2023,air,CNX,Chiang Mai,,1487577,1661.70
+FY 2023,air,HDY,Hat Yai,,235130,311.29
+FY 2023,air,CEI,Mae Fah Luang Chiang Rai,,406,745.83
+FY 2024,air,BKK,Suvarnabhumi,,48434608,32.41
+FY 2024,air,DMK,Don Mueang,,11777446,35.30
+FY 2024,air,HKT,Phuket,,9864826,42.99
+FY 2024,air,CNX,Chiang Mai,,2330298,56.65
+FY 2024,air,HDY,Hat Yai,,266895,13.51
+FY 2024,air,CEI,Mae Fah Luang Chiang Rai,,261,-35.71
 FY 2025,air,BKK,Suvarnabhumi,,50564792,4.40
 FY 2025,air,DMK,Don Mueang,,12489906,6.05
 FY 2025,air,HKT,Phuket,,10716920,8.64
