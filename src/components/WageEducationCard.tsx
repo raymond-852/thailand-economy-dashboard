@@ -16,11 +16,13 @@ interface WageEducationCardProps {
 }
 
 const TREND_KEYS = [
+  { key: 'higher_academic', label: 'Higher Ed (Academic)', color: '#4f46e5' },
   { key: 'masters', label: "Master's Degree", color: '#4f46e5' },
   { key: 'bachelor', label: "Bachelor's Degree", color: '#16a34a' },
-  { key: 'post_secondary', label: 'Post-Secondary', color: '#0284c7' },
-  { key: 'vocational', label: 'Vocational', color: '#d97706' },
-  { key: 'upper_secondary', label: 'Upper Secondary', color: '#e11d48' },
+  { key: 'post_secondary', label: 'Higher Ed (Vocational)', color: '#0284c7' },
+  { key: 'vocational', label: 'Upper Sec (Vocational)', color: '#d97706' },
+  { key: 'upper_secondary', label: 'Upper Sec (General)', color: '#e11d48' },
+  { key: 'lower_secondary', label: 'Lower Secondary', color: '#0f766e' },
   { key: 'primary', label: 'Primary Education', color: '#64748b' },
 ];
 

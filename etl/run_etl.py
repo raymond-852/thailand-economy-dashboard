@@ -43,6 +43,7 @@ from etl.fetchers import (
     fetch_thailand_population_pyramid,
     fetch_us_treasury_yields,
     fetch_worldbank_series,
+    load_nso_lfs_education_wages,
     load_nso_lfs_industry_wages,
     fetch_yahoo_basket,
     fetch_yahoo_dual_rebased,
@@ -1220,7 +1221,7 @@ def main() -> int:
                 occ_trend_periods.update(pmap.keys())
         occ_items.sort(key=lambda x: x["value"], reverse=True)
 
-        # Education earnings (latest + quarterly trend)
+        # Education earnings (latest + quarterly trend) — prefer newer NSO LFS local CSV (2026-Q3) when available
         edu_items = []
         edu_trend_periods: set[str] = set()
         by_edu_period: dict[str, dict[str, float]] = {}
@@ -1236,6 +1237,20 @@ def main() -> int:
                 edu_trend_periods.update(pmap.keys())
         edu_items.sort(key=lambda x: x["value"], reverse=True)
 
+        education_earnings_payload: dict[str, Any] = {
+            "latestPeriod": edu_latest_period,
+            "levels": edu_items,
+            "trendPeriods": sorted(edu_trend_periods),
+            "byLevelPeriod": by_edu_period,
+        }
+        nso_edu = load_nso_lfs_education_wages(LOCAL_DROP_DIR)
+        if nso_edu and (not edu_latest_period or nso_edu["latestPeriod"] > edu_latest_period):
+            education_earnings_payload = nso_edu
+            print(
+                f"  [NSO]  Loaded official NSO LFS education wages through "
+                f"{nso_edu['latestPeriod']} ({len(nso_edu['levels'])} tiers)."
+            )
+
         wage_analytics_data = {
             "scopeLabels": {
                 "primary": "All Employees",
@@ -1243,12 +1258,7 @@ def main() -> int:
                 "surveyOnlyNote": "Whole Kingdom (All Employees)",
             },
             "householdSes": household_ses_data,
-            "educationEarnings": {
-                "latestPeriod": edu_latest_period,
-                "levels": edu_items,
-                "trendPeriods": sorted(edu_trend_periods),
-                "byLevelPeriod": by_edu_period,
-            },
+            "educationEarnings": education_earnings_payload,
             "occupationEarnings": {
                 "latestPeriod": occ_latest_period,
                 "occupations": occ_items,

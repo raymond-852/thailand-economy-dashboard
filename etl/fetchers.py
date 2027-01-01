@@ -1184,3 +1184,92 @@ def load_nso_lfs_industry_wages(local_drop_dir: Path) -> dict[str, list[dict[str
         for k, pts in by_key.items()
         if pts
     }
+
+
+_NSO_EDUCATION_TIERS: list[tuple[str, str, str]] = [
+    ("higher_academic", "Higher Education — Academic", "อุดมศึกษา สายวิชาการ"),
+    ("post_secondary", "Higher Education — Vocational / Diploma", "อุดมศึกษา สายวิชาชีพ"),
+    ("vocational", "Upper Secondary — Vocational", "มัธยมศึกษาตอนปลาย สายอาชีวศึกษา"),
+    ("upper_secondary", "Upper Secondary — General", "มัธยมศึกษาตอนปลาย สายสามัญ"),
+    ("lower_secondary", "Lower Secondary", "มัธยมศึกษาตอนต้น"),
+    ("primary", "Primary Education", "ประถมศึกษา"),
+    ("none", "No Formal Education", "ไม่มีการศึกษา"),
+    ("below_primary", "Below Primary", "ต่ำกว่าประถมศึกษา"),
+]
+
+
+def load_nso_lfs_education_wages(local_drop_dir: Path) -> dict[str, Any] | None:
+    """
+    Load official NSO Thailand quarterly Labour Force Survey average monthly wage by education
+    (catalog.nso.go.th table OS_02_0024_02 saved to data/local_drop/nso_lfs_wage_education.csv).
+    Extracts strictly Whole Kingdom ('ทั่วประเทศ' / 'ทั่วราชอาณาจักร'), area='รวม', sex='รวม'
+    across all 8 complete official NSO education tiers (2018-Q1 through 2026-Q3+).
+    """
+    fpath = local_drop_dir / "nso_lfs_wage_education.csv"
+    if not fpath.exists():
+        return None
+
+    th_to_meta = {th: (key, en) for key, en, th in _NSO_EDUCATION_TIERS}
+    by_key_period: dict[str, dict[str, float]] = {}
+
+    with fpath.open("r", encoding="utf-8-sig", errors="replace") as fh:
+        reader = csv.DictReader(fh)
+        if not reader.fieldnames:
+            return None
+        year_col = reader.fieldnames[0]
+        for row in reader:
+            region = (row.get("region") or "").strip()
+            area = (row.get("area") or "").strip()
+            sex = (row.get("sex") or "").strip()
+            if region not in ("ทั่วประเทศ", "ทั่วราชอาณาจักร") or area != "รวม" or sex != "รวม":
+                continue
+            edu_th = (row.get("level_of_edu") or "").strip()
+            meta = th_to_meta.get(edu_th)
+            if not meta:
+                continue
+            yr_str = (row.get(year_col) or "").strip()
+            q_str = (row.get("quarter") or "").strip()
+            val_str = (row.get("value") or "").strip()
+            if not yr_str or not q_str or not val_str:
+                continue
+            m_q = re.search(r"([1-4])", q_str)
+            if not m_q:
+                continue
+            try:
+                yr_int = int(yr_str)
+                yr_ce = yr_int - 543 if yr_int > 2400 else yr_int
+                val = float(val_str.replace(",", ""))
+            except ValueError:
+                continue
+            if val <= 0:
+                continue
+            period = f"{yr_ce}-Q{m_q.group(1)}"
+            by_key_period.setdefault(meta[0], {})[period] = round(val, 2)
+
+    if not by_key_period:
+        return None
+
+    all_periods = sorted({p for pmap in by_key_period.values() for p in pmap.keys()})
+    latest_period = all_periods[-1]
+    prev_yr_period = f"{int(latest_period[:4]) - 1}{latest_period[4:]}"
+
+    levels = []
+    for key, en_name, _th_name in _NSO_EDUCATION_TIERS:
+        pmap = by_key_period.get(key)
+        if not pmap or latest_period not in pmap:
+            continue
+        cur_val = pmap[latest_period]
+        prev_val = pmap.get(prev_yr_period)
+        yoy_pct = round(((cur_val - prev_val) / prev_val) * 100.0, 2) if (prev_val and prev_val > 0) else None
+        levels.append({"code": key, "name": en_name, "value": cur_val, "yoyPct": yoy_pct})
+
+    if not levels:
+        return None
+    levels.sort(key=lambda x: x["value"], reverse=True)
+
+    return {
+        "latestPeriod": latest_period,
+        "levels": levels,
+        "trendPeriods": all_periods,
+        "byLevelPeriod": by_key_period,
+    }

@@ -593,14 +593,16 @@ export const WAGE_OCCUPATIONS_TH: Record<string, string> = {
 };
 
 export const WAGE_EDUCATION_TH: Record<string, string> = {
+  higher_academic: 'อุดมศึกษา — สายวิชาการ',
   doctoral: 'ปริญญาเอก',
   masters: 'ปริญญาโท',
   bachelor: 'ปริญญาตรี',
-  post_secondary: 'อนุปริญญา / ปวส.',
+  post_secondary: 'อุดมศึกษา — สายวิชาชีพ / ปวส.',
   vocational: 'มัธยมปลาย — สายอาชีวศึกษา (ปวช.)',
-  upper_secondary: 'มัธยมศึกษาตอนปลาย (รวม)',
+  upper_secondary: 'มัธยมปลาย — สายสามัญ',
   lower_secondary: 'มัธยมศึกษาตอนต้น',
   primary: 'ประถมศึกษา',
+  below_primary: 'ต่ำกว่าประถมศึกษา',
   none: 'ไม่มีการศึกษาในระบบ',
 };
 
