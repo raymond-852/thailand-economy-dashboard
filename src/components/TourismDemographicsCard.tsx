@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as echarts from 'echarts';
 import { Cloud, Info, Maximize2 } from 'lucide-react';
-import type { TourismAnalyticsData } from '../types';
+import type { TourismAnalyticsData, TourismArrivalsTrendData } from '../types';
 import { downloadChartPng, downloadCsv } from '../utils/export';
 import { useI18n, type Language } from '../i18n/I18nContext';
 import { localizeOrigin } from '../i18n/ui';
@@ -9,6 +9,7 @@ import { ChartModalShell } from './ChartModalShell';
 
 type DemoView = 'nationality' | 'region';
 type DisplayMode = 'ranking' | 'trend';
+type TrendFreq = 'annual' | 'quarterly' | 'monthly';
 
 interface TourismDemographicsCardProps {
   data: TourismAnalyticsData;
@@ -45,47 +46,56 @@ function fmtArrivals(v: number, lang: Language): string {
   return v.toLocaleString('en-US');
 }
 
+function getArrivalsTrend(data: TourismAnalyticsData, freq: TrendFreq): TourismArrivalsTrendData | null {
+  if (freq === 'annual' && data.annualTrend?.periods.length) return data.annualTrend;
+  if (freq === 'quarterly' && data.quarterlyTrend?.periods.length) return data.quarterlyTrend;
+  if (freq === 'monthly' && data.monthlyTrend?.periods.length) return data.monthlyTrend;
+  return data.annualTrend ?? data.quarterlyTrend ?? data.monthlyTrend ?? null;
+}
+
 function buildOption(
   data: TourismAnalyticsData,
   mode: DemoView,
   displayMode: DisplayMode,
+  freq: TrendFreq,
   isCompact: boolean,
   lang: Language
 ): echarts.EChartsOption {
-  const mt = data.monthlyTrend;
+  const tr = displayMode === 'trend' ? getArrivalsTrend(data, freq) : null;
 
-  if (displayMode === 'trend' && mt && mt.periods.length > 0) {
-    const periods = mt.periods;
+  if (displayMode === 'trend' && tr && tr.periods.length > 0) {
+    const periods = tr.periods;
     const isNat = mode === 'nationality';
+    const isDense = periods.length > 20;
     const seriesList: echarts.SeriesOption[] = isNat
       ? data.byNationality
-          .filter((n) => Boolean(mt.byNationality[n.name]))
+          .filter((n) => Boolean(tr.byNationality[n.name]))
           .slice(0, 6)
           .map((n, idx) => ({
             name: n.name,
             type: 'line',
             smooth: 0.2,
             connectNulls: false,
-            symbol: 'circle',
-            symbolSize: 5,
-            lineStyle: { width: 2.3, color: NAT_PALETTE[idx % NAT_PALETTE.length] },
+            symbol: isDense ? 'none' : 'circle',
+            symbolSize: isDense ? 4 : 6,
+            lineStyle: { width: isDense ? 2 : 2.4, color: NAT_PALETTE[idx % NAT_PALETTE.length] },
             itemStyle: { color: NAT_PALETTE[idx % NAT_PALETTE.length] },
             emphasis: { focus: 'series' },
-            data: mt.byNationality[n.name] ?? [],
+            data: tr.byNationality[n.name] ?? [],
           }))
       : data.byRegion
-          .filter((r) => Boolean(mt.byRegion[r.region]))
+          .filter((r) => Boolean(tr.byRegion[r.region]))
           .map((r) => ({
             name: lang === 'th' ? REGION_TH[r.region] ?? r.region : r.region,
             type: 'line',
             smooth: 0.2,
             connectNulls: false,
-            symbol: 'circle',
-            symbolSize: 5,
-            lineStyle: { width: 2.3, color: REGION_COLORS[r.region] ?? '#0891b2' },
+            symbol: isDense ? 'none' : 'circle',
+            symbolSize: isDense ? 4 : 6,
+            lineStyle: { width: isDense ? 2 : 2.4, color: REGION_COLORS[r.region] ?? '#0891b2' },
             itemStyle: { color: REGION_COLORS[r.region] ?? '#0891b2' },
             emphasis: { focus: 'series' },
-            data: mt.byRegion[r.region] ?? [],
+            data: tr.byRegion[r.region] ?? [],
           }));
 
     return {
@@ -115,7 +125,7 @@ function buildOption(
           const first = arr[0] as { dataIndex?: number; axisValueLabel?: string } | undefined;
           const pIdx = first?.dataIndex ?? 0;
           const pLabel = first?.axisValueLabel ?? periods[pIdx] ?? '';
-          const totVal = mt.total[pIdx];
+          const totVal = tr.total[pIdx];
           const lines: string[] = [
             `<div style="font-weight:700;margin-bottom:4px;color:#f8fafc">${pLabel}</div>`,
           ];
@@ -142,7 +152,19 @@ function buildOption(
         axisLabel: {
           color: '#64748b',
           fontSize: isCompact ? 10 : 11,
-          interval: isCompact ? 3 : 2,
+          fontWeight: freq === 'annual' ? 600 : 500,
+          interval:
+            freq === 'annual'
+              ? isCompact
+                ? 1
+                : 0
+              : freq === 'quarterly'
+                ? isCompact
+                  ? 5
+                  : 3
+                : isCompact
+                  ? 5
+                  : 3,
         },
       },
       yAxis: {
@@ -155,7 +177,7 @@ function buildOption(
           fontSize: isCompact ? 10 : 11,
           formatter: (v: number) =>
             v >= 1_000_000
-              ? `${Number((v / 1_000_000).toFixed(1))}M`
+              ? `${Number((v / 1_000_000).toFixed(v < 10_000_000 ? 1 : 0))}M`
               : v >= 1_000
                 ? `${Math.round(v / 1_000)}K`
                 : `${v}`,
@@ -323,9 +345,11 @@ export const TourismDemographicsCard: React.FC<TourismDemographicsCardProps> = (
   const { lang, t } = useI18n();
   const [mode, setMode] = useState<DemoView>('nationality');
   const [displayMode, setDisplayMode] = useState<DisplayMode>('ranking');
+  const [freq, setFreq] = useState<TrendFreq>('annual');
   const [expanded, setExpanded] = useState(false);
   const [modalMode, setModalMode] = useState<DemoView>('nationality');
   const [modalDisplayMode, setModalDisplayMode] = useState<DisplayMode>('ranking');
+  const [modalFreq, setModalFreq] = useState<TrendFreq>('annual');
   const [isCompact, setIsCompact] = useState(false);
   const [modalCompact, setModalCompact] = useState(false);
 
@@ -334,10 +358,12 @@ export const TourismDemographicsCard: React.FC<TourismDemographicsCardProps> = (
   const modalElRef = useRef<HTMLDivElement | null>(null);
   const modalChartRef = useRef<echarts.ECharts | null>(null);
 
-  const hasTrend = Boolean(data.monthlyTrend && data.monthlyTrend.periods.length > 0);
-  const trendRange = hasTrend
-    ? `${data.monthlyTrend!.periods[0]}–${data.monthlyTrend!.periods[data.monthlyTrend!.periods.length - 1]}`
-    : data.arrivalsPeriod;
+  const activeTrend = getArrivalsTrend(data, freq);
+  const hasTrend = Boolean(activeTrend && activeTrend.periods.length > 0);
+  const trendRange =
+    activeTrend && activeTrend.periods.length > 0
+      ? `${activeTrend.periods[0]}–${activeTrend.periods[activeTrend.periods.length - 1]}`
+      : data.arrivalsPeriod;
   const topNat = data.byNationality[0];
   const secondNat = data.byNationality[1];
   const topReg = data.byRegion[0];
@@ -362,8 +388,8 @@ export const TourismDemographicsCard: React.FC<TourismDemographicsCardProps> = (
 
   useEffect(() => {
     if (!chartRef.current) return;
-    chartRef.current.setOption(buildOption(data, mode, displayMode, isCompact, lang), true);
-  }, [data, mode, displayMode, isCompact, lang]);
+    chartRef.current.setOption(buildOption(data, mode, displayMode, freq, isCompact, lang), true);
+  }, [data, mode, displayMode, freq, isCompact, lang]);
 
   useEffect(() => {
     if (!expanded) return;
@@ -387,28 +413,29 @@ export const TourismDemographicsCard: React.FC<TourismDemographicsCardProps> = (
   useEffect(() => {
     if (!expanded || !modalChartRef.current) return;
     modalChartRef.current.setOption(
-      buildOption(data, modalMode, modalDisplayMode, modalCompact, lang),
+      buildOption(data, modalMode, modalDisplayMode, modalFreq, modalCompact, lang),
       true
     );
-  }, [expanded, data, modalMode, modalDisplayMode, modalCompact, lang]);
+  }, [expanded, data, modalMode, modalDisplayMode, modalFreq, modalCompact, lang]);
 
-  const handleDownloadCsv = (curMode: DemoView, curDisp: DisplayMode) => {
-    const mt = data.monthlyTrend;
-    if (curDisp === 'trend' && mt && mt.periods.length > 0) {
+  const handleDownloadCsv = (curMode: DemoView, curDisp: DisplayMode, curFreq: TrendFreq) => {
+    const tr = getArrivalsTrend(data, curFreq);
+    if (curDisp === 'trend' && tr && tr.periods.length > 0) {
+      const rng = `${tr.periods[0]}-${tr.periods[tr.periods.length - 1]}`;
       if (curMode === 'region') {
-        const regs = data.byRegion.filter((r) => Boolean(mt.byRegion[r.region])).map((r) => r.region);
+        const regs = data.byRegion.filter((r) => Boolean(tr.byRegion[r.region])).map((r) => r.region);
         downloadCsv(
-          ['Month', 'All Foreigners', ...regs],
-          mt.periods.map((p, idx) => [p, mt.total[idx] ?? null, ...regs.map((r) => mt.byRegion[r]?.[idx] ?? null)]),
-          `Thailand Monthly Arrivals by Region (${trendRange})`
+          ['Period', 'All Foreigners', ...regs],
+          tr.periods.map((p, idx) => [p, tr.total[idx] ?? null, ...regs.map((r) => tr.byRegion[r]?.[idx] ?? null)]),
+          `Thailand Arrivals ${curFreq} by Region (${rng})`
         );
         return;
       }
-      const nats = data.byNationality.filter((n) => Boolean(mt.byNationality[n.name])).slice(0, 6).map((n) => n.name);
+      const nats = data.byNationality.filter((n) => Boolean(tr.byNationality[n.name])).slice(0, 6).map((n) => n.name);
       downloadCsv(
-        ['Month', 'All Foreigners', ...nats],
-        mt.periods.map((p, idx) => [p, mt.total[idx] ?? null, ...nats.map((n) => mt.byNationality[n]?.[idx] ?? null)]),
-        `Thailand Monthly Arrivals by Nationality (${trendRange})`
+        ['Period', 'All Foreigners', ...nats],
+        tr.periods.map((p, idx) => [p, tr.total[idx] ?? null, ...nats.map((n) => tr.byNationality[n]?.[idx] ?? null)]),
+        `Thailand Arrivals ${curFreq} by Nationality (${rng})`
       );
       return;
     }
@@ -434,8 +461,8 @@ export const TourismDemographicsCard: React.FC<TourismDemographicsCardProps> = (
   const subtitle =
     displayMode === 'trend' && hasTrend
       ? lang === 'th'
-        ? `แนวโน้มรายเดือน (${trendRange}) จาก กกท. (MOTS) แยก 6 สัญชาติหลัก และ 8 ภูมิภาคโลก`
-        : `Monthly arrivals trend (${trendRange}) from MOTS Thailand across top 6 nationalities and all 8 world regions`
+        ? `แนวโน้ม (${trendRange}) จาก กกท. (MOTS) แยก 6 สัญชาติหลัก และ 8 ภูมิภาคโลก`
+        : `Official MOTS Thailand arrivals trend (${trendRange}) across top 6 nationalities and all 8 world regions`
       : lang === 'th'
         ? 'ข้อมูลทางการจากกระทรวงการท่องเที่ยวและกีฬา (กกท.) แยกสัญชาติหลัก 18 ประเทศ และ 8 ภูมิภาคโลก'
         : 'Official MOTS Thailand international visitor breakdown across top 18 nationalities and 8 world regions';
@@ -459,28 +486,72 @@ export const TourismDemographicsCard: React.FC<TourismDemographicsCardProps> = (
     </div>
   );
 
-  const renderDisplayToggle = (active: DisplayMode, onChange: (v: DisplayMode) => void) => {
+  const renderDisplayToggle = (
+    active: DisplayMode,
+    onChange: (v: DisplayMode) => void,
+    curFreq: TrendFreq,
+    onFreqChange: (f: TrendFreq) => void
+  ) => {
     if (!hasTrend) return null;
     return (
-      <div className="inline-flex items-center gap-1 rounded-xl bg-slate-100/90 p-1 text-[11px] font-semibold">
-        <button
-          type="button"
-          onClick={() => onChange('ranking')}
-          className={`rounded-lg px-2.5 py-0.5 transition-all ${
-            active === 'ranking' ? 'bg-white text-cyan-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
-          }`}
-        >
-          {lang === 'th' ? 'จัดอันดับ' : 'Ranking'}
-        </button>
-        <button
-          type="button"
-          onClick={() => onChange('trend')}
-          className={`rounded-lg px-2.5 py-0.5 transition-all ${
-            active === 'trend' ? 'bg-white text-cyan-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
-          }`}
-        >
-          {lang === 'th' ? 'แนวโน้มรายเดือน' : 'Monthly Trend'}
-        </button>
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="inline-flex items-center gap-1 rounded-xl bg-slate-100/90 p-1 text-[11px] font-semibold">
+          <button
+            type="button"
+            onClick={() => onChange('ranking')}
+            className={`rounded-lg px-2.5 py-0.5 transition-all ${
+              active === 'ranking' ? 'bg-white text-cyan-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            {lang === 'th' ? 'จัดอันดับ' : 'Ranking'}
+          </button>
+          <button
+            type="button"
+            onClick={() => onChange('trend')}
+            className={`rounded-lg px-2.5 py-0.5 transition-all ${
+              active === 'trend' ? 'bg-white text-cyan-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            {lang === 'th' ? 'แนวโน้ม' : 'Trend'}
+          </button>
+        </div>
+        {active === 'trend' && (
+          <div className="inline-flex items-center gap-1 rounded-xl bg-slate-100/90 p-1 text-[11px] font-semibold">
+            {data.annualTrend?.periods.length ? (
+              <button
+                type="button"
+                onClick={() => onFreqChange('annual')}
+                className={`rounded-lg px-2.5 py-0.5 transition-all ${
+                  curFreq === 'annual' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {lang === 'th' ? 'รายปี' : 'Annual'}
+              </button>
+            ) : null}
+            {data.quarterlyTrend?.periods.length ? (
+              <button
+                type="button"
+                onClick={() => onFreqChange('quarterly')}
+                className={`rounded-lg px-2.5 py-0.5 transition-all ${
+                  curFreq === 'quarterly' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {lang === 'th' ? 'รายไตรมาส' : 'Quarterly'}
+              </button>
+            ) : null}
+            {data.monthlyTrend?.periods.length ? (
+              <button
+                type="button"
+                onClick={() => onFreqChange('monthly')}
+                className={`rounded-lg px-2.5 py-0.5 transition-all ${
+                  curFreq === 'monthly' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {lang === 'th' ? 'รายเดือน' : 'Monthly'}
+              </button>
+            ) : null}
+          </div>
+        )}
       </div>
     );
   };
@@ -510,6 +581,7 @@ export const TourismDemographicsCard: React.FC<TourismDemographicsCardProps> = (
               onClick={() => {
                 setModalMode(mode);
                 setModalDisplayMode(displayMode);
+                setModalFreq(freq);
                 setExpanded(true);
               }}
               className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-900"
@@ -523,7 +595,7 @@ export const TourismDemographicsCard: React.FC<TourismDemographicsCardProps> = (
 
         {hasTrend && (
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            {renderDisplayToggle(displayMode, setDisplayMode)}
+            {renderDisplayToggle(displayMode, setDisplayMode, freq, setFreq)}
             {displayMode === 'trend' && (
               <span className="text-[11px] font-medium text-slate-500">
                 {lang === 'th'
@@ -605,13 +677,13 @@ export const TourismDemographicsCard: React.FC<TourismDemographicsCardProps> = (
         onClose={() => setExpanded(false)}
         onOpenMethodology={onOpenDetail}
         onDownloadPng={() =>
-          downloadChartPng(modalChartRef.current, `Thailand Tourism ${modalMode} ${modalDisplayMode}`)
+          downloadChartPng(modalChartRef.current, `Thailand Tourism ${modalMode} ${modalDisplayMode} ${modalFreq}`)
         }
-        onDownloadCsv={() => handleDownloadCsv(modalMode, modalDisplayMode)}
+        onDownloadCsv={() => handleDownloadCsv(modalMode, modalDisplayMode, modalFreq)}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           {renderToggle(modalMode, setModalMode)}
-          {renderDisplayToggle(modalDisplayMode, setModalDisplayMode)}
+          {renderDisplayToggle(modalDisplayMode, setModalDisplayMode, modalFreq, setModalFreq)}
         </div>
         <div ref={modalElRef} className="mt-3 h-[50vh] min-h-[380px] w-full sm:h-[58vh]" />
       </ChartModalShell>

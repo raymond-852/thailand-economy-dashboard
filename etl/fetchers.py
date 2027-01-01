@@ -1409,6 +1409,8 @@ def fetch_mots_tourism_analytics(local_drop_dir: Path) -> dict[str, Any] | None:
     total_arrivals_yoy: float | None = None
     nationalities: list[dict[str, Any]] = []
     regions: list[dict[str, Any]] = []
+    annual_arrivals_payload: dict[str, Any] | None = None
+    quarterly_arrivals_payload: dict[str, Any] | None = None
     monthly_trend_payload: dict[str, Any] | None = None
 
     try:
@@ -1720,56 +1722,94 @@ def fetch_mots_tourism_analytics(local_drop_dir: Path) -> dict[str, Any] | None:
             top18_items = spend_items[:18]
             tracked_nats = [x["nationality"] for x in top18_items]
 
-            # Build 16-quarter official MOTS trend (2022-Q1 to 2025-Q4)
-            hist_workbooks: list[tuple[str, dict[str, list[dict[str, str]]]]] = []
-            hist_sources = [
-                ("2022", "https://www.mots.go.th/images/v2022_7ff3b3df-e380-4994-ae83-f9b2fab67039.xlsx"),
-                ("2023", "https://www.mots.go.th/images/v2022_01af0cbe-292f-4b38-be2b-bad511b2c1aa.xlsx"),
-                ("2024", "https://www.mots.go.th/images/v2022_c1331820-8936-4423-84cd-65278cebf658.xlsx"),
-            ]
-            for yr_s, direct_u in hist_sources:
+            # Load archived 2015-2024 official MOTS cache if present, then append live 2025
+            hist_cache_path = local_drop_dir / "mots_historical_cache.json"
+            hist_cache: dict[str, Any] = {}
+            if hist_cache_path.exists():
                 try:
-                    raw_h = http_get_bytes(direct_u, timeout=20, retries=1)
-                    hist_workbooks.append((yr_s, _parse_xlsx_sheets(raw_h)))
-                except Exception as exc_h:
-                    print(f"  [WARN] MOTS {yr_s} Receipts XLSX fetch failed: {exc_h}")
-            hist_workbooks.append(("2025", rec_sheets))
+                    hist_cache = json.loads(hist_cache_path.read_text(encoding="utf-8"))
+                except Exception:
+                    hist_cache = {}
 
-            q_periods: list[str] = []
-            all_f_trend: dict[str, list[float | None]] = {
-                "receiptsThbBn": [],
-                "avgSpendPerTripThb": [],
-                "avgSpendPerDayThb": [],
-                "avgLengthOfStayDays": [],
-            }
-            nat_trend: dict[str, dict[str, list[float | None]]] = {
-                nat: {
-                    "receiptsThbBn": [],
-                    "avgSpendPerTripThb": [],
-                    "avgSpendPerDayThb": [],
-                    "avgLengthOfStayDays": [],
+            # Parse 2025 annual & quarterly from live rec_sheets
+            def _parse_2025_with_reg(rows_25: list[dict[str, str]]) -> tuple[dict[str, Any], dict[str, Any], dict[str, int]]:
+                g25, n25 = _parse_mots_receipts_sheet(rows_25)
+                r25: dict[str, int] = {}
+                ea_sum = 0
+                ea_set = {"China", "Hong Kong (China)", "Japan", "South Korea", "Taiwan", "Mongolia", "Macau"}
+                for rr in rows_25:
+                    l = re.sub(r"\s+", " ", rr.get("A", "")).strip()
+                    if l in _MOTS_REGION_HEADERS:
+                        try:
+                            rv = int(round(float(rr.get("B", "0"))))
+                            if rv > 0:
+                                r25[_MOTS_REGION_HEADERS[l]] = rv
+                        except ValueError:
+                            pass
+                for nk, nv in n25.items():
+                    if nk in ea_set:
+                        ea_sum += nv["arrivals"]
+                if ea_sum > 0:
+                    r25["East Asia"] = ea_sum
+                # Add arrivals to grand total
+                for rr in rows_25:
+                    if re.sub(r"\s+", " ", rr.get("A", "")).strip().lower() == "grand total":
+                        try:
+                            g25["arrivals"] = int(round(float(rr.get("B", "0"))))
+                        except ValueError:
+                            pass
+                        break
+                # Convert n25 entries to compact cache shape
+                n25_compact = {
+                    k: {
+                        "arrivals": v["arrivals"],
+                        "receiptsBn": v["totalReceiptsThbBn"],
+                        "spendTrip": v["avgSpendPerTripThb"],
+                        "spendDay": v["avgSpendPerDayThb"],
+                        "los": v["avgLengthOfStayDays"],
+                    }
+                    for k, v in n25.items()
                 }
-                for nat in tracked_nats
-            }
-            for yr_s, sh_map in hist_workbooks:
-                for q_name in ("Q1", "Q2", "Q3", "Q4"):
-                    q_rows = sh_map.get(q_name)
-                    if not q_rows:
-                        continue
-                    q_gt, q_nats = _parse_mots_receipts_sheet(q_rows)
-                    if not q_nats:
-                        continue
-                    q_periods.append(f"{yr_s}-{q_name}")
-                    all_f_trend["receiptsThbBn"].append(q_gt["receiptsBn"])
-                    all_f_trend["avgSpendPerTripThb"].append(q_gt["spendTrip"])
-                    all_f_trend["avgSpendPerDayThb"].append(q_gt["spendDay"])
-                    all_f_trend["avgLengthOfStayDays"].append(q_gt["los"])
+                return g25, n25_compact, r25
+
+            annual_map: dict[str, Any] = dict(hist_cache.get("annual", {}))
+            g25_a, n25_a, r25_a = _parse_2025_with_reg(q14_rows)
+            annual_map["2025"] = {"gt": g25_a, "byNat": n25_a, "byReg": r25_a}
+
+            quarterly_map: dict[str, Any] = dict(hist_cache.get("quarterly", {}))
+            for q_name in ("Q1", "Q2", "Q3", "Q4"):
+                q_rows = rec_sheets.get(q_name)
+                if q_rows:
+                    qg, qn, qr = _parse_2025_with_reg(q_rows)
+                    if qn:
+                        quarterly_map[f"2025-{q_name}"] = {"gt": qg, "byNat": qn, "byReg": qr}
+
+            def _build_spend_trend(period_map: dict[str, Any]) -> dict[str, Any] | None:
+                pers = sorted(period_map.keys())
+                if not pers:
+                    return None
+                af = {"receiptsThbBn": [], "avgSpendPerTripThb": [], "avgSpendPerDayThb": [], "avgLengthOfStayDays": []}
+                bn = {
+                    nat: {"receiptsThbBn": [], "avgSpendPerTripThb": [], "avgSpendPerDayThb": [], "avgLengthOfStayDays": []}
+                    for nat in tracked_nats
+                }
+                for per in pers:
+                    gt_p = period_map[per].get("gt", {})
+                    af["receiptsThbBn"].append(gt_p.get("receiptsBn"))
+                    af["avgSpendPerTripThb"].append(gt_p.get("spendTrip"))
+                    af["avgSpendPerDayThb"].append(gt_p.get("spendDay"))
+                    af["avgLengthOfStayDays"].append(gt_p.get("los"))
+                    nats_p = period_map[per].get("byNat", {})
                     for nat in tracked_nats:
-                        entry = q_nats.get(nat)
-                        nat_trend[nat]["receiptsThbBn"].append(entry["totalReceiptsThbBn"] if entry else None)
-                        nat_trend[nat]["avgSpendPerTripThb"].append(entry["avgSpendPerTripThb"] if entry else None)
-                        nat_trend[nat]["avgSpendPerDayThb"].append(entry["avgSpendPerDayThb"] if entry else None)
-                        nat_trend[nat]["avgLengthOfStayDays"].append(entry["avgLengthOfStayDays"] if entry else None)
+                        e = nats_p.get(nat)
+                        bn[nat]["receiptsThbBn"].append(e.get("receiptsBn") if e else None)
+                        bn[nat]["avgSpendPerTripThb"].append(e.get("spendTrip") if e else None)
+                        bn[nat]["avgSpendPerDayThb"].append(e.get("spendDay") if e else None)
+                        bn[nat]["avgLengthOfStayDays"].append(e.get("los") if e else None)
+                return {"periods": pers, "allForeigners": af, "byNationality": bn}
+
+            spending_annual_trend = _build_spend_trend(annual_map)
+            spending_quarterly_trend = _build_spend_trend(quarterly_map)
 
             spending_payload = {
                 "latestPeriod": "2025 (Q1–Q4)",
@@ -1778,12 +1818,84 @@ def fetch_mots_tourism_analytics(local_drop_dir: Path) -> dict[str, Any] | None:
                 "avgSpendPerDayThb": gt_2025["spendDay"] or 0.0,
                 "avgLengthOfStayDays": gt_2025["los"] or 0.0,
                 "items": top18_items,
-                "quarterlyTrend": {
-                    "periods": q_periods,
-                    "allForeigners": all_f_trend,
-                    "byNationality": nat_trend,
-                } if q_periods else None,
+                "annualTrend": spending_annual_trend,
+                "quarterlyTrend": spending_quarterly_trend,
             }
+
+            # Also build Arrivals Annual (2015-2025), Quarterly (2020-Q1-2026-Q3), and prepend 2024 Monthly (2024-01-2026-11)
+            arr_nats = [n["name"] for n in nationalities]
+            arr_regs = [r["region"] for r in regions]
+            a_pers = sorted(annual_map.keys())
+            if a_pers:
+                annual_arrivals_payload = {
+                    "periods": a_pers,
+                    "total": [annual_map[p].get("gt", {}).get("arrivals") for p in a_pers],
+                    "byNationality": {
+                        nat: [annual_map[p].get("byNat", {}).get(nat, {}).get("arrivals") for p in a_pers]
+                        for nat in arr_nats
+                    },
+                    "byRegion": {
+                        reg: [annual_map[p].get("byReg", {}).get(reg) for p in a_pers]
+                        for reg in arr_regs
+                    },
+                }
+
+            # Build Quarterly Arrivals: 2020-Q1..2025-Q4 + 2026-Q1/Q2/Q3 summed from official monthly_trend_payload
+            q_arr_map = dict(quarterly_map)
+            if monthly_trend_payload:
+                mp_list = monthly_trend_payload["periods"]
+                for q_i, q_months in [(1, ["2026-01", "2026-02", "2026-03"]), (2, ["2026-04", "2026-05", "2026-06"]), (3, ["2026-07", "2026-08", "2026-09"]), (4, ["2026-10", "2026-11", "2026-12"])]:
+                    if all(m in mp_list for m in q_months):
+                        idxs = [mp_list.index(m) for m in q_months]
+                        tot_vals = [monthly_trend_payload["total"][i] for i in idxs]
+                        q_tot = sum(tot_vals) if all(v is not None for v in tot_vals) else None
+                        q_bn = {}
+                        for nat in arr_nats:
+                            s_arr = monthly_trend_payload["byNationality"].get(nat)
+                            if s_arr:
+                                vs = [s_arr[i] for i in idxs]
+                                if all(v is not None for v in vs):
+                                    q_bn[nat] = {"arrivals": sum(vs)}
+                        q_br = {}
+                        for reg in arr_regs:
+                            s_reg = monthly_trend_payload["byRegion"].get(reg)
+                            if s_reg:
+                                vs = [s_reg[i] for i in idxs]
+                                if all(v is not None for v in vs):
+                                    q_br[reg] = sum(vs)
+                        q_arr_map[f"2026-Q{q_i}"] = {"gt": {"arrivals": q_tot}, "byNat": q_bn, "byReg": q_br}
+
+            q_pers = sorted(q_arr_map.keys())
+            if q_pers:
+                quarterly_arrivals_payload = {
+                    "periods": q_pers,
+                    "total": [q_arr_map[p].get("gt", {}).get("arrivals") for p in q_pers],
+                    "byNationality": {
+                        nat: [q_arr_map[p].get("byNat", {}).get(nat, {}).get("arrivals") for p in q_pers]
+                        for nat in arr_nats
+                    },
+                    "byRegion": {
+                        reg: [q_arr_map[p].get("byReg", {}).get(reg) for p in q_pers]
+                        for reg in arr_regs
+                    },
+                }
+
+            # Prepend 2024-01..2024-12 from cache to monthly_trend_payload -> 35 consecutive months (2024-01..2026-11)
+            m24 = hist_cache.get("monthly2024")
+            if m24 and monthly_trend_payload and not monthly_trend_payload["periods"][0].startswith("2024-"):
+                m24_pers = sorted(m24.keys())
+                monthly_trend_payload = {
+                    "periods": m24_pers + monthly_trend_payload["periods"],
+                    "total": [m24[m].get("total") for m in m24_pers] + monthly_trend_payload["total"],
+                    "byNationality": {
+                        nat: [m24[m].get("byNat", {}).get(nat) for m in m24_pers] + monthly_trend_payload["byNationality"][nat]
+                        for nat in monthly_trend_payload["byNationality"]
+                    },
+                    "byRegion": {
+                        reg: [m24[m].get("byReg", {}).get(reg) for m in m24_pers] + monthly_trend_payload["byRegion"][reg]
+                        for reg in monthly_trend_payload["byRegion"]
+                    },
+                }
     except Exception as exc:
         print(f"  [WARN] MOTS 2025 Receipts XLSX fetch failed: {exc}")
 
@@ -1963,6 +2075,8 @@ def fetch_mots_tourism_analytics(local_drop_dir: Path) -> dict[str, Any] | None:
         "totalArrivalsYoyPct": total_arrivals_yoy,
         "byNationality": nationalities,
         "byRegion": regions,
+        "annualTrend": annual_arrivals_payload,
+        "quarterlyTrend": quarterly_arrivals_payload,
         "monthlyTrend": monthly_trend_payload,
         "demographics": demo_payload,
         "portsOfEntry": ports_payload,

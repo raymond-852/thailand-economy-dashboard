@@ -379,11 +379,24 @@ export interface TourismSpendingItem {
   avgLengthOfStayDays: number;
 }
 
+export interface TourismArrivalsTrendData {
+  periods: string[];
+  total: (number | null)[];
+  byNationality: Record<string, (number | null)[]>;
+  byRegion: Record<string, (number | null)[]>;
+}
+
 export interface TourismSpendingTrendSeries {
   receiptsThbBn: (number | null)[];
   avgSpendPerTripThb: (number | null)[];
   avgSpendPerDayThb: (number | null)[];
   avgLengthOfStayDays: (number | null)[];
+}
+
+export interface TourismSpendingTrendData {
+  periods: string[];
+  allForeigners: TourismSpendingTrendSeries;
+  byNationality: Record<string, TourismSpendingTrendSeries>;
 }
 
 export interface TourismAnalyticsData {
@@ -394,12 +407,9 @@ export interface TourismAnalyticsData {
   totalArrivalsYoyPct: number | null;
   byNationality: TourismNationalityItem[];
   byRegion: TourismRegionItem[];
-  monthlyTrend?: {
-    periods: string[];
-    total: (number | null)[];
-    byNationality: Record<string, (number | null)[]>;
-    byRegion: Record<string, (number | null)[]>;
-  } | null;
+  annualTrend?: TourismArrivalsTrendData | null;
+  quarterlyTrend?: TourismArrivalsTrendData | null;
+  monthlyTrend?: TourismArrivalsTrendData | null;
   demographics?: TourismDemographicsProfile | null;
   portsOfEntry?: TourismPortsData | null;
   spending?: {
@@ -409,11 +419,8 @@ export interface TourismAnalyticsData {
     avgSpendPerDayThb: number;
     avgLengthOfStayDays: number;
     items: TourismSpendingItem[];
-    quarterlyTrend?: {
-      periods: string[];
-      allForeigners: TourismSpendingTrendSeries;
-      byNationality: Record<string, TourismSpendingTrendSeries>;
-    } | null;
+    annualTrend?: TourismSpendingTrendData | null;
+    quarterlyTrend?: TourismSpendingTrendData | null;
   } | null;
 }
 
