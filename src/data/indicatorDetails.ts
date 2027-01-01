@@ -1322,6 +1322,8 @@ const DETAILS_BY_ID: Record<string, RawDetailSpec> = {
       'Extracted directly from MOTS official Tourism Receipts from International Tourist Arrivals Q1–Q4 annual summary Excel workbook (Category 836).',
     businessImplication:
       'Separates high-volume short-stay markets (e.g., Malaysia ~4.8 days) from high-yield long-haul spenders (e.g., Europe & US ~฿60K–70K/trip), guiding luxury hotel, medical tourism, and retail strategy.',
+    specialNote:
+      '2021 COVID-19 Spend/Trip Spike (~฿192k/trip): During 2021 border restrictions, arrivals fell to 510,767 while average stay jumped 4.7× (9.3 → 43.3 days, even as Spend/Day dropped to ฿2,311). Per MOTS’s official 2021 footnote, 2021 receipts (฿98.1 Bn) also include carry-over long-stay visitors who arrived before 2021, inflating Receipts ÷ 2021 Arrivals.',
     seriesCode: 'MOTS Tourism Receipts Q1–Q4 (Category 836)',
   },
   tourism_ports: {

@@ -592,6 +592,17 @@ export const TourismSpendingCard: React.FC<TourismSpendingCardProps> = ({
 
         <div ref={chartElRef} className="mt-3 h-[360px] w-full sm:h-[420px]" />
 
+        {displayMode === 'trend' && mode === 'perTrip' && (
+          <div className="mt-2.5 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3 py-2 text-[11px] leading-relaxed text-amber-900">
+            <span className="font-bold">
+              {lang === 'th' ? 'หมายเหตุปี 2021 (โควิด-19): ' : '2021 COVID-19 Note: '}
+            </span>
+            {lang === 'th'
+              ? 'ค่าใช้จ่าย/ทริปที่พุ่งสูง (~฿192,000) เกิดจาก 2 ปัจจัยตามหมายเหตุทางการของ กกท.: (1) วันพักเฉลี่ยเพิ่มจาก 9.3 วันเป็น 43.3 วัน (กักตัว ASQ/พำนักระยะยาว) แม้ค่าใช้จ่าย/วันจะลดลงกว่าครึ่งเหลือ ฿2,311 และ (2) รายรับปี 2021 (฿98.1 พันล้าน) รวมค่าใช้จ่ายของนักท่องเที่ยวที่เดินทางเข้ามาก่อนปี 2021 แต่ตัวหารนับเฉพาะผู้เดินทางเข้าใหม่ในปี 2021 (510,767 คน)'
+              : 'The 2021 spike (~฿192k/trip) reflects two official MOTS COVID-era factors: (1) average stay jumped 4.7× from 9.3 to 43.3 days (14-day ASQ quarantine & long-stay visas), even though Spend/Day fell by half to ฿2,311; and (2) per MOTS’s 2021 footnote, receipts (฿98.1 Bn) include carry-over long-stay visitors who arrived before 2021, while the arrivals denominator counts only 2021 entries (510,767).'}
+          </div>
+        )}
+
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px] text-slate-500">
           <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
             <Cloud className="h-3 w-3 text-slate-400" />
@@ -619,6 +630,16 @@ export const TourismSpendingCard: React.FC<TourismSpendingCardProps> = ({
           {renderDisplayToggle(modalDisplayMode, setModalDisplayMode, modalFreq, setModalFreq)}
         </div>
         <div ref={modalElRef} className="mt-3 h-[50vh] min-h-[380px] w-full sm:h-[58vh]" />
+        {modalDisplayMode === 'trend' && modalMode === 'perTrip' && (
+          <div className="mt-2.5 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3 py-2 text-[11px] leading-relaxed text-amber-900">
+            <span className="font-bold">
+              {lang === 'th' ? 'หมายเหตุปี 2021 (โควิด-19): ' : '2021 COVID-19 Note: '}
+            </span>
+            {lang === 'th'
+              ? 'ค่าใช้จ่าย/ทริปที่พุ่งสูง (~฿192,000) เกิดจากวันพักเฉลี่ยเพิ่มจาก 9.3 เป็น 43.3 วัน และตามหมายเหตุ กกท. รายรับปี 2021 (฿98.1 พันล้าน) รวมค่าใช้จ่ายผู้พำนักระยะยาวที่เข้ามาก่อนปี 2021 ขณะที่ตัวหารนับเฉพาะผู้เข้าใหม่ในปี 2021 (510,767 คน)'
+              : 'The 2021 spike (~฿192k/trip) reflects a 4.7× jump in average stay (9.3 → 43.3 days) plus MOTS’s official 2021 accounting note that receipts (฿98.1 Bn) include pre-2021 carry-over long-stay visitors while arrivals count only 2021 entries (510,767).'}
+          </div>
+        )}
       </ChartModalShell>
     </>
   );
