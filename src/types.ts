@@ -345,6 +345,12 @@ export interface TourismPortItem {
   yoyPct: number | null;
 }
 
+export interface TourismPortTrendSeries {
+  periods: string[];
+  total: (number | null)[];
+  byAirport: Record<string, (number | null)[]>;
+}
+
 export interface TourismPortsData {
   latestPeriod: string;
   sourceName: string;
@@ -357,11 +363,9 @@ export interface TourismPortsData {
   airports: TourismPortItem[];
   landBorders: TourismPortItem[];
   seaports: TourismPortItem[];
-  annualTrend?: {
-    periods: string[];
-    total: (number | null)[];
-    byAirport: Record<string, (number | null)[]>;
-  } | null;
+  annualTrend?: TourismPortTrendSeries | null;
+  quarterlyTrend?: TourismPortTrendSeries | null;
+  monthlyTrend?: TourismPortTrendSeries | null;
 }
 
 export interface TourismSpendingItem {

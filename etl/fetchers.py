@@ -1800,6 +1800,50 @@ def fetch_mots_tourism_analytics(local_drop_dir: Path) -> dict[str, Any] | None:
                         "total": tot_ap,
                         "byAirport": by_ap,
                     }
+
+                monthly_trend = None
+                quarterly_trend = None
+                aot_monthly_path = local_drop_dir / "aot_monthly_international.csv"
+                if aot_monthly_path.exists():
+                    ap_codes = [a["code"] for a in airports]
+                    m_periods: list[str] = []
+                    m_tot: list[int | None] = []
+                    m_by_ap: dict[str, list[int | None]] = {c: [] for c in ap_codes}
+                    q_acc: dict[str, dict[str, int]] = {}
+                    with aot_monthly_path.open("r", encoding="utf-8-sig", errors="replace") as mfh:
+                        m_lines = [ln for ln in mfh if ln.strip() and not ln.lstrip().startswith("#")]
+                        if len(m_lines) >= 2:
+                            for mrow in csv.DictReader(io.StringIO("".join(m_lines))):
+                                ym = (mrow.get("month") or "").strip()
+                                if not re.match(r"^\d{4}-\d{2}$", ym):
+                                    continue
+                                m_periods.append(ym)
+                                yr_s, mm_s = ym.split("-")
+                                q_key = f"{yr_s}-Q{(int(mm_s) - 1) // 3 + 1}"
+                                q_acc.setdefault(q_key, {c: 0 for c in ap_codes})
+                                row_sum = 0
+                                for c in ap_codes:
+                                    try:
+                                        v = int(round(float((mrow.get(c) or "0").replace(",", ""))))
+                                    except ValueError:
+                                        v = 0
+                                    m_by_ap[c].append(v)
+                                    q_acc[q_key][c] += v
+                                    row_sum += v
+                                m_tot.append(row_sum)
+                    if m_periods:
+                        monthly_trend = {
+                            "periods": m_periods,
+                            "total": m_tot,
+                            "byAirport": m_by_ap,
+                        }
+                        q_periods = sorted(q_acc.keys())
+                        quarterly_trend = {
+                            "periods": q_periods,
+                            "total": [sum(q_acc[q].values()) for q in q_periods],
+                            "byAirport": {c: [q_acc[q][c] for q in q_periods] for c in ap_codes},
+                        }
+
                 ports_payload = {
                     "latestPeriod": latest_p,
                     "sourceName": "Airports of Thailand (AOT) — Air Transport Statistics",
@@ -1811,6 +1855,8 @@ def fetch_mots_tourism_analytics(local_drop_dir: Path) -> dict[str, Any] | None:
                     "landBorders": lands,
                     "seaports": seas,
                     "annualTrend": annual_trend,
+                    "quarterlyTrend": quarterly_trend,
+                    "monthlyTrend": monthly_trend,
                 }
 
     demo_payload: dict[str, Any] | None = None

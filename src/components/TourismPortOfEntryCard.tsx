@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as echarts from 'echarts';
 import { HardDrive, Info, Maximize2 } from 'lucide-react';
-import type { TourismPortsData } from '../types';
+import type { TourismPortsData, TourismPortTrendSeries } from '../types';
 import { downloadChartPng, downloadCsv } from '../utils/export';
 import { useI18n, type Language } from '../i18n/I18nContext';
 import { ChartModalShell } from './ChartModalShell';
 
 type PortView = 'airports' | 'yoy' | 'trend' | 'land_sea';
+type TrendFreq = 'annual' | 'quarterly' | 'monthly';
 
 interface TourismPortOfEntryCardProps {
   data?: TourismPortsData | null;
@@ -37,27 +38,36 @@ function fmtPassengers(v: number, lang: Language): string {
   return v.toLocaleString('en-US');
 }
 
+function getTrendSeries(data: TourismPortsData, freq: TrendFreq): TourismPortTrendSeries | null {
+  if (freq === 'monthly' && data.monthlyTrend?.periods.length) return data.monthlyTrend;
+  if (freq === 'quarterly' && data.quarterlyTrend?.periods.length) return data.quarterlyTrend;
+  if (data.annualTrend?.periods.length) return data.annualTrend;
+  return data.quarterlyTrend ?? data.monthlyTrend ?? null;
+}
+
 function buildPortOption(
   data: TourismPortsData,
   mode: PortView,
+  freq: TrendFreq,
   isCompact: boolean,
   lang: Language
 ): echarts.EChartsOption {
-  if (mode === 'trend' && data.annualTrend && data.annualTrend.periods.length >= 2) {
-    const at = data.annualTrend;
+  const ts = mode === 'trend' ? getTrendSeries(data, freq) : null;
+  if (mode === 'trend' && ts && ts.periods.length >= 2) {
+    const isDense = ts.periods.length > 20;
     const series: echarts.SeriesOption[] = data.airports
-      .filter((a) => Boolean(at.byAirport[a.code]))
+      .filter((a) => Boolean(ts.byAirport[a.code]))
       .map((a) => ({
         name: lang === 'th' ? AIRPORT_TH[a.code] ?? `${a.name} (${a.code})` : `${a.name} (${a.code})`,
         type: 'line',
         smooth: 0.2,
         connectNulls: false,
-        symbol: 'circle',
-        symbolSize: 6,
-        lineStyle: { width: 2.4, color: AIRPORT_COLORS[a.code] ?? '#64748b' },
+        symbol: isDense ? 'none' : 'circle',
+        symbolSize: isDense ? 4 : 6,
+        lineStyle: { width: isDense ? 2 : 2.4, color: AIRPORT_COLORS[a.code] ?? '#64748b' },
         itemStyle: { color: AIRPORT_COLORS[a.code] ?? '#64748b' },
         emphasis: { focus: 'series' },
-        data: at.byAirport[a.code] ?? [],
+        data: ts.byAirport[a.code] ?? [],
       }));
 
     return {
@@ -75,14 +85,43 @@ function buildPortOption(
         trigger: 'axis',
         confine: true,
         backgroundColor: 'rgba(15, 23, 42, 0.96)',
+        borderColor: 'rgba(148, 163, 184, 0.25)',
         textStyle: { color: '#f8fafc', fontSize: isCompact ? 11 : 12 },
+        formatter: (params: unknown) => {
+          const arr = Array.isArray(params) ? params : [params];
+          const first = arr[0] as { dataIndex?: number; axisValueLabel?: string } | undefined;
+          const pIdx = first?.dataIndex ?? 0;
+          const pLabel = first?.axisValueLabel ?? ts.periods[pIdx] ?? '';
+          const totVal = ts.total[pIdx];
+          const lines: string[] = [
+            `<div style="font-weight:700;margin-bottom:4px;color:#f8fafc">${pLabel}</div>`,
+          ];
+          if (totVal !== null && totVal !== undefined) {
+            lines.push(
+              `<div style="margin-bottom:4px;padding-bottom:4px;border-bottom:1px solid rgba(148,163,184,0.25);color:#cbd5e1">${lang === 'th' ? 'รวม 6 สนามบิน AOT:' : 'Total AOT 6 Airports:'} <strong style="color:#38bdf8">${totVal.toLocaleString('en-US')}</strong></div>`
+            );
+          }
+          for (const rawP of arr) {
+            const p = rawP as { seriesName?: string; value?: number | null; color?: string };
+            if (p.value === null || p.value === undefined) continue;
+            lines.push(
+              `<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:2px"><span><span style="display:inline-block;width:8px;height:8px;border-radius:999px;background:${p.color ?? '#94a3b8'};margin-right:6px"></span>${p.seriesName}</span><strong>${Number(p.value).toLocaleString('en-US')}</strong></div>`
+            );
+          }
+          return lines.join('');
+        },
       },
       xAxis: {
         type: 'category',
-        data: at.periods,
+        data: ts.periods,
         boundaryGap: false,
         axisLine: { lineStyle: { color: '#cbd5e1' } },
-        axisLabel: { color: '#475569', fontSize: isCompact ? 10 : 11, fontWeight: 600 },
+        axisLabel: {
+          color: '#475569',
+          fontSize: isCompact ? 10 : 11,
+          fontWeight: freq === 'annual' ? 600 : 500,
+          interval: freq === 'monthly' ? (isCompact ? 17 : 11) : freq === 'quarterly' ? (isCompact ? 5 : 3) : 0,
+        },
       },
       yAxis: {
         type: 'value',
@@ -92,7 +131,12 @@ function buildPortOption(
         axisLabel: {
           color: '#64748b',
           fontSize: isCompact ? 10 : 11,
-          formatter: (v: number) => (v >= 1_000_000 ? `${(v / 1_000_000).toFixed(0)}M` : `${(v / 1_000).toFixed(0)}K`),
+          formatter: (v: number) =>
+            v >= 1_000_000
+              ? `${Number((v / 1_000_000).toFixed(v < 10_000_000 ? 1 : 0))}M`
+              : v >= 1_000
+                ? `${Math.round(v / 1_000)}K`
+                : `${v}`,
         },
       },
       series,
@@ -263,8 +307,10 @@ export const TourismPortOfEntryCard: React.FC<TourismPortOfEntryCardProps> = ({
 }) => {
   const { lang, t } = useI18n();
   const [mode, setMode] = useState<PortView>('airports');
+  const [freq, setFreq] = useState<TrendFreq>('annual');
   const [expanded, setExpanded] = useState(false);
   const [modalMode, setModalMode] = useState<PortView>('airports');
+  const [modalFreq, setModalFreq] = useState<TrendFreq>('annual');
   const [isCompact, setIsCompact] = useState(false);
   const [modalCompact, setModalCompact] = useState(false);
 
@@ -293,8 +339,8 @@ export const TourismPortOfEntryCard: React.FC<TourismPortOfEntryCardProps> = ({
 
   useEffect(() => {
     if (!data) return;
-    chartRef.current?.setOption(buildPortOption(data, mode, isCompact, lang), true);
-  }, [data, mode, isCompact, lang]);
+    chartRef.current?.setOption(buildPortOption(data, mode, freq, isCompact, lang), true);
+  }, [data, mode, freq, isCompact, lang]);
 
   useEffect(() => {
     if (!expanded || !data) return;
@@ -316,13 +362,23 @@ export const TourismPortOfEntryCard: React.FC<TourismPortOfEntryCardProps> = ({
 
   useEffect(() => {
     if (!expanded || !data) return;
-    modalChartRef.current?.setOption(buildPortOption(data, modalMode, modalCompact, lang), true);
-  }, [expanded, data, modalMode, modalCompact, lang]);
+    modalChartRef.current?.setOption(buildPortOption(data, modalMode, modalFreq, modalCompact, lang), true);
+  }, [expanded, data, modalMode, modalFreq, modalCompact, lang]);
 
   if (!data || data.airports.length === 0) return null;
 
   const hasLandSea = data.landBorders.length > 0 || data.seaports.length > 0;
-  const hasTrend = Boolean(data.annualTrend && data.annualTrend.periods.length >= 2);
+  const hasTrend = Boolean(
+    (data.annualTrend && data.annualTrend.periods.length >= 2) ||
+      (data.quarterlyTrend && data.quarterlyTrend.periods.length >= 2) ||
+      (data.monthlyTrend && data.monthlyTrend.periods.length >= 2)
+  );
+  const activeTrend = mode === 'trend' ? getTrendSeries(data, freq) : null;
+  const trendRange =
+    activeTrend && activeTrend.periods.length >= 2
+      ? `${activeTrend.periods[0]}–${activeTrend.periods[activeTrend.periods.length - 1]}`
+      : data.latestPeriod;
+
   const totalAir = data.airports.reduce((acc, a) => acc + a.arrivals, 0);
   const topAirport = data.airports[0];
   const fastestMajor = [...data.airports]
@@ -331,8 +387,8 @@ export const TourismPortOfEntryCard: React.FC<TourismPortOfEntryCardProps> = ({
 
   const title =
     lang === 'th'
-      ? `ผู้โดยสารระหว่างประเทศแยกตามสนามบินหลัก (AOT 6 แห่ง · ${data.latestPeriod})`
-      : `International Airport Passenger Traffic (AOT 6 Airports · ${data.latestPeriod})`;
+      ? `ผู้โดยสารระหว่างประเทศแยกตามสนามบินหลัก (AOT 6 แห่ง · ${mode === 'trend' ? trendRange : data.latestPeriod})`
+      : `International Airport Passenger Traffic (AOT 6 Airports · ${mode === 'trend' ? trendRange : data.latestPeriod})`;
   const subtitle =
     lang === 'th'
       ? 'ปริมาณผู้โดยสารระหว่างประเทศ (ขาเข้า+ขาออก) จาก บมจ. ท่าอากาศยานไทย (AOT): สุวรรณภูมิ (BKK), ดอนเมือง (DMK), ภูเก็ต (HKT), เชียงใหม่ (CNX), หาดใหญ่ (HDY) และเชียงราย (CEI)'
@@ -360,7 +416,7 @@ export const TourismPortOfEntryCard: React.FC<TourismPortOfEntryCardProps> = ({
           onClick={() => onChange('trend')}
           className={`rounded-lg px-2.5 py-1 transition-all ${active === 'trend' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`}
         >
-          {lang === 'th' ? 'แนวโน้มรายปี' : 'Annual Trend'}
+          {lang === 'th' ? 'แนวโน้ม' : 'Trend'}
         </button>
       )}
       {hasLandSea && (
@@ -370,6 +426,44 @@ export const TourismPortOfEntryCard: React.FC<TourismPortOfEntryCardProps> = ({
           className={`rounded-lg px-2.5 py-1 transition-all ${active === 'land_sea' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`}
         >
           {lang === 'th' ? 'ด่านบกและท่าเรือ' : 'Land & Sea'}
+        </button>
+      )}
+    </div>
+  );
+
+  const renderFreqToggle = (activeFreq: TrendFreq, onChange: (f: TrendFreq) => void) => (
+    <div className="inline-flex items-center gap-1 rounded-xl bg-slate-100/90 p-1 text-[11px] font-semibold">
+      {data.annualTrend && data.annualTrend.periods.length >= 2 && (
+        <button
+          type="button"
+          onClick={() => onChange('annual')}
+          className={`rounded-lg px-2.5 py-0.5 transition-all ${
+            activeFreq === 'annual' ? 'bg-white text-cyan-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          {lang === 'th' ? 'รายปี' : 'Annual'}
+        </button>
+      )}
+      {data.quarterlyTrend && data.quarterlyTrend.periods.length >= 2 && (
+        <button
+          type="button"
+          onClick={() => onChange('quarterly')}
+          className={`rounded-lg px-2.5 py-0.5 transition-all ${
+            activeFreq === 'quarterly' ? 'bg-white text-cyan-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          {lang === 'th' ? 'รายไตรมาส' : 'Quarterly'}
+        </button>
+      )}
+      {data.monthlyTrend && data.monthlyTrend.periods.length >= 2 && (
+        <button
+          type="button"
+          onClick={() => onChange('monthly')}
+          className={`rounded-lg px-2.5 py-0.5 transition-all ${
+            activeFreq === 'monthly' ? 'bg-white text-cyan-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          {lang === 'th' ? 'รายเดือน' : 'Monthly'}
         </button>
       )}
     </div>
@@ -399,6 +493,7 @@ export const TourismPortOfEntryCard: React.FC<TourismPortOfEntryCardProps> = ({
               type="button"
               onClick={() => {
                 setModalMode(mode);
+                setModalFreq(freq);
                 setExpanded(true);
               }}
               className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-900"
@@ -410,7 +505,18 @@ export const TourismPortOfEntryCard: React.FC<TourismPortOfEntryCardProps> = ({
           </div>
         </div>
 
-        <div className="mt-3.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
+        {mode === 'trend' && hasTrend && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            {renderFreqToggle(freq, setFreq)}
+            <span className="text-[11px] font-medium text-slate-500">
+              {lang === 'th'
+                ? 'คลิกที่ชื่อสนามบินในคำอธิบายกราฟเพื่อซ่อนหรือแยกดูเฉพาะแห่ง'
+                : 'Tip: Click any legend item to hide or isolate airports'}
+            </span>
+          </div>
+        )}
+
+        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
           <div className="rounded-xl bg-cyan-50/70 px-3 py-2">
             <div className="text-[11px] font-medium text-cyan-800">
               {lang === 'th' ? `รวม 6 สนามบิน AOT (${data.latestPeriod})` : `Total AOT 6 Airports (${data.latestPeriod})`}
@@ -452,7 +558,7 @@ export const TourismPortOfEntryCard: React.FC<TourismPortOfEntryCardProps> = ({
             Local ETL · {lang === 'th' ? 'บมจ. ท่าอากาศยานไทย (AOT)' : 'Airports of Thailand (AOT)'}
           </span>
           <span className="font-medium text-slate-600">
-            {t.latestPrefix} {data.latestPeriod}
+            {t.latestPrefix} {mode === 'trend' ? trendRange : data.latestPeriod}
           </span>
         </div>
       </article>
@@ -463,15 +569,17 @@ export const TourismPortOfEntryCard: React.FC<TourismPortOfEntryCardProps> = ({
         subtitle={subtitle}
         onClose={() => setExpanded(false)}
         onOpenMethodology={onOpenDetail}
-        onDownloadPng={() => downloadChartPng(modalChartRef.current, `Thailand AOT Airports ${modalMode}`)}
+        onDownloadPng={() =>
+          downloadChartPng(modalChartRef.current, `Thailand AOT Airports ${modalMode} ${modalFreq}`)
+        }
         onDownloadCsv={() => {
-          if (modalMode === 'trend' && data.annualTrend) {
-            const at = data.annualTrend;
+          const ts = modalMode === 'trend' ? getTrendSeries(data, modalFreq) : null;
+          if (ts) {
             const codes = data.airports.map((a) => a.code);
             downloadCsv(
-              ['Fiscal Year', 'Total AOT 6 Airports', ...codes],
-              at.periods.map((per, idx) => [per, at.total[idx] ?? null, ...codes.map((c) => at.byAirport[c]?.[idx] ?? null)]),
-              `Thailand AOT International Airport Traffic Trend`
+              ['Period', 'Total AOT 6 Airports', ...codes],
+              ts.periods.map((per, idx) => [per, ts.total[idx] ?? null, ...codes.map((c) => ts.byAirport[c]?.[idx] ?? null)]),
+              `Thailand AOT International Airport Traffic ${modalFreq} Trend`
             );
             return;
           }
@@ -485,6 +593,7 @@ export const TourismPortOfEntryCard: React.FC<TourismPortOfEntryCardProps> = ({
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           {renderToggle(modalMode, setModalMode)}
+          {modalMode === 'trend' && hasTrend && renderFreqToggle(modalFreq, setModalFreq)}
         </div>
         <div ref={modalElRef} className="mt-3 h-[46vh] min-h-[340px] w-full sm:h-[54vh]" />
       </ChartModalShell>
