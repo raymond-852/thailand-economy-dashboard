@@ -62,7 +62,7 @@ const EQUITY_BASKET_NOTE =
   'Equal-weighted monthly adjusted-close index of leading Stock Exchange of Thailand (.BK) bellwethers, normalized to 100 in Jan 2019 (pre-COVID baseline). Market prices are forward-looking and reflect investor expectations plus macro/valuation sentiment.';
 
 const BOT_LFS_WAGE_NOTE =
-  'Official BOT / NSO Labour Force Survey quarterly average monthly wage excludes overtime, bonuses, and non-cash benefits. BOT’s Open API LFS wage series currently extends through 2024-Q4, while BOT’s Labour Cost Index (including OT & bonuses) updates through 2026-Q2.';
+  'Official BOT / NSO Labour Force Survey quarterly average monthly wage excludes overtime, bonuses, and non-cash benefits. Historical 2015-Q1–2024-Q4 series come from BOT Open API (RLLFSWAGEQ*), extended through 2026-Q3 using NSO Thailand’s official Labour Force Survey catalog (LFS_02_20545_18 via data/local_drop/nso_lfs_wage_industry.csv). NSO omitted Whole Kingdom per-industry aggregates for 2025-Q1–2026-Q2 before resuming in 2026-Q3 (omitted cleanly with zero interpolation).';
 
 const BOT_LCI_NOTE =
   'Bank of Thailand quarterly Labour Cost Index (including overtime, bonuses, and other wage payments) compiled from enterprise payroll surveys, updated through 2026-Q2.';

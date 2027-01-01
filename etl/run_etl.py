@@ -43,6 +43,7 @@ from etl.fetchers import (
     fetch_thailand_population_pyramid,
     fetch_us_treasury_yields,
     fetch_worldbank_series,
+    load_nso_lfs_industry_wages,
     fetch_yahoo_basket,
     fetch_yahoo_dual_rebased,
     fetch_yahoo_single,
@@ -1000,6 +1001,28 @@ def main() -> int:
         ind_priv_by_key = {m["key"]: wage_raw.get(m["private_code"], []) for m in BOT_WAGE_INDUSTRY_MAP}
         occ_by_key = {m["key"]: wage_raw.get(m["code"], []) for m in BOT_WAGE_OCCUPATION_MAP}
         edu_by_key = {m["key"]: wage_raw.get(m["code"], []) for m in BOT_WAGE_EDUCATION_MAP}
+
+        # Splice official NSO Thailand LFS 2025-Q1+ Whole Kingdom wages (data/local_drop/nso_lfs_wage_industry.csv)
+        # onto BOT's 2015-Q1..2024-Q4 history without altering historical BOT prints or interpolating missing quarters.
+        nso_ind_extra = load_nso_lfs_industry_wages(LOCAL_DROP_DIR)
+        if nso_ind_extra:
+            spliced_keys = 0
+            for key, extra_pts in nso_ind_extra.items():
+                existing = ind_all_by_key.get(key, [])
+                if not existing:
+                    continue
+                max_bot_date = existing[-1]["date"]
+                merged = {p["date"]: float(p["value"]) for p in existing}
+                added = 0
+                for pt in extra_pts:
+                    if pt["date"] > max_bot_date:
+                        merged[pt["date"]] = float(pt["value"])
+                        added += 1
+                if added:
+                    ind_all_by_key[key] = [{"date": d, "value": merged[d]} for d in sorted(merged.keys())]
+                    spliced_keys += 1
+            if spliced_keys:
+                print(f"  [NSO]  Spliced official 2025-2026 NSO LFS wages across {spliced_keys} industry series (local_drop).")
 
         # 5b-1. Core Card 1: Real vs. Nominal Labour Cost Index (All Industries, 2019-Q1 = 100)
         total_lci_pts = lci_by_key.get("total", [])

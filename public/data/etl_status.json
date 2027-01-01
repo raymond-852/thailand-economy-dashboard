@@ -1,292 +1,94 @@
 {
-  "generatedAt": "2027-01-01T03:34:22Z",
+  "generatedAt": "2027-01-01T04:26:29Z",
   "runMode": "local",
   "botApiEnabled": true,
   "overallStatus": "Stable",
-  "overallScore": 1.43,
+  "overallScore": 1.38,
   "seriesCount": 108,
   "newDataUpdates": [
     {
-      "id": "bot_lei_m",
-      "title": "Leading Economic Index (LEI)",
-      "previousDate": "2026-10",
-      "latestDate": "2026-11"
+      "id": "wage_avg_monthly_q",
+      "title": "Average Monthly Employee Wage (All vs. Private Sector)",
+      "industry": "wages_income",
+      "previousDate": "2024-Q4",
+      "latestDate": "2026-Q3",
+      "latestValue": 15482.08,
+      "unit": "THB/mo",
+      "latestYoy": 0.43,
+      "isRate": false,
+      "origin": "BOT Open API"
     },
     {
-      "id": "bot_spi_total_m",
-      "title": "Overall Service Production Index",
-      "previousDate": "2026-10",
-      "latestDate": "2026-11"
+      "id": "tourism_wage_q",
+      "title": "Hospitality & Food Service Average Monthly Wage",
+      "industry": "tourism",
+      "previousDate": "2024-Q4",
+      "latestDate": "2026-Q3",
+      "latestValue": 11602.15,
+      "unit": "THB/mo",
+      "latestYoy": null,
+      "isRate": false,
+      "origin": "BOT Open API"
     },
     {
-      "id": "bot_set_index_m",
-      "title": "SET Composite Index",
-      "previousDate": "2026-10",
-      "latestDate": "2026-11"
+      "id": "retail_wage_q",
+      "title": "Wholesale & Retail Trade Average Monthly Wage",
+      "industry": "retail",
+      "previousDate": "2024-Q4",
+      "latestDate": "2026-Q3",
+      "latestValue": 12901.01,
+      "unit": "THB/mo",
+      "latestYoy": null,
+      "isRate": false,
+      "origin": "BOT Open API"
     },
     {
-      "id": "bot_tourist_arrivals_m",
-      "title": "Foreign Tourist Arrivals (Monthly)",
-      "previousDate": "2026-10",
-      "latestDate": "2026-11"
+      "id": "fb_wage_q",
+      "title": "Food Service & Hospitality Average Monthly Wage",
+      "industry": "food_beverage",
+      "previousDate": "2024-Q4",
+      "latestDate": "2026-Q3",
+      "latestValue": 11602.15,
+      "unit": "THB/mo",
+      "latestYoy": null,
+      "isRate": false,
+      "origin": "BOT Open API"
     },
     {
-      "id": "bot_hotel_occupancy_m",
-      "title": "Nationwide Hotel Occupancy Rate",
-      "previousDate": "2026-10",
-      "latestDate": "2026-11"
+      "id": "mfg_wage_q",
+      "title": "Manufacturing Average Monthly Wage",
+      "industry": "manufacturing",
+      "previousDate": "2024-Q4",
+      "latestDate": "2026-Q3",
+      "latestValue": 13774.16,
+      "unit": "THB/mo",
+      "latestYoy": null,
+      "isRate": false,
+      "origin": "BOT Open API"
     },
     {
-      "id": "bot_travel_receipts_q",
-      "title": "International Travel & Tourism Receipts",
-      "previousDate": "2026-Q2",
-      "latestDate": "2026-Q3"
+      "id": "re_wage_q",
+      "title": "Real Estate & Construction Average Monthly Wage",
+      "industry": "real_estate",
+      "previousDate": "2024-Q4",
+      "latestDate": "2026-Q3",
+      "latestValue": 16656.44,
+      "unit": "THB/mo",
+      "latestYoy": null,
+      "isRate": false,
+      "origin": "BOT Open API"
     },
     {
-      "id": "bot_transport_receipts_q",
-      "title": "International Transport Services Receipts",
-      "previousDate": "2026-Q2",
-      "latestDate": "2026-Q3"
-    },
-    {
-      "id": "bot_passenger_transport_m",
-      "title": "Passenger Transportation Sales Index (SA)",
-      "previousDate": "2026-10",
-      "latestDate": "2026-11"
-    },
-    {
-      "id": "bot_pci_m",
-      "title": "Private Consumption Index (Seasonally Adjusted)",
-      "previousDate": "2026-10",
-      "latestDate": "2026-11"
-    },
-    {
-      "id": "bot_retail_sales_m",
-      "title": "Retail Sales Index (Monthly)",
-      "previousDate": "2026-09",
-      "latestDate": "2026-10"
-    },
-    {
-      "id": "bot_spi_retail_m",
-      "title": "Service Production Index — Wholesale & Retail Trade",
-      "previousDate": "2026-10",
-      "latestDate": "2026-11"
-    },
-    {
-      "id": "bot_restaurant_sales_m",
-      "title": "Hotel & Restaurant Sales Receipts Index (SA)",
-      "previousDate": "2026-10",
-      "latestDate": "2026-11"
-    },
-    {
-      "id": "bot_spi_food_service_m",
-      "title": "Service Production Index — Food & Accommodation",
-      "previousDate": "2026-10",
-      "latestDate": "2026-11"
-    },
-    {
-      "id": "bot_food_retail_m",
-      "title": "Specialized Food Stores Retail Sales Index",
-      "previousDate": "2026-09",
-      "latestDate": "2026-10"
-    },
-    {
-      "id": "bot_beverage_retail_m",
-      "title": "Specialized Beverage Stores Retail Sales Index",
-      "previousDate": "2026-09",
-      "latestDate": "2026-10"
-    },
-    {
-      "id": "bot_exports_m",
-      "title": "Merchandise Exports (FOB, Monthly)",
-      "previousDate": "2026-10",
-      "latestDate": "2026-11"
-    },
-    {
-      "id": "bot_imports_m",
-      "title": "Merchandise Imports (FOB, Monthly)",
-      "previousDate": "2026-10",
-      "latestDate": "2026-11"
-    },
-    {
-      "id": "bot_trade_balance_m",
-      "title": "Merchandise Trade Balance (Monthly)",
-      "previousDate": "2026-10",
-      "latestDate": "2026-11"
-    },
-    {
-      "id": "bot_pii_m",
-      "title": "Private Investment Index (Seasonally Adjusted)",
-      "previousDate": "2026-10",
-      "latestDate": "2026-11"
-    },
-    {
-      "id": "bot_machinery_inv_m",
-      "title": "Machinery & Equipment Investment Index (SA)",
-      "previousDate": "2026-10",
-      "latestDate": "2026-11"
-    },
-    {
-      "id": "bot_construction_inv_m",
-      "title": "Private Construction Investment Index (SA)",
-      "previousDate": "2026-10",
-      "latestDate": "2026-11"
-    },
-    {
-      "id": "bot_spi_realestate_m",
-      "title": "Service Production Index — Real Estate Activities",
-      "previousDate": "2026-10",
-      "latestDate": "2026-11"
-    },
-    {
-      "id": "bot_spi_construction_m",
-      "title": "Service Production Index — Construction",
-      "previousDate": "2026-10",
-      "latestDate": "2026-11"
-    },
-    {
-      "id": "bot_npl_ratio_q",
-      "title": "Commercial Banks NPL Ratio",
-      "previousDate": "2026-Q2",
-      "latestDate": "2026-Q3"
-    },
-    {
-      "id": "bot_spi_finance_m",
-      "title": "Service Production Index — Financial & Insurance",
-      "previousDate": "2026-10",
-      "latestDate": "2026-11"
-    },
-    {
-      "id": "bot_hh_debt_gdp_q",
-      "title": "Household Debt to GDP Ratio",
-      "previousDate": "2026-Q2",
-      "latestDate": "2026-Q3"
-    },
-    {
-      "id": "bot_hh_debt_income_q",
-      "title": "Household Debt to Disposable Income",
-      "previousDate": "2026-Q2",
-      "latestDate": "2026-Q3"
-    },
-    {
-      "id": "bot_unemp_rate_m",
-      "title": "Unemployment Rate Nationwide",
-      "previousDate": "2026-10",
-      "latestDate": "2026-11"
-    },
-    {
-      "id": "bot_pop_15plus_m",
-      "title": "Population Aged 15+ Nationwide",
-      "previousDate": "2026-10",
-      "latestDate": "2026-11"
-    },
-    {
-      "id": "bot_labor_force_m",
-      "title": "Total Labour Force Nationwide",
-      "previousDate": "2026-10",
-      "latestDate": "2026-11"
-    },
-    {
-      "id": "bot_employment_m",
-      "title": "Total Employment Nationwide",
-      "previousDate": "2026-10",
-      "latestDate": "2026-11"
-    },
-    {
-      "id": "bot_unemployed_total_m",
-      "title": "Total Unemployed Persons Nationwide",
-      "previousDate": "2026-10",
-      "latestDate": "2026-11"
-    },
-    {
-      "id": "bot_new_entry_unemp_m",
-      "title": "New-Entry (Graduate / Youth) Unemployed",
-      "previousDate": "2026-10",
-      "latestDate": "2026-11"
-    },
-    {
-      "id": "bot_lfpr_m",
-      "title": "Labour Force Participation Rate",
-      "previousDate": "2026-10",
-      "latestDate": "2026-11"
-    },
-    {
-      "id": "bot_aging_share_m",
-      "title": "Aging / Out-of-Workforce Share",
-      "previousDate": "2026-10",
-      "latestDate": "2026-11"
-    },
-    {
-      "id": "bot_non_agri_share_m",
-      "title": "Non-Agriculture Employment Share",
-      "previousDate": "2026-10",
-      "latestDate": "2026-11"
-    },
-    {
-      "id": "global_bitcoin_m",
-      "title": "Bitcoin (BTC/USD)",
-      "previousDate": "2026-12",
-      "latestDate": "2027-01"
-    },
-    {
-      "id": "pop_age_65up_a",
-      "title": "Seniors Population Share (Age 65+)",
-      "previousDate": "2023",
-      "latestDate": "2025"
-    },
-    {
-      "id": "pop_female_mortality_a",
-      "title": "Female Adult Mortality Rate (Age 15–60)",
-      "previousDate": "2022",
-      "latestDate": "2024"
-    },
-    {
-      "id": "pop_female_life_exp_a",
-      "title": "Female Life Expectancy at Birth",
-      "previousDate": "2022",
-      "latestDate": "2024"
-    },
-    {
-      "id": "wage_real_nominal_lci_q",
-      "title": "Real vs. Nominal Labour Cost Index (All Industries)",
-      "previousDate": "2026-Q2",
-      "latestDate": "2026-Q3"
-    },
-    {
-      "id": "tourism_lci_q",
-      "title": "Hospitality & Food Service Labour Cost Index",
-      "previousDate": "2026-Q2",
-      "latestDate": "2026-Q3"
-    },
-    {
-      "id": "retail_lci_q",
-      "title": "Wholesale & Retail Trade Labour Cost Index",
-      "previousDate": "2026-Q2",
-      "latestDate": "2026-Q3"
-    },
-    {
-      "id": "fb_lci_q",
-      "title": "Food Service & Hospitality Labour Cost Index",
-      "previousDate": "2026-Q2",
-      "latestDate": "2026-Q3"
-    },
-    {
-      "id": "mfg_lci_q",
-      "title": "Manufacturing Labour Cost Index",
-      "previousDate": "2026-Q2",
-      "latestDate": "2026-Q3"
-    },
-    {
-      "id": "re_lci_q",
-      "title": "Construction & Real Estate Labour Cost Index",
-      "previousDate": "2026-Q2",
-      "latestDate": "2026-Q3"
-    },
-    {
-      "id": "fin_lci_q",
-      "title": "Financial & Insurance Labour Cost Index",
-      "previousDate": "2026-Q2",
-      "latestDate": "2026-Q3"
+      "id": "fin_wage_q",
+      "title": "Financial & Insurance Average Monthly Wage",
+      "industry": "finance",
+      "previousDate": "2024-Q4",
+      "latestDate": "2026-Q3",
+      "latestValue": 24802.69,
+      "unit": "THB/mo",
+      "latestYoy": null,
+      "isRate": false,
+      "origin": "BOT Open API"
     }
   ],
   "failedSources": [

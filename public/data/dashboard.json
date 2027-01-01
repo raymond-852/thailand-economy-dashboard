@@ -1,12 +1,12 @@
 {
   "meta": {
     "title": "Thailand Economy & Industry Business Prospects",
-    "generatedAt": "2027-01-01T03:34:22Z",
+    "generatedAt": "2027-01-01T04:26:29Z",
     "runMode": "local",
     "botApiEnabled": true,
     "totalSeries": 108,
     "totalIndustries": 11,
-    "overallScore": 1.43,
+    "overallScore": 1.38,
     "overallStatus": "Stable",
     "statusCounts": {
       "expanding": 4,
@@ -15,566 +15,86 @@
     },
     "newDataUpdates": [
       {
-        "id": "bot_lei_m",
-        "title": "Leading Economic Index (LEI)",
-        "industry": "macro",
-        "previousDate": "2026-10",
-        "latestDate": "2026-11",
-        "latestValue": 167.2,
-        "unit": "Index",
-        "latestYoy": 1.04,
-        "isRate": false,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_spi_total_m",
-        "title": "Overall Service Production Index",
-        "industry": "macro",
-        "previousDate": "2026-10",
-        "latestDate": "2026-11",
-        "latestValue": 121.67,
-        "unit": "Index (2022=100)",
-        "latestYoy": -1.86,
-        "isRate": false,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_set_index_m",
-        "title": "SET Composite Index",
-        "industry": "macro",
-        "previousDate": "2026-10",
-        "latestDate": "2026-11",
-        "latestValue": 1467.69,
-        "unit": "Points",
-        "latestYoy": 16.79,
-        "isRate": false,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_tourist_arrivals_m",
-        "title": "Foreign Tourist Arrivals (Monthly)",
-        "industry": "tourism",
-        "previousDate": "2026-10",
-        "latestDate": "2026-11",
-        "latestValue": 2814.1,
-        "unit": "Thousands",
-        "latestYoy": -3.46,
-        "isRate": false,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_hotel_occupancy_m",
-        "title": "Nationwide Hotel Occupancy Rate",
-        "industry": "tourism",
-        "previousDate": "2026-10",
-        "latestDate": "2026-11",
-        "latestValue": 73.92,
-        "unit": "%",
-        "latestYoy": 2.06,
-        "isRate": true,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_travel_receipts_q",
-        "title": "International Travel & Tourism Receipts",
-        "industry": "tourism",
-        "previousDate": "2026-Q2",
-        "latestDate": "2026-Q3",
-        "latestValue": 358.57,
-        "unit": "THB Bn",
-        "latestYoy": 11.69,
-        "isRate": false,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_transport_receipts_q",
-        "title": "International Transport Services Receipts",
-        "industry": "tourism",
-        "previousDate": "2026-Q2",
-        "latestDate": "2026-Q3",
-        "latestValue": 76.67,
-        "unit": "THB Bn",
-        "latestYoy": 15.18,
-        "isRate": false,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_passenger_transport_m",
-        "title": "Passenger Transportation Sales Index (SA)",
-        "industry": "tourism",
-        "previousDate": "2026-10",
-        "latestDate": "2026-11",
-        "latestValue": 147.25,
-        "unit": "Index (2010=100)",
-        "latestYoy": 11.7,
-        "isRate": false,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_pci_m",
-        "title": "Private Consumption Index (Seasonally Adjusted)",
-        "industry": "retail",
-        "previousDate": "2026-10",
-        "latestDate": "2026-11",
-        "latestValue": 167.22,
-        "unit": "Index (2010=100)",
-        "latestYoy": 3.69,
-        "isRate": false,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_retail_sales_m",
-        "title": "Retail Sales Index (Monthly)",
-        "industry": "retail",
-        "previousDate": "2026-09",
-        "latestDate": "2026-10",
-        "latestValue": 141.97,
-        "unit": "Index",
-        "latestYoy": -46.5,
-        "isRate": false,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_spi_retail_m",
-        "title": "Service Production Index — Wholesale & Retail Trade",
-        "industry": "retail",
-        "previousDate": "2026-10",
-        "latestDate": "2026-11",
-        "latestValue": 123.91,
-        "unit": "Index (2022=100)",
-        "latestYoy": -14.56,
-        "isRate": false,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_restaurant_sales_m",
-        "title": "Hotel & Restaurant Sales Receipts Index (SA)",
-        "industry": "food_beverage",
-        "previousDate": "2026-10",
-        "latestDate": "2026-11",
-        "latestValue": 291.09,
-        "unit": "Index (2010=100)",
-        "latestYoy": 5.11,
-        "isRate": false,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_spi_food_service_m",
-        "title": "Service Production Index — Food & Accommodation",
-        "industry": "food_beverage",
-        "previousDate": "2026-10",
-        "latestDate": "2026-11",
-        "latestValue": 171.93,
-        "unit": "Index (2022=100)",
-        "latestYoy": 5.2,
-        "isRate": false,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_food_retail_m",
-        "title": "Specialized Food Stores Retail Sales Index",
-        "industry": "food_beverage",
-        "previousDate": "2026-09",
-        "latestDate": "2026-10",
-        "latestValue": 188.85,
-        "unit": "Index",
-        "latestYoy": -0.82,
-        "isRate": false,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_beverage_retail_m",
-        "title": "Specialized Beverage Stores Retail Sales Index",
-        "industry": "food_beverage",
-        "previousDate": "2026-09",
-        "latestDate": "2026-10",
-        "latestValue": 137.84,
-        "unit": "Index",
-        "latestYoy": 1.76,
-        "isRate": false,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_exports_m",
-        "title": "Merchandise Exports (FOB, Monthly)",
-        "industry": "manufacturing",
-        "previousDate": "2026-10",
-        "latestDate": "2026-11",
-        "latestValue": 34954.07,
-        "unit": "USD Mn",
-        "latestYoy": 30.43,
-        "isRate": false,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_imports_m",
-        "title": "Merchandise Imports (FOB, Monthly)",
-        "industry": "manufacturing",
-        "previousDate": "2026-10",
-        "latestDate": "2026-11",
-        "latestValue": 41566.73,
-        "unit": "USD Mn",
-        "latestYoy": 67.61,
-        "isRate": false,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_trade_balance_m",
-        "title": "Merchandise Trade Balance (Monthly)",
-        "industry": "manufacturing",
-        "previousDate": "2026-10",
-        "latestDate": "2026-11",
-        "latestValue": -6612.66,
-        "unit": "USD Mn",
-        "latestYoy": -430.75,
-        "isRate": false,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_pii_m",
-        "title": "Private Investment Index (Seasonally Adjusted)",
-        "industry": "manufacturing",
-        "previousDate": "2026-10",
-        "latestDate": "2026-11",
-        "latestValue": 163.9,
-        "unit": "Index",
-        "latestYoy": 50.78,
-        "isRate": false,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_machinery_inv_m",
-        "title": "Machinery & Equipment Investment Index (SA)",
-        "industry": "manufacturing",
-        "previousDate": "2026-10",
-        "latestDate": "2026-11",
-        "latestValue": 234.9,
-        "unit": "Index",
-        "latestYoy": 88.52,
-        "isRate": false,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_construction_inv_m",
-        "title": "Private Construction Investment Index (SA)",
-        "industry": "real_estate",
-        "previousDate": "2026-10",
-        "latestDate": "2026-11",
-        "latestValue": 96.8,
-        "unit": "Index",
-        "latestYoy": -3.39,
-        "isRate": false,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_spi_realestate_m",
-        "title": "Service Production Index — Real Estate Activities",
-        "industry": "real_estate",
-        "previousDate": "2026-10",
-        "latestDate": "2026-11",
-        "latestValue": 110.93,
-        "unit": "Index (2022=100)",
-        "latestYoy": -0.46,
-        "isRate": false,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_spi_construction_m",
-        "title": "Service Production Index — Construction",
-        "industry": "real_estate",
-        "previousDate": "2026-10",
-        "latestDate": "2026-11",
-        "latestValue": 72.33,
-        "unit": "Index (2022=100)",
-        "latestYoy": -21.48,
-        "isRate": false,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_npl_ratio_q",
-        "title": "Commercial Banks NPL Ratio",
-        "industry": "finance",
-        "previousDate": "2026-Q2",
-        "latestDate": "2026-Q3",
-        "latestValue": 2.9,
-        "unit": "%",
-        "latestYoy": -0.1,
-        "isRate": true,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_spi_finance_m",
-        "title": "Service Production Index — Financial & Insurance",
-        "industry": "finance",
-        "previousDate": "2026-10",
-        "latestDate": "2026-11",
-        "latestValue": 98.73,
-        "unit": "Index (2022=100)",
-        "latestYoy": 3.86,
-        "isRate": false,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_hh_debt_gdp_q",
-        "title": "Household Debt to GDP Ratio",
-        "industry": "personal_debt",
-        "previousDate": "2026-Q2",
-        "latestDate": "2026-Q3",
-        "latestValue": 84.1,
-        "unit": "%",
-        "latestYoy": -2.4,
-        "isRate": true,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_hh_debt_income_q",
-        "title": "Household Debt to Disposable Income",
-        "industry": "personal_debt",
-        "previousDate": "2026-Q2",
-        "latestDate": "2026-Q3",
-        "latestValue": 148.3,
-        "unit": "%",
-        "latestYoy": 1.1,
-        "isRate": true,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_unemp_rate_m",
-        "title": "Unemployment Rate Nationwide",
-        "industry": "population_labor",
-        "previousDate": "2026-10",
-        "latestDate": "2026-11",
-        "latestValue": 0.82,
-        "unit": "%",
-        "latestYoy": 0.14,
-        "isRate": true,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_pop_15plus_m",
-        "title": "Population Aged 15+ Nationwide",
-        "industry": "population_labor",
-        "previousDate": "2026-10",
-        "latestDate": "2026-11",
-        "latestValue": 59.81,
-        "unit": "Millions",
-        "latestYoy": 0.44,
-        "isRate": false,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_labor_force_m",
-        "title": "Total Labour Force Nationwide",
-        "industry": "population_labor",
-        "previousDate": "2026-10",
-        "latestDate": "2026-11",
-        "latestValue": 42.91,
-        "unit": "Millions",
-        "latestYoy": 6.87,
-        "isRate": false,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_employment_m",
-        "title": "Total Employment Nationwide",
-        "industry": "population_labor",
-        "previousDate": "2026-10",
-        "latestDate": "2026-11",
-        "latestValue": 42.54,
-        "unit": "Millions",
-        "latestYoy": 6.77,
-        "isRate": false,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_unemployed_total_m",
-        "title": "Total Unemployed Persons Nationwide",
-        "industry": "population_labor",
-        "previousDate": "2026-10",
-        "latestDate": "2026-11",
-        "latestValue": 352.72,
-        "unit": "Thousands",
-        "latestYoy": 29.33,
-        "isRate": false,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_new_entry_unemp_m",
-        "title": "New-Entry (Graduate / Youth) Unemployed",
-        "industry": "population_labor",
-        "previousDate": "2026-10",
-        "latestDate": "2026-11",
-        "latestValue": 176.11,
-        "unit": "Thousands",
-        "latestYoy": 48.85,
-        "isRate": false,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_lfpr_m",
-        "title": "Labour Force Participation Rate",
-        "industry": "population_labor",
-        "previousDate": "2026-10",
-        "latestDate": "2026-11",
-        "latestValue": 71.74,
-        "unit": "%",
-        "latestYoy": 4.32,
-        "isRate": true,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_aging_share_m",
-        "title": "Aging / Out-of-Workforce Share",
-        "industry": "population_labor",
-        "previousDate": "2026-10",
-        "latestDate": "2026-11",
-        "latestValue": 11.87,
-        "unit": "%",
-        "latestYoy": -0.72,
-        "isRate": true,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "bot_non_agri_share_m",
-        "title": "Non-Agriculture Employment Share",
-        "industry": "population_labor",
-        "previousDate": "2026-10",
-        "latestDate": "2026-11",
-        "latestValue": 69.77,
-        "unit": "%",
-        "latestYoy": -0.82,
-        "isRate": true,
-        "origin": "BOT Open API"
-      },
-      {
-        "id": "global_bitcoin_m",
-        "title": "Bitcoin (BTC/USD)",
-        "industry": "global",
-        "previousDate": "2026-12",
-        "latestDate": "2027-01",
-        "latestValue": 49214.7,
-        "unit": "USD",
-        "latestYoy": -37.4,
-        "isRate": false,
-        "origin": "Cloud API"
-      },
-      {
-        "id": "pop_age_65up_a",
-        "title": "Seniors Population Share (Age 65+)",
-        "industry": "population_labor",
-        "previousDate": "2023",
-        "latestDate": "2025",
-        "latestValue": 16.02,
-        "unit": "%",
-        "latestYoy": 0.65,
-        "isRate": true,
-        "origin": "Cloud API"
-      },
-      {
-        "id": "pop_female_mortality_a",
-        "title": "Female Adult Mortality Rate (Age 15–60)",
-        "industry": "population_labor",
-        "previousDate": "2022",
-        "latestDate": "2024",
-        "latestValue": 89.94,
-        "unit": "per 1,000",
-        "latestYoy": -7.27,
-        "isRate": false,
-        "origin": "Cloud API"
-      },
-      {
-        "id": "pop_female_life_exp_a",
-        "title": "Female Life Expectancy at Birth",
-        "industry": "population_labor",
-        "previousDate": "2022",
-        "latestDate": "2024",
-        "latestValue": 80.98,
-        "unit": "Years",
-        "latestYoy": 0.12,
-        "isRate": true,
-        "origin": "Cloud API"
-      },
-      {
-        "id": "wage_real_nominal_lci_q",
-        "title": "Real vs. Nominal Labour Cost Index (All Industries)",
+        "id": "wage_avg_monthly_q",
+        "title": "Average Monthly Employee Wage (All vs. Private Sector)",
         "industry": "wages_income",
-        "previousDate": "2026-Q2",
+        "previousDate": "2024-Q4",
         "latestDate": "2026-Q3",
-        "latestValue": 86.85,
-        "unit": "Index (2019=100)",
-        "latestYoy": -2.48,
+        "latestValue": 15482.08,
+        "unit": "THB/mo",
+        "latestYoy": 0.43,
         "isRate": false,
         "origin": "BOT Open API"
       },
       {
-        "id": "tourism_lci_q",
-        "title": "Hospitality & Food Service Labour Cost Index",
+        "id": "tourism_wage_q",
+        "title": "Hospitality & Food Service Average Monthly Wage",
         "industry": "tourism",
-        "previousDate": "2026-Q2",
+        "previousDate": "2024-Q4",
         "latestDate": "2026-Q3",
-        "latestValue": 125.09,
-        "unit": "Index",
-        "latestYoy": 2.62,
+        "latestValue": 11602.15,
+        "unit": "THB/mo",
+        "latestYoy": null,
         "isRate": false,
         "origin": "BOT Open API"
       },
       {
-        "id": "retail_lci_q",
-        "title": "Wholesale & Retail Trade Labour Cost Index",
+        "id": "retail_wage_q",
+        "title": "Wholesale & Retail Trade Average Monthly Wage",
         "industry": "retail",
-        "previousDate": "2026-Q2",
+        "previousDate": "2024-Q4",
         "latestDate": "2026-Q3",
-        "latestValue": 113.51,
-        "unit": "Index",
-        "latestYoy": -2.14,
+        "latestValue": 12901.01,
+        "unit": "THB/mo",
+        "latestYoy": null,
         "isRate": false,
         "origin": "BOT Open API"
       },
       {
-        "id": "fb_lci_q",
-        "title": "Food Service & Hospitality Labour Cost Index",
+        "id": "fb_wage_q",
+        "title": "Food Service & Hospitality Average Monthly Wage",
         "industry": "food_beverage",
-        "previousDate": "2026-Q2",
+        "previousDate": "2024-Q4",
         "latestDate": "2026-Q3",
-        "latestValue": 125.09,
-        "unit": "Index",
-        "latestYoy": 2.62,
+        "latestValue": 11602.15,
+        "unit": "THB/mo",
+        "latestYoy": null,
         "isRate": false,
         "origin": "BOT Open API"
       },
       {
-        "id": "mfg_lci_q",
-        "title": "Manufacturing Labour Cost Index",
+        "id": "mfg_wage_q",
+        "title": "Manufacturing Average Monthly Wage",
         "industry": "manufacturing",
-        "previousDate": "2026-Q2",
+        "previousDate": "2024-Q4",
         "latestDate": "2026-Q3",
-        "latestValue": 113.97,
-        "unit": "Index",
-        "latestYoy": -0.68,
+        "latestValue": 13774.16,
+        "unit": "THB/mo",
+        "latestYoy": null,
         "isRate": false,
         "origin": "BOT Open API"
       },
       {
-        "id": "re_lci_q",
-        "title": "Construction & Real Estate Labour Cost Index",
+        "id": "re_wage_q",
+        "title": "Real Estate & Construction Average Monthly Wage",
         "industry": "real_estate",
-        "previousDate": "2026-Q2",
+        "previousDate": "2024-Q4",
         "latestDate": "2026-Q3",
-        "latestValue": 135.62,
-        "unit": "Index",
-        "latestYoy": 0.99,
+        "latestValue": 16656.44,
+        "unit": "THB/mo",
+        "latestYoy": null,
         "isRate": false,
         "origin": "BOT Open API"
       },
       {
-        "id": "fin_lci_q",
-        "title": "Financial & Insurance Labour Cost Index",
+        "id": "fin_wage_q",
+        "title": "Financial & Insurance Average Monthly Wage",
         "industry": "finance",
-        "previousDate": "2026-Q2",
+        "previousDate": "2024-Q4",
         "latestDate": "2026-Q3",
-        "latestValue": 85.88,
-        "unit": "Index",
-        "latestYoy": -4.62,
+        "latestValue": 24802.69,
+        "unit": "THB/mo",
+        "latestYoy": null,
         "isRate": false,
         "origin": "BOT Open API"
       }
@@ -1231,7 +751,7 @@
           "value": 96.8
         }
       ],
-      "takeaway": "Business headwinds visible; dragged down by Service Production Index — Construction (-21.5% YoY)."
+      "takeaway": "Business headwinds visible; dragged down by Service Production Index \u2014 Construction (-21.5% YoY)."
     },
     {
       "industryId": "finance",
@@ -1405,7 +925,7 @@
       "seriesCount": 22,
       "primaryKpi": {
         "seriesId": "bot_bsi_emp_3m_m",
-        "label": "BSI — Next 3 Months Employment Outlook",
+        "label": "BSI \u2014 Next 3 Months Employment Outlook",
         "value": 53.12,
         "unit": "Index (50=Neutral)",
         "date": "2026-11",
@@ -1481,7 +1001,7 @@
       "accent": "#16a34a",
       "description": "Dual-lens tracking of Thai household purchasing power vs. corporate labour costs across industries, occupations, education levels, and regions.",
       "status": "Stable",
-      "prospectScore": -1.01,
+      "prospectScore": -1.59,
       "seriesCount": 3,
       "primaryKpi": {
         "seriesId": "wage_real_nominal_lci_q",
@@ -1551,7 +1071,7 @@
           "value": 86.85
         }
       ],
-      "takeaway": "Mixed outlook: strength in Average Monthly Employee Wage (All vs. Private Sector) (+2.3% YoY), offset by softness in Average Monthly Household Income (NSO SES) (-2.5% YoY)."
+      "takeaway": "Mixed outlook: strength in Average Monthly Employee Wage (All vs. Private Sector) (+0.4% YoY), offset by softness in Average Monthly Household Income (NSO SES) (-2.5% YoY)."
     }
   ],
   "series": [
@@ -6073,7 +5593,7 @@
       "latestYoy": -4.78,
       "latestPop": 5.18,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -6939,7 +6459,7 @@
     {
       "id": "bot_bsi_orders_m",
       "industry": "macro",
-      "title": "BSI — Total Order Book Sentiment",
+      "title": "BSI \u2014 Total Order Book Sentiment",
       "subtitle": "BOT corporate order book diffusion index (leading demand pulse)",
       "unit": "Index (50=Neutral)",
       "frequency": "monthly",
@@ -6954,7 +6474,7 @@
       "latestYoy": -4.45,
       "latestPop": 3.53,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -7835,7 +7355,7 @@
       "latestYoy": 1.04,
       "latestPop": 1.13,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -8716,7 +8236,7 @@
       "latestYoy": -1.86,
       "latestPop": 1.36,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -9525,7 +9045,7 @@
       "latestYoy": 16.79,
       "latestPop": 3.76,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -10406,7 +9926,7 @@
       "latestYoy": -3.46,
       "latestPop": 24.24,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -11287,7 +10807,7 @@
       "latestYoy": 2.06,
       "latestPop": 4.64,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -12168,7 +11688,7 @@
       "latestYoy": 11.69,
       "latestPop": 6.28,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -12473,7 +11993,7 @@
       "latestYoy": 15.18,
       "latestPop": 8.7,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -12778,7 +12298,7 @@
       "latestYoy": 11.7,
       "latestPop": 2.96,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -13659,7 +13179,7 @@
       "latestYoy": 3.69,
       "latestPop": 1.72,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -14540,7 +14060,7 @@
       "latestYoy": -46.5,
       "latestPop": -5.46,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -15400,7 +14920,7 @@
     {
       "id": "bot_spi_retail_m",
       "industry": "retail",
-      "title": "Service Production Index — Wholesale & Retail Trade",
+      "title": "Service Production Index \u2014 Wholesale & Retail Trade",
       "subtitle": "Monthly wholesale & retail trade activity (2022=100)",
       "unit": "Index (2022=100)",
       "frequency": "monthly",
@@ -15415,7 +14935,7 @@
       "latestYoy": -14.56,
       "latestPop": 4.42,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -16224,7 +15744,7 @@
       "latestYoy": 5.11,
       "latestPop": 1.35,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -17090,7 +16610,7 @@
     {
       "id": "bot_spi_food_service_m",
       "industry": "food_beverage",
-      "title": "Service Production Index — Food & Accommodation",
+      "title": "Service Production Index \u2014 Food & Accommodation",
       "subtitle": "Monthly food service & accommodation business output (2022=100)",
       "unit": "Index (2022=100)",
       "frequency": "monthly",
@@ -17105,7 +16625,7 @@
       "latestYoy": 5.2,
       "latestPop": 7.83,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -17914,7 +17434,7 @@
       "latestYoy": -0.82,
       "latestPop": 1.53,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -18789,7 +18309,7 @@
       "latestYoy": 1.76,
       "latestPop": 7.09,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -19664,7 +19184,7 @@
       "latestYoy": 30.43,
       "latestPop": -2.63,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -20545,7 +20065,7 @@
       "latestYoy": 67.61,
       "latestPop": -0.3,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -21426,7 +20946,7 @@
       "latestYoy": -430.75,
       "latestPop": -14.17,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -22307,7 +21827,7 @@
       "latestYoy": 50.78,
       "latestPop": -2.56,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -22972,7 +22492,7 @@
       "latestYoy": 88.52,
       "latestPop": -3.13,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -23637,7 +23157,7 @@
       "latestYoy": -3.39,
       "latestPop": -0.72,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -24287,7 +23807,7 @@
     {
       "id": "bot_spi_realestate_m",
       "industry": "real_estate",
-      "title": "Service Production Index — Real Estate Activities",
+      "title": "Service Production Index \u2014 Real Estate Activities",
       "subtitle": "BOT monthly real estate sector production index (2022=100)",
       "unit": "Index (2022=100)",
       "frequency": "monthly",
@@ -24302,7 +23822,7 @@
       "latestYoy": -0.46,
       "latestPop": 2.09,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -25096,7 +24616,7 @@
     {
       "id": "bot_spi_construction_m",
       "industry": "real_estate",
-      "title": "Service Production Index — Construction",
+      "title": "Service Production Index \u2014 Construction",
       "subtitle": "BOT monthly construction sector output index (2022=100)",
       "unit": "Index (2022=100)",
       "frequency": "monthly",
@@ -25111,7 +24631,7 @@
       "latestYoy": -21.48,
       "latestPop": -4.98,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -25920,7 +25440,7 @@
       "latestYoy": -0.1,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -26162,7 +25682,7 @@
     {
       "id": "bot_spi_finance_m",
       "industry": "finance",
-      "title": "Service Production Index — Financial & Insurance",
+      "title": "Service Production Index \u2014 Financial & Insurance",
       "subtitle": "BOT monthly financial & insurance sector output (2022=100)",
       "unit": "Index (2022=100)",
       "frequency": "monthly",
@@ -26177,7 +25697,7 @@
       "latestYoy": 3.86,
       "latestPop": -2.06,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -26986,7 +26506,7 @@
       "latestYoy": -2.4,
       "latestPop": -0.9,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -27243,7 +26763,7 @@
       "latestYoy": 1.1,
       "latestPop": 0.3,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -27500,7 +27020,7 @@
       "latestYoy": 3.94,
       "latestPop": 11.16,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -27577,7 +27097,7 @@
       "latestYoy": -2.35,
       "latestPop": 1.49,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -27768,7 +27288,7 @@
       "latestYoy": -0.71,
       "latestPop": -0.01,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -27959,7 +27479,7 @@
       "latestYoy": 2.87,
       "latestPop": 0.72,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -28150,7 +27670,7 @@
       "latestYoy": 0.58,
       "latestPop": -0.07,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -28341,7 +27861,7 @@
       "latestYoy": -6.58,
       "latestPop": -0.56,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -28532,7 +28052,7 @@
       "latestYoy": 40.96,
       "latestPop": 2.09,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -28708,7 +28228,7 @@
     {
       "id": "bot_bsi_emp_3m_m",
       "industry": "population_labor",
-      "title": "BSI — Next 3 Months Employment Outlook",
+      "title": "BSI \u2014 Next 3 Months Employment Outlook",
       "subtitle": "BOT forward corporate hiring diffusion index (>50 = hiring expansion)",
       "unit": "Index (50=Neutral)",
       "frequency": "monthly",
@@ -28723,7 +28243,7 @@
       "latestYoy": 6.09,
       "latestPop": 4.56,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -29589,7 +29109,7 @@
     {
       "id": "bot_bsi_emp_m",
       "industry": "population_labor",
-      "title": "BSI — Current Employment Sentiment",
+      "title": "BSI \u2014 Current Employment Sentiment",
       "subtitle": "BOT current-month corporate staffing diffusion index (>50 = improving)",
       "unit": "Index (50=Neutral)",
       "frequency": "monthly",
@@ -29604,7 +29124,7 @@
       "latestYoy": 0.53,
       "latestPop": 2.72,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -30485,7 +30005,7 @@
       "latestYoy": 0.14,
       "latestPop": -0.13,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -31220,7 +30740,7 @@
       "id": "bot_pop_15plus_m",
       "industry": "population_labor",
       "title": "Population Aged 15+ Nationwide",
-      "subtitle": "NESDC/NSO adult population base (re-benchmarked in 2022; monthly survey paused 2021–Jul 2022)",
+      "subtitle": "NESDC/NSO adult population base (re-benchmarked in 2022; monthly survey paused 2021\u2013Jul 2022)",
       "unit": "Millions",
       "frequency": "monthly",
       "sourceName": "Bank of Thailand / NSO",
@@ -31234,7 +30754,7 @@
       "latestYoy": 0.44,
       "latestPop": 0.03,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -31983,7 +31503,7 @@
       "latestYoy": 6.87,
       "latestPop": 1.42,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -32732,7 +32252,7 @@
       "latestYoy": 6.77,
       "latestPop": 1.55,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -33481,7 +33001,7 @@
       "latestYoy": 29.33,
       "latestPop": -12.19,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -34230,7 +33750,7 @@
       "latestYoy": 48.85,
       "latestPop": 17.89,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -34979,7 +34499,7 @@
       "latestYoy": 0.2,
       "latestPop": 0.28,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -35056,7 +34576,7 @@
       "latestYoy": 4.32,
       "latestPop": 0.99,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -35805,7 +35325,7 @@
       "latestYoy": -0.72,
       "latestPop": 0.08,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -36554,7 +36074,7 @@
       "latestYoy": -0.82,
       "latestPop": -3.4,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -37303,7 +36823,7 @@
       "latestYoy": 3.13,
       "latestPop": -0.6,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -38184,7 +37704,7 @@
       "latestYoy": 4.41,
       "latestPop": 0.48,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -39065,7 +38585,7 @@
       "latestYoy": -4.13,
       "latestPop": -0.58,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -39946,7 +39466,7 @@
       "latestYoy": 0.11,
       "latestPop": 0.11,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -40065,7 +39585,7 @@
       "latestYoy": 6.14,
       "latestPop": -1.08,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -41780,7 +41300,7 @@
       "latestYoy": -13.67,
       "latestPop": 0.87,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -43509,7 +43029,7 @@
       "latestYoy": 1.03,
       "latestPop": 0.28,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -45272,7 +44792,7 @@
       "latestYoy": 11.29,
       "latestPop": 0.75,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -47309,7 +46829,7 @@
       "latestYoy": 48.33,
       "latestPop": -23.27,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -47944,7 +47464,7 @@
       "latestYoy": -17.33,
       "latestPop": -7.95,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -48575,11 +48095,11 @@
       "chartType": "area",
       "isRate": false,
       "latestDate": "2027-01",
-      "latestValue": 49214.7,
-      "latestYoy": -37.4,
-      "latestPop": -1.45,
+      "latestValue": 49160.88,
+      "latestYoy": -37.47,
+      "latestPop": -1.56,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -49304,9 +48824,9 @@
         },
         {
           "date": "2027-01",
-          "value": 49214.7,
-          "yoy": -37.4,
-          "pop": -1.45
+          "value": 49160.88,
+          "yoy": -37.47,
+          "pop": -1.56
         }
       ]
     },
@@ -49328,7 +48848,7 @@
       "latestYoy": 12.54,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [
         {
           "ticker": "AOT",
@@ -50099,7 +49619,7 @@
       "latestYoy": 35.55,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [
         {
           "ticker": "CPALL",
@@ -50174,15 +49694,15 @@
         },
         {
           "date": "2017-08",
-          "value": 93.16,
+          "value": 93.17,
           "yoy": null,
-          "pop": 8.02
+          "pop": 8.04
         },
         {
           "date": "2017-09",
           "value": 96.21,
           "yoy": null,
-          "pop": 3.27
+          "pop": 3.26
         },
         {
           "date": "2017-10",
@@ -50247,7 +49767,7 @@
         {
           "date": "2018-08",
           "value": 99.34,
-          "yoy": 6.63,
+          "yoy": 6.62,
           "pop": 1.33
         },
         {
@@ -50870,7 +50390,7 @@
       "latestYoy": 0.63,
       "latestPop": 0.02,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -51169,7 +50689,7 @@
       "latestYoy": 10.31,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [
         {
           "ticker": "M",
@@ -51940,7 +51460,7 @@
       "latestYoy": 25.85,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [
         {
           "ticker": "CPF",
@@ -52711,7 +52231,7 @@
       "latestYoy": -0.75,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [
         {
           "ticker": "DELTA",
@@ -53482,7 +53002,7 @@
       "latestYoy": 1.18,
       "latestPop": 1.18,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -53787,7 +53307,7 @@
       "latestYoy": 3.63,
       "latestPop": 0.73,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -54092,7 +53612,7 @@
       "latestYoy": 6.34,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [
         {
           "ticker": "LH",
@@ -54863,7 +54383,7 @@
       "latestYoy": -0.5,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -55744,7 +55264,7 @@
       "latestYoy": 9.47,
       "latestPop": 6.94,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -56043,7 +55563,7 @@
       "latestYoy": -0.1,
       "latestPop": 0.2,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -56342,7 +55862,7 @@
       "latestYoy": 33.58,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [
         {
           "ticker": "KBANK",
@@ -57113,7 +56633,7 @@
       "latestYoy": 0.0,
       "latestPop": 0.0,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -57232,7 +56752,7 @@
       "latestYoy": 0.65,
       "latestPop": 0.65,
       "freshness": "structural",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -57396,7 +56916,7 @@
     {
       "id": "pop_age_1564_a",
       "industry": "population_labor",
-      "title": "Working-Age Population Share (Age 15–64)",
+      "title": "Working-Age Population Share (Age 15\u201364)",
       "subtitle": "Share of population in prime working & consumer years (structural decline)",
       "unit": "%",
       "frequency": "annual",
@@ -57411,7 +56931,7 @@
       "latestYoy": -0.32,
       "latestPop": -0.32,
       "freshness": "structural",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -57575,7 +57095,7 @@
     {
       "id": "pop_age_0014_a",
       "industry": "population_labor",
-      "title": "Youth Population Share (Age 0–14)",
+      "title": "Youth Population Share (Age 0\u201314)",
       "subtitle": "Future workforce & education pipeline (declining birth-rate impact)",
       "unit": "%",
       "frequency": "annual",
@@ -57590,7 +57110,7 @@
       "latestYoy": -0.34,
       "latestPop": -0.34,
       "freshness": "structural",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -57769,7 +57289,7 @@
       "latestYoy": -0.01,
       "latestPop": -0.01,
       "freshness": "structural",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -57927,7 +57447,7 @@
     {
       "id": "pop_male_mortality_a",
       "industry": "population_labor",
-      "title": "Male Adult Mortality Rate (Age 15–60)",
+      "title": "Male Adult Mortality Rate (Age 15\u201360)",
       "subtitle": "Probability of dying between ages 15 and 60 per 1,000 males",
       "unit": "per 1,000",
       "frequency": "annual",
@@ -57942,7 +57462,7 @@
       "latestYoy": -7.38,
       "latestPop": -7.38,
       "freshness": "structural",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -58100,7 +57620,7 @@
     {
       "id": "pop_female_mortality_a",
       "industry": "population_labor",
-      "title": "Female Adult Mortality Rate (Age 15–60)",
+      "title": "Female Adult Mortality Rate (Age 15\u201360)",
       "subtitle": "Probability of dying between ages 15 and 60 per 1,000 females",
       "unit": "per 1,000",
       "frequency": "annual",
@@ -58115,7 +57635,7 @@
       "latestYoy": -7.27,
       "latestPop": -7.27,
       "freshness": "structural",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -58288,7 +57808,7 @@
       "latestYoy": 0.18,
       "latestPop": 0.18,
       "freshness": "structural",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -58461,7 +57981,7 @@
       "latestYoy": 0.12,
       "latestPop": 0.12,
       "freshness": "structural",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -58634,7 +58154,7 @@
       "latestYoy": -0.51,
       "latestPop": -0.51,
       "freshness": "structural",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -58813,7 +58333,7 @@
       "latestYoy": -0.37,
       "latestPop": -0.37,
       "freshness": "structural",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -58992,7 +58512,7 @@
       "latestYoy": -2.48,
       "latestPop": -0.57,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -59586,12 +59106,12 @@
       "weight": 1.2,
       "chartType": "line",
       "isRate": false,
-      "latestDate": "2024-Q4",
-      "latestValue": 15737.61,
-      "latestYoy": 2.31,
-      "latestPop": 0.14,
-      "freshness": "stale",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "latestDate": "2026-Q3",
+      "latestValue": 15482.08,
+      "latestYoy": 0.43,
+      "latestPop": -0.21,
+      "freshness": "fresh",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -59833,6 +59353,48 @@
           "value": 15737.61,
           "yoy": 2.31,
           "pop": 0.14
+        },
+        {
+          "date": "2025-Q1",
+          "value": 15163.94,
+          "yoy": 0.74,
+          "pop": -3.65
+        },
+        {
+          "date": "2025-Q2",
+          "value": 15306.4,
+          "yoy": -0.14,
+          "pop": 0.94
+        },
+        {
+          "date": "2025-Q3",
+          "value": 15415.86,
+          "yoy": -1.9,
+          "pop": 0.72
+        },
+        {
+          "date": "2025-Q4",
+          "value": 15462.98,
+          "yoy": -1.75,
+          "pop": 0.31
+        },
+        {
+          "date": "2026-Q1",
+          "value": 15316.1,
+          "yoy": 1.0,
+          "pop": -0.95
+        },
+        {
+          "date": "2026-Q2",
+          "value": 15514.35,
+          "yoy": 1.36,
+          "pop": 1.29
+        },
+        {
+          "date": "2026-Q3",
+          "value": 15482.08,
+          "yoy": 0.43,
+          "pop": -0.21
         }
       ],
       "primaryLabel": "All Employees (Whole Kingdom)",
@@ -60106,7 +59668,7 @@
       "latestYoy": 2.62,
       "latestPop": -1.36,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -60700,12 +60262,12 @@
       "weight": 0.0,
       "chartType": "line",
       "isRate": false,
-      "latestDate": "2024-Q4",
-      "latestValue": 12721.13,
-      "latestYoy": 4.81,
-      "latestPop": 3.09,
-      "freshness": "stale",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "latestDate": "2026-Q3",
+      "latestValue": 11602.15,
+      "latestYoy": null,
+      "latestPop": -8.8,
+      "freshness": "fresh",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -60947,6 +60509,12 @@
           "value": 12721.13,
           "yoy": 4.81,
           "pop": 3.09
+        },
+        {
+          "date": "2026-Q3",
+          "value": 11602.15,
+          "yoy": null,
+          "pop": -8.8
         }
       ],
       "primaryLabel": "Accommodation & F&B",
@@ -61197,6 +60765,48 @@
               "value": 15737.61,
               "yoy": 2.31,
               "pop": 0.14
+            },
+            {
+              "date": "2025-Q1",
+              "value": 15163.94,
+              "yoy": 0.74,
+              "pop": -3.65
+            },
+            {
+              "date": "2025-Q2",
+              "value": 15306.4,
+              "yoy": -0.14,
+              "pop": 0.94
+            },
+            {
+              "date": "2025-Q3",
+              "value": 15415.86,
+              "yoy": -1.9,
+              "pop": 0.72
+            },
+            {
+              "date": "2025-Q4",
+              "value": 15462.98,
+              "yoy": -1.75,
+              "pop": 0.31
+            },
+            {
+              "date": "2026-Q1",
+              "value": 15316.1,
+              "yoy": 1.0,
+              "pop": -0.95
+            },
+            {
+              "date": "2026-Q2",
+              "value": 15514.35,
+              "yoy": 1.36,
+              "pop": 1.29
+            },
+            {
+              "date": "2026-Q3",
+              "value": 15482.08,
+              "yoy": 0.43,
+              "pop": -0.21
             }
           ]
         }
@@ -61220,7 +60830,7 @@
       "latestYoy": -2.14,
       "latestPop": -2.12,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -61814,12 +61424,12 @@
       "weight": 0.0,
       "chartType": "line",
       "isRate": false,
-      "latestDate": "2024-Q4",
-      "latestValue": 14001.64,
-      "latestYoy": 2.46,
-      "latestPop": 0.34,
-      "freshness": "stale",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "latestDate": "2026-Q3",
+      "latestValue": 12901.01,
+      "latestYoy": null,
+      "latestPop": -7.86,
+      "freshness": "fresh",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -62061,6 +61671,12 @@
           "value": 14001.64,
           "yoy": 2.46,
           "pop": 0.34
+        },
+        {
+          "date": "2026-Q3",
+          "value": 12901.01,
+          "yoy": null,
+          "pop": -7.86
         }
       ],
       "primaryLabel": "Wholesale & Retail",
@@ -62311,6 +61927,48 @@
               "value": 15737.61,
               "yoy": 2.31,
               "pop": 0.14
+            },
+            {
+              "date": "2025-Q1",
+              "value": 15163.94,
+              "yoy": 0.74,
+              "pop": -3.65
+            },
+            {
+              "date": "2025-Q2",
+              "value": 15306.4,
+              "yoy": -0.14,
+              "pop": 0.94
+            },
+            {
+              "date": "2025-Q3",
+              "value": 15415.86,
+              "yoy": -1.9,
+              "pop": 0.72
+            },
+            {
+              "date": "2025-Q4",
+              "value": 15462.98,
+              "yoy": -1.75,
+              "pop": 0.31
+            },
+            {
+              "date": "2026-Q1",
+              "value": 15316.1,
+              "yoy": 1.0,
+              "pop": -0.95
+            },
+            {
+              "date": "2026-Q2",
+              "value": 15514.35,
+              "yoy": 1.36,
+              "pop": 1.29
+            },
+            {
+              "date": "2026-Q3",
+              "value": 15482.08,
+              "yoy": 0.43,
+              "pop": -0.21
             }
           ]
         }
@@ -62334,7 +61992,7 @@
       "latestYoy": 2.62,
       "latestPop": -1.36,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -62928,12 +62586,12 @@
       "weight": 0.0,
       "chartType": "line",
       "isRate": false,
-      "latestDate": "2024-Q4",
-      "latestValue": 12721.13,
-      "latestYoy": 4.81,
-      "latestPop": 3.09,
-      "freshness": "stale",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "latestDate": "2026-Q3",
+      "latestValue": 11602.15,
+      "latestYoy": null,
+      "latestPop": -8.8,
+      "freshness": "fresh",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -63175,6 +62833,12 @@
           "value": 12721.13,
           "yoy": 4.81,
           "pop": 3.09
+        },
+        {
+          "date": "2026-Q3",
+          "value": 11602.15,
+          "yoy": null,
+          "pop": -8.8
         }
       ],
       "primaryLabel": "Food Service & Accom.",
@@ -63425,6 +63089,48 @@
               "value": 15737.61,
               "yoy": 2.31,
               "pop": 0.14
+            },
+            {
+              "date": "2025-Q1",
+              "value": 15163.94,
+              "yoy": 0.74,
+              "pop": -3.65
+            },
+            {
+              "date": "2025-Q2",
+              "value": 15306.4,
+              "yoy": -0.14,
+              "pop": 0.94
+            },
+            {
+              "date": "2025-Q3",
+              "value": 15415.86,
+              "yoy": -1.9,
+              "pop": 0.72
+            },
+            {
+              "date": "2025-Q4",
+              "value": 15462.98,
+              "yoy": -1.75,
+              "pop": 0.31
+            },
+            {
+              "date": "2026-Q1",
+              "value": 15316.1,
+              "yoy": 1.0,
+              "pop": -0.95
+            },
+            {
+              "date": "2026-Q2",
+              "value": 15514.35,
+              "yoy": 1.36,
+              "pop": 1.29
+            },
+            {
+              "date": "2026-Q3",
+              "value": 15482.08,
+              "yoy": 0.43,
+              "pop": -0.21
             }
           ]
         }
@@ -63448,7 +63154,7 @@
       "latestYoy": -0.68,
       "latestPop": -1.75,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -64042,12 +63748,12 @@
       "weight": 0.0,
       "chartType": "line",
       "isRate": false,
-      "latestDate": "2024-Q4",
-      "latestValue": 14558.67,
-      "latestYoy": 0.84,
-      "latestPop": 0.19,
-      "freshness": "stale",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "latestDate": "2026-Q3",
+      "latestValue": 13774.16,
+      "latestYoy": null,
+      "latestPop": -5.39,
+      "freshness": "fresh",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -64289,6 +63995,12 @@
           "value": 14558.67,
           "yoy": 0.84,
           "pop": 0.19
+        },
+        {
+          "date": "2026-Q3",
+          "value": 13774.16,
+          "yoy": null,
+          "pop": -5.39
         }
       ],
       "primaryLabel": "Manufacturing",
@@ -64539,6 +64251,48 @@
               "value": 15737.61,
               "yoy": 2.31,
               "pop": 0.14
+            },
+            {
+              "date": "2025-Q1",
+              "value": 15163.94,
+              "yoy": 0.74,
+              "pop": -3.65
+            },
+            {
+              "date": "2025-Q2",
+              "value": 15306.4,
+              "yoy": -0.14,
+              "pop": 0.94
+            },
+            {
+              "date": "2025-Q3",
+              "value": 15415.86,
+              "yoy": -1.9,
+              "pop": 0.72
+            },
+            {
+              "date": "2025-Q4",
+              "value": 15462.98,
+              "yoy": -1.75,
+              "pop": 0.31
+            },
+            {
+              "date": "2026-Q1",
+              "value": 15316.1,
+              "yoy": 1.0,
+              "pop": -0.95
+            },
+            {
+              "date": "2026-Q2",
+              "value": 15514.35,
+              "yoy": 1.36,
+              "pop": 1.29
+            },
+            {
+              "date": "2026-Q3",
+              "value": 15482.08,
+              "yoy": 0.43,
+              "pop": -0.21
             }
           ]
         }
@@ -64562,7 +64316,7 @@
       "latestYoy": 0.99,
       "latestPop": -1.11,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -65156,12 +64910,12 @@
       "weight": 0.0,
       "chartType": "line",
       "isRate": false,
-      "latestDate": "2024-Q4",
-      "latestValue": 15197.68,
-      "latestYoy": 1.2,
-      "latestPop": -8.01,
-      "freshness": "stale",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "latestDate": "2026-Q3",
+      "latestValue": 16656.44,
+      "latestYoy": null,
+      "latestPop": 9.6,
+      "freshness": "fresh",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -65403,6 +65157,12 @@
           "value": 15197.68,
           "yoy": 1.2,
           "pop": -8.01
+        },
+        {
+          "date": "2026-Q3",
+          "value": 16656.44,
+          "yoy": null,
+          "pop": 9.6
         }
       ],
       "primaryLabel": "Real Estate Activities",
@@ -65653,6 +65413,12 @@
               "value": 12524.93,
               "yoy": -0.08,
               "pop": 2.64
+            },
+            {
+              "date": "2026-Q3",
+              "value": 11237.96,
+              "yoy": null,
+              "pop": -10.28
             }
           ]
         }
@@ -65676,7 +65442,7 @@
       "latestYoy": -4.62,
       "latestPop": -3.21,
       "freshness": "fresh",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -66270,12 +66036,12 @@
       "weight": 0.0,
       "chartType": "line",
       "isRate": false,
-      "latestDate": "2024-Q4",
-      "latestValue": 28796.32,
-      "latestYoy": 11.96,
-      "latestPop": -2.37,
-      "freshness": "stale",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "latestDate": "2026-Q3",
+      "latestValue": 24802.69,
+      "latestYoy": null,
+      "latestPop": -13.87,
+      "freshness": "fresh",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -66517,6 +66283,12 @@
           "value": 28796.32,
           "yoy": 11.96,
           "pop": -2.37
+        },
+        {
+          "date": "2026-Q3",
+          "value": 24802.69,
+          "yoy": null,
+          "pop": -13.87
         }
       ],
       "primaryLabel": "Finance & Insurance",
@@ -66767,6 +66539,48 @@
               "value": 15737.61,
               "yoy": 2.31,
               "pop": 0.14
+            },
+            {
+              "date": "2025-Q1",
+              "value": 15163.94,
+              "yoy": 0.74,
+              "pop": -3.65
+            },
+            {
+              "date": "2025-Q2",
+              "value": 15306.4,
+              "yoy": -0.14,
+              "pop": 0.94
+            },
+            {
+              "date": "2025-Q3",
+              "value": 15415.86,
+              "yoy": -1.9,
+              "pop": 0.72
+            },
+            {
+              "date": "2025-Q4",
+              "value": 15462.98,
+              "yoy": -1.75,
+              "pop": 0.31
+            },
+            {
+              "date": "2026-Q1",
+              "value": 15316.1,
+              "yoy": 1.0,
+              "pop": -0.95
+            },
+            {
+              "date": "2026-Q2",
+              "value": 15514.35,
+              "yoy": 1.36,
+              "pop": 1.29
+            },
+            {
+              "date": "2026-Q3",
+              "value": 15482.08,
+              "yoy": 0.43,
+              "pop": -0.21
             }
           ]
         }
@@ -66790,7 +66604,7 @@
       "latestYoy": -2.49,
       "latestPop": -2.49,
       "freshness": "structural",
-      "updatedAt": "2027-01-01T03:34:22Z",
+      "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
@@ -66833,6 +66647,99 @@
     }
   ],
   "updateLog": [
+    {
+      "generatedAt": "2027-01-01T04:26:29Z",
+      "etlMode": "local",
+      "overallStatus": "Stable",
+      "overallScore": 1.38,
+      "updatesCount": 7,
+      "updates": [
+        {
+          "id": "wage_avg_monthly_q",
+          "title": "Average Monthly Employee Wage (All vs. Private Sector)",
+          "industry": "wages_income",
+          "previousDate": "2024-Q4",
+          "latestDate": "2026-Q3",
+          "latestValue": 15482.08,
+          "unit": "THB/mo",
+          "latestYoy": 0.43,
+          "isRate": false,
+          "origin": "BOT Open API"
+        },
+        {
+          "id": "tourism_wage_q",
+          "title": "Hospitality & Food Service Average Monthly Wage",
+          "industry": "tourism",
+          "previousDate": "2024-Q4",
+          "latestDate": "2026-Q3",
+          "latestValue": 11602.15,
+          "unit": "THB/mo",
+          "latestYoy": null,
+          "isRate": false,
+          "origin": "BOT Open API"
+        },
+        {
+          "id": "retail_wage_q",
+          "title": "Wholesale & Retail Trade Average Monthly Wage",
+          "industry": "retail",
+          "previousDate": "2024-Q4",
+          "latestDate": "2026-Q3",
+          "latestValue": 12901.01,
+          "unit": "THB/mo",
+          "latestYoy": null,
+          "isRate": false,
+          "origin": "BOT Open API"
+        },
+        {
+          "id": "fb_wage_q",
+          "title": "Food Service & Hospitality Average Monthly Wage",
+          "industry": "food_beverage",
+          "previousDate": "2024-Q4",
+          "latestDate": "2026-Q3",
+          "latestValue": 11602.15,
+          "unit": "THB/mo",
+          "latestYoy": null,
+          "isRate": false,
+          "origin": "BOT Open API"
+        },
+        {
+          "id": "mfg_wage_q",
+          "title": "Manufacturing Average Monthly Wage",
+          "industry": "manufacturing",
+          "previousDate": "2024-Q4",
+          "latestDate": "2026-Q3",
+          "latestValue": 13774.16,
+          "unit": "THB/mo",
+          "latestYoy": null,
+          "isRate": false,
+          "origin": "BOT Open API"
+        },
+        {
+          "id": "re_wage_q",
+          "title": "Real Estate & Construction Average Monthly Wage",
+          "industry": "real_estate",
+          "previousDate": "2024-Q4",
+          "latestDate": "2026-Q3",
+          "latestValue": 16656.44,
+          "unit": "THB/mo",
+          "latestYoy": null,
+          "isRate": false,
+          "origin": "BOT Open API"
+        },
+        {
+          "id": "fin_wage_q",
+          "title": "Financial & Insurance Average Monthly Wage",
+          "industry": "finance",
+          "previousDate": "2024-Q4",
+          "latestDate": "2026-Q3",
+          "latestValue": 24802.69,
+          "unit": "THB/mo",
+          "latestYoy": null,
+          "isRate": false,
+          "origin": "BOT Open API"
+        }
+      ]
+    },
     {
       "generatedAt": "2027-01-01T03:34:22Z",
       "etlMode": "local",
@@ -66962,7 +66869,7 @@
         },
         {
           "id": "bot_spi_retail_m",
-          "title": "Service Production Index — Wholesale & Retail Trade",
+          "title": "Service Production Index \u2014 Wholesale & Retail Trade",
           "industry": "retail",
           "previousDate": "2026-10",
           "latestDate": "2026-11",
@@ -66986,7 +66893,7 @@
         },
         {
           "id": "bot_spi_food_service_m",
-          "title": "Service Production Index — Food & Accommodation",
+          "title": "Service Production Index \u2014 Food & Accommodation",
           "industry": "food_beverage",
           "previousDate": "2026-10",
           "latestDate": "2026-11",
@@ -67094,7 +67001,7 @@
         },
         {
           "id": "bot_spi_realestate_m",
-          "title": "Service Production Index — Real Estate Activities",
+          "title": "Service Production Index \u2014 Real Estate Activities",
           "industry": "real_estate",
           "previousDate": "2026-10",
           "latestDate": "2026-11",
@@ -67106,7 +67013,7 @@
         },
         {
           "id": "bot_spi_construction_m",
-          "title": "Service Production Index — Construction",
+          "title": "Service Production Index \u2014 Construction",
           "industry": "real_estate",
           "previousDate": "2026-10",
           "latestDate": "2026-11",
@@ -67130,7 +67037,7 @@
         },
         {
           "id": "bot_spi_finance_m",
-          "title": "Service Production Index — Financial & Insurance",
+          "title": "Service Production Index \u2014 Financial & Insurance",
           "industry": "finance",
           "previousDate": "2026-10",
           "latestDate": "2026-11",
@@ -67298,7 +67205,7 @@
         },
         {
           "id": "pop_female_mortality_a",
-          "title": "Female Adult Mortality Rate (Age 15–60)",
+          "title": "Female Adult Mortality Rate (Age 15\u201360)",
           "industry": "population_labor",
           "previousDate": "2022",
           "latestDate": "2024",
@@ -67724,7 +67631,7 @@
         },
         {
           "id": "pop_male_mortality_a",
-          "title": "Male Adult Mortality Rate (Age 15–60)",
+          "title": "Male Adult Mortality Rate (Age 15\u201360)",
           "industry": "population_labor",
           "previousDate": "2022",
           "latestDate": "2024",
@@ -67736,7 +67643,7 @@
         },
         {
           "id": "pop_female_mortality_a",
-          "title": "Female Adult Mortality Rate (Age 15–60)",
+          "title": "Female Adult Mortality Rate (Age 15\u201360)",
           "industry": "population_labor",
           "previousDate": "2022",
           "latestDate": "2024",
@@ -67768,7 +67675,7 @@
       "surveyOnlyNote": "Whole Kingdom (All Employees)"
     },
     "householdSes": {
-      "sourceName": "National Statistical Office (NSO Thailand) — Household SES",
+      "sourceName": "National Statistical Office (NSO Thailand) \u2014 Household SES",
       "origin": "Local ETL",
       "latestYear": "2025",
       "rows": [
@@ -67863,7 +67770,7 @@
         },
         {
           "code": "vocational",
-          "name": "Upper Secondary — Vocational",
+          "name": "Upper Secondary \u2014 Vocational",
           "value": 14647.81,
           "yoyPct": -1.01
         },
@@ -68797,79 +68704,79 @@
       }
     },
     "industryEarnings": {
-      "latestPeriod": "2024-Q4",
+      "latestPeriod": "2026-Q3",
       "primary": [
         {
           "code": "ict",
           "name": "Information & Communication",
-          "value": 30438.42,
-          "yoyPct": -1.24
-        },
-        {
-          "code": "finance",
-          "name": "Financial & Insurance",
-          "value": 28796.32,
-          "yoyPct": 11.96
-        },
-        {
-          "code": "professional",
-          "name": "Professional & Technical",
-          "value": 24112.84,
-          "yoyPct": 2.73
+          "value": 28145.81,
+          "yoyPct": null
         },
         {
           "code": "education",
           "name": "Education",
-          "value": 22607.75,
-          "yoyPct": -0.79
+          "value": 25849.54,
+          "yoyPct": null
+        },
+        {
+          "code": "finance",
+          "name": "Financial & Insurance",
+          "value": 24802.69,
+          "yoyPct": null
+        },
+        {
+          "code": "professional",
+          "name": "Professional & Technical",
+          "value": 22692.67,
+          "yoyPct": null
         },
         {
           "code": "health",
           "name": "Health & Social Work",
-          "value": 21106.16,
-          "yoyPct": 3.47
+          "value": 22108.47,
+          "yoyPct": null
         },
         {
           "code": "transport",
           "name": "Transport & Storage",
-          "value": 17362.02,
-          "yoyPct": -0.77
+          "value": 17080.09,
+          "yoyPct": null
         },
         {
           "code": "real_estate",
           "name": "Real Estate Activities",
-          "value": 15197.68,
-          "yoyPct": 1.2
+          "value": 16656.44,
+          "yoyPct": null
         },
         {
           "code": "manufacturing",
           "name": "Manufacturing",
-          "value": 14558.67,
-          "yoyPct": 0.84
+          "value": 13774.16,
+          "yoyPct": null
         },
         {
           "code": "wholesale_retail",
           "name": "Wholesale & Retail Trade",
-          "value": 14001.64,
-          "yoyPct": 2.46
+          "value": 12901.01,
+          "yoyPct": null
         },
         {
           "code": "accom_food",
           "name": "Accommodation & Food Service",
-          "value": 12721.13,
-          "yoyPct": 4.81
+          "value": 11602.15,
+          "yoyPct": null
         },
         {
           "code": "construction",
           "name": "Construction",
-          "value": 12524.93,
-          "yoyPct": -0.08
+          "value": 11237.96,
+          "yoyPct": null
         },
         {
           "code": "agriculture",
           "name": "Agriculture & Forestry",
-          "value": 8293.78,
-          "yoyPct": 20.09
+          "value": 8387.84,
+          "yoyPct": null
         }
       ],
       "alternative": [
@@ -69069,112 +68976,112 @@
         "seniorPct": 6.1,
         "brackets": [
           {
-            "ageGroup": "0–4",
+            "ageGroup": "0\u20134",
             "maleM": 2.502,
             "femaleM": 2.356,
             "malePct": 3.97,
             "femalePct": 3.74
           },
           {
-            "ageGroup": "5–9",
+            "ageGroup": "5\u20139",
             "maleM": 2.692,
             "femaleM": 2.475,
             "malePct": 4.27,
             "femalePct": 3.93
           },
           {
-            "ageGroup": "10–14",
+            "ageGroup": "10\u201314",
             "maleM": 2.71,
             "femaleM": 2.627,
             "malePct": 4.3,
             "femalePct": 4.17
           },
           {
-            "ageGroup": "15–19",
+            "ageGroup": "15\u201319",
             "maleM": 2.828,
             "femaleM": 2.709,
             "malePct": 4.49,
             "femalePct": 4.3
           },
           {
-            "ageGroup": "20–24",
+            "ageGroup": "20\u201324",
             "maleM": 2.607,
             "femaleM": 2.573,
             "malePct": 4.14,
             "femalePct": 4.08
           },
           {
-            "ageGroup": "25–29",
+            "ageGroup": "25\u201329",
             "maleM": 2.643,
             "femaleM": 2.759,
             "malePct": 4.19,
             "femalePct": 4.38
           },
           {
-            "ageGroup": "30–34",
+            "ageGroup": "30\u201334",
             "maleM": 2.735,
             "femaleM": 2.915,
             "malePct": 4.34,
             "femalePct": 4.63
           },
           {
-            "ageGroup": "35–39",
+            "ageGroup": "35\u201339",
             "maleM": 2.718,
             "femaleM": 2.833,
             "malePct": 4.31,
             "femalePct": 4.5
           },
           {
-            "ageGroup": "40–44",
+            "ageGroup": "40\u201344",
             "maleM": 2.488,
             "femaleM": 2.516,
             "malePct": 3.95,
             "femalePct": 3.99
           },
           {
-            "ageGroup": "45–49",
+            "ageGroup": "45\u201349",
             "maleM": 1.998,
             "femaleM": 2.038,
             "malePct": 3.17,
             "femalePct": 3.23
           },
           {
-            "ageGroup": "50–54",
+            "ageGroup": "50\u201354",
             "maleM": 1.487,
             "femaleM": 1.552,
             "malePct": 2.36,
             "femalePct": 2.46
           },
           {
-            "ageGroup": "55–59",
+            "ageGroup": "55\u201359",
             "maleM": 1.111,
             "femaleM": 1.211,
             "malePct": 1.76,
             "femalePct": 1.92
           },
           {
-            "ageGroup": "60–64",
+            "ageGroup": "60\u201364",
             "maleM": 0.982,
             "femaleM": 1.087,
             "malePct": 1.56,
             "femalePct": 1.73
           },
           {
-            "ageGroup": "65–69",
+            "ageGroup": "65\u201369",
             "maleM": 0.73,
             "femaleM": 0.852,
             "malePct": 1.16,
             "femalePct": 1.35
           },
           {
-            "ageGroup": "70–74",
+            "ageGroup": "70\u201374",
             "maleM": 0.49,
             "femaleM": 0.593,
             "malePct": 0.78,
             "femalePct": 0.94
           },
           {
-            "ageGroup": "75–79",
+            "ageGroup": "75\u201379",
             "maleM": 0.274,
             "femaleM": 0.343,
             "malePct": 0.43,
@@ -69201,112 +69108,112 @@
         "seniorPct": 7.5,
         "brackets": [
           {
-            "ageGroup": "0–4",
+            "ageGroup": "0\u20134",
             "maleM": 2.349,
             "femaleM": 2.213,
             "malePct": 3.56,
             "femalePct": 3.35
           },
           {
-            "ageGroup": "5–9",
+            "ageGroup": "5\u20139",
             "maleM": 2.534,
             "femaleM": 2.388,
             "malePct": 3.84,
             "femalePct": 3.62
           },
           {
-            "ageGroup": "10–14",
+            "ageGroup": "10\u201314",
             "maleM": 2.646,
             "femaleM": 2.493,
             "malePct": 4.01,
             "femalePct": 3.78
           },
           {
-            "ageGroup": "15–19",
+            "ageGroup": "15\u201319",
             "maleM": 2.633,
             "femaleM": 2.553,
             "malePct": 3.99,
             "femalePct": 3.87
           },
           {
-            "ageGroup": "20–24",
+            "ageGroup": "20\u201324",
             "maleM": 2.76,
             "femaleM": 2.684,
             "malePct": 4.18,
             "femalePct": 4.07
           },
           {
-            "ageGroup": "25–29",
+            "ageGroup": "25\u201329",
             "maleM": 2.683,
             "femaleM": 2.667,
             "malePct": 4.06,
             "femalePct": 4.04
           },
           {
-            "ageGroup": "30–34",
+            "ageGroup": "30\u201334",
             "maleM": 2.72,
             "femaleM": 2.823,
             "malePct": 4.12,
             "femalePct": 4.28
           },
           {
-            "ageGroup": "35–39",
+            "ageGroup": "35\u201339",
             "maleM": 2.768,
             "femaleM": 2.93,
             "malePct": 4.19,
             "femalePct": 4.44
           },
           {
-            "ageGroup": "40–44",
+            "ageGroup": "40\u201344",
             "maleM": 2.664,
             "femaleM": 2.79,
             "malePct": 4.04,
             "femalePct": 4.23
           },
           {
-            "ageGroup": "45–49",
+            "ageGroup": "45\u201349",
             "maleM": 2.368,
             "femaleM": 2.452,
             "malePct": 3.59,
             "femalePct": 3.71
           },
           {
-            "ageGroup": "50–54",
+            "ageGroup": "50\u201354",
             "maleM": 1.886,
             "femaleM": 1.981,
             "malePct": 2.86,
             "femalePct": 3.0
           },
           {
-            "ageGroup": "55–59",
+            "ageGroup": "55\u201359",
             "maleM": 1.409,
             "femaleM": 1.506,
             "malePct": 2.13,
             "femalePct": 2.28
           },
           {
-            "ageGroup": "60–64",
+            "ageGroup": "60\u201364",
             "maleM": 1.033,
             "femaleM": 1.149,
             "malePct": 1.56,
             "femalePct": 1.74
           },
           {
-            "ageGroup": "65–69",
+            "ageGroup": "65\u201369",
             "maleM": 0.867,
             "femaleM": 1.001,
             "malePct": 1.31,
             "femalePct": 1.52
           },
           {
-            "ageGroup": "70–74",
+            "ageGroup": "70\u201374",
             "maleM": 0.622,
             "femaleM": 0.768,
             "malePct": 0.94,
             "femalePct": 1.16
           },
           {
-            "ageGroup": "75–79",
+            "ageGroup": "75\u201379",
             "maleM": 0.389,
             "femaleM": 0.507,
             "malePct": 0.59,
@@ -69333,112 +69240,112 @@
         "seniorPct": 8.6,
         "brackets": [
           {
-            "ageGroup": "0–4",
+            "ageGroup": "0\u20134",
             "maleM": 2.175,
             "femaleM": 2.05,
             "malePct": 3.17,
             "femalePct": 2.99
           },
           {
-            "ageGroup": "5–9",
+            "ageGroup": "5\u20139",
             "maleM": 2.362,
             "femaleM": 2.227,
             "malePct": 3.44,
             "femalePct": 3.25
           },
           {
-            "ageGroup": "10–14",
+            "ageGroup": "10\u201314",
             "maleM": 2.572,
             "femaleM": 2.425,
             "malePct": 3.75,
             "femalePct": 3.54
           },
           {
-            "ageGroup": "15–19",
+            "ageGroup": "15\u201319",
             "maleM": 2.595,
             "femaleM": 2.511,
             "malePct": 3.78,
             "femalePct": 3.66
           },
           {
-            "ageGroup": "20–24",
+            "ageGroup": "20\u201324",
             "maleM": 2.546,
             "femaleM": 2.483,
             "malePct": 3.71,
             "femalePct": 3.62
           },
           {
-            "ageGroup": "25–29",
+            "ageGroup": "25\u201329",
             "maleM": 2.699,
             "femaleM": 2.663,
             "malePct": 3.94,
             "femalePct": 3.88
           },
           {
-            "ageGroup": "30–34",
+            "ageGroup": "30\u201334",
             "maleM": 2.759,
             "femaleM": 2.761,
             "malePct": 4.02,
             "femalePct": 4.03
           },
           {
-            "ageGroup": "35–39",
+            "ageGroup": "35\u201339",
             "maleM": 2.812,
             "femaleM": 2.892,
             "malePct": 4.1,
             "femalePct": 4.22
           },
           {
-            "ageGroup": "40–44",
+            "ageGroup": "40\u201344",
             "maleM": 2.813,
             "femaleM": 2.946,
             "malePct": 4.1,
             "femalePct": 4.3
           },
           {
-            "ageGroup": "45–49",
+            "ageGroup": "45\u201349",
             "maleM": 2.608,
             "femaleM": 2.744,
             "malePct": 3.8,
             "femalePct": 4.0
           },
           {
-            "ageGroup": "50–54",
+            "ageGroup": "50\u201354",
             "maleM": 2.238,
             "femaleM": 2.381,
             "malePct": 3.26,
             "femalePct": 3.47
           },
           {
-            "ageGroup": "55–59",
+            "ageGroup": "55\u201359",
             "maleM": 1.76,
             "femaleM": 1.914,
             "malePct": 2.57,
             "femalePct": 2.79
           },
           {
-            "ageGroup": "60–64",
+            "ageGroup": "60\u201364",
             "maleM": 1.313,
             "femaleM": 1.45,
             "malePct": 1.91,
             "femalePct": 2.11
           },
           {
-            "ageGroup": "65–69",
+            "ageGroup": "65\u201369",
             "maleM": 0.935,
             "femaleM": 1.074,
             "malePct": 1.36,
             "femalePct": 1.57
           },
           {
-            "ageGroup": "70–74",
+            "ageGroup": "70\u201374",
             "maleM": 0.73,
             "femaleM": 0.891,
             "malePct": 1.06,
             "femalePct": 1.3
           },
           {
-            "ageGroup": "75–79",
+            "ageGroup": "75\u201379",
             "maleM": 0.495,
             "femaleM": 0.652,
             "malePct": 0.72,
@@ -69465,112 +69372,112 @@
         "seniorPct": 10.3,
         "brackets": [
           {
-            "ageGroup": "0–4",
+            "ageGroup": "0\u20134",
             "maleM": 2.04,
             "femaleM": 1.922,
             "malePct": 2.89,
             "femalePct": 2.72
           },
           {
-            "ageGroup": "5–9",
+            "ageGroup": "5\u20139",
             "maleM": 2.174,
             "femaleM": 2.051,
             "malePct": 3.08,
             "femalePct": 2.91
           },
           {
-            "ageGroup": "10–14",
+            "ageGroup": "10\u201314",
             "maleM": 2.36,
             "femaleM": 2.227,
             "malePct": 3.35,
             "femalePct": 3.16
           },
           {
-            "ageGroup": "15–19",
+            "ageGroup": "15\u201319",
             "maleM": 2.568,
             "femaleM": 2.43,
             "malePct": 3.64,
             "femalePct": 3.44
           },
           {
-            "ageGroup": "20–24",
+            "ageGroup": "20\u201324",
             "maleM": 2.594,
             "femaleM": 2.529,
             "malePct": 3.68,
             "femalePct": 3.59
           },
           {
-            "ageGroup": "25–29",
+            "ageGroup": "25\u201329",
             "maleM": 2.55,
             "femaleM": 2.505,
             "malePct": 3.61,
             "femalePct": 3.55
           },
           {
-            "ageGroup": "30–34",
+            "ageGroup": "30\u201334",
             "maleM": 2.686,
             "femaleM": 2.675,
             "malePct": 3.81,
             "femalePct": 3.79
           },
           {
-            "ageGroup": "35–39",
+            "ageGroup": "35\u201339",
             "maleM": 2.722,
             "femaleM": 2.758,
             "malePct": 3.86,
             "femalePct": 3.91
           },
           {
-            "ageGroup": "40–44",
+            "ageGroup": "40\u201344",
             "maleM": 2.75,
             "femaleM": 2.876,
             "malePct": 3.9,
             "femalePct": 4.08
           },
           {
-            "ageGroup": "45–49",
+            "ageGroup": "45\u201349",
             "maleM": 2.734,
             "femaleM": 2.916,
             "malePct": 3.88,
             "femalePct": 4.13
           },
           {
-            "ageGroup": "50–54",
+            "ageGroup": "50\u201354",
             "maleM": 2.515,
             "femaleM": 2.703,
             "malePct": 3.57,
             "femalePct": 3.83
           },
           {
-            "ageGroup": "55–59",
+            "ageGroup": "55\u201359",
             "maleM": 2.137,
             "femaleM": 2.33,
             "malePct": 3.03,
             "femalePct": 3.3
           },
           {
-            "ageGroup": "60–64",
+            "ageGroup": "60\u201364",
             "maleM": 1.651,
             "femaleM": 1.856,
             "malePct": 2.34,
             "femalePct": 2.63
           },
           {
-            "ageGroup": "65–69",
+            "ageGroup": "65\u201369",
             "maleM": 1.2,
             "femaleM": 1.387,
             "malePct": 1.7,
             "femalePct": 1.97
           },
           {
-            "ageGroup": "70–74",
+            "ageGroup": "70\u201374",
             "maleM": 0.814,
             "femaleM": 0.998,
             "malePct": 1.15,
             "femalePct": 1.41
           },
           {
-            "ageGroup": "75–79",
+            "ageGroup": "75\u201379",
             "maleM": 0.592,
             "femaleM": 0.786,
             "malePct": 0.84,
@@ -69597,112 +69504,112 @@
         "seniorPct": 12.9,
         "brackets": [
           {
-            "ageGroup": "0–4",
+            "ageGroup": "0\u20134",
             "maleM": 1.75,
             "femaleM": 1.648,
             "malePct": 2.44,
             "femalePct": 2.3
           },
           {
-            "ageGroup": "5–9",
+            "ageGroup": "5\u20139",
             "maleM": 2.04,
             "femaleM": 1.923,
             "malePct": 2.85,
             "femalePct": 2.68
           },
           {
-            "ageGroup": "10–14",
+            "ageGroup": "10\u201314",
             "maleM": 2.172,
             "femaleM": 2.051,
             "malePct": 3.03,
             "femalePct": 2.86
           },
           {
-            "ageGroup": "15–19",
+            "ageGroup": "15\u201319",
             "maleM": 2.353,
             "femaleM": 2.228,
             "malePct": 3.28,
             "femalePct": 3.11
           },
           {
-            "ageGroup": "20–24",
+            "ageGroup": "20\u201324",
             "maleM": 2.561,
             "femaleM": 2.441,
             "malePct": 3.57,
             "femalePct": 3.41
           },
           {
-            "ageGroup": "25–29",
+            "ageGroup": "25\u201329",
             "maleM": 2.591,
             "femaleM": 2.544,
             "malePct": 3.62,
             "femalePct": 3.55
           },
           {
-            "ageGroup": "30–34",
+            "ageGroup": "30\u201334",
             "maleM": 2.538,
             "femaleM": 2.514,
             "malePct": 3.54,
             "femalePct": 3.51
           },
           {
-            "ageGroup": "35–39",
+            "ageGroup": "35\u201339",
             "maleM": 2.656,
             "femaleM": 2.672,
             "malePct": 3.71,
             "femalePct": 3.73
           },
           {
-            "ageGroup": "40–44",
+            "ageGroup": "40\u201344",
             "maleM": 2.663,
             "femaleM": 2.742,
             "malePct": 3.72,
             "femalePct": 3.83
           },
           {
-            "ageGroup": "45–49",
+            "ageGroup": "45\u201349",
             "maleM": 2.664,
             "femaleM": 2.846,
             "malePct": 3.72,
             "femalePct": 3.97
           },
           {
-            "ageGroup": "50–54",
+            "ageGroup": "50\u201354",
             "maleM": 2.628,
             "femaleM": 2.87,
             "malePct": 3.67,
             "femalePct": 4.01
           },
           {
-            "ageGroup": "55–59",
+            "ageGroup": "55\u201359",
             "maleM": 2.394,
             "femaleM": 2.644,
             "malePct": 3.34,
             "femalePct": 3.69
           },
           {
-            "ageGroup": "60–64",
+            "ageGroup": "60\u201364",
             "maleM": 2.004,
             "femaleM": 2.264,
             "malePct": 2.8,
             "femalePct": 3.16
           },
           {
-            "ageGroup": "65–69",
+            "ageGroup": "65\u201369",
             "maleM": 1.515,
             "femaleM": 1.785,
             "malePct": 2.11,
             "femalePct": 2.49
           },
           {
-            "ageGroup": "70–74",
+            "ageGroup": "70\u201374",
             "maleM": 1.056,
             "femaleM": 1.302,
             "malePct": 1.47,
             "femalePct": 1.82
           },
           {
-            "ageGroup": "75–79",
+            "ageGroup": "75\u201379",
             "maleM": 0.673,
             "femaleM": 0.897,
             "malePct": 0.94,
@@ -69729,112 +69636,112 @@
         "seniorPct": 16.0,
         "brackets": [
           {
-            "ageGroup": "0–4",
+            "ageGroup": "0\u20134",
             "maleM": 1.531,
             "femaleM": 1.44,
             "malePct": 2.14,
             "femalePct": 2.01
           },
           {
-            "ageGroup": "5–9",
+            "ageGroup": "5\u20139",
             "maleM": 1.748,
             "femaleM": 1.647,
             "malePct": 2.44,
             "femalePct": 2.3
           },
           {
-            "ageGroup": "10–14",
+            "ageGroup": "10\u201314",
             "maleM": 2.036,
             "femaleM": 1.921,
             "malePct": 2.84,
             "femalePct": 2.68
           },
           {
-            "ageGroup": "15–19",
+            "ageGroup": "15\u201319",
             "maleM": 2.18,
             "femaleM": 2.068,
             "malePct": 3.04,
             "femalePct": 2.89
           },
           {
-            "ageGroup": "20–24",
+            "ageGroup": "20\u201324",
             "maleM": 2.382,
             "femaleM": 2.277,
             "malePct": 3.33,
             "femalePct": 3.18
           },
           {
-            "ageGroup": "25–29",
+            "ageGroup": "25\u201329",
             "maleM": 2.535,
             "femaleM": 2.429,
             "malePct": 3.54,
             "femalePct": 3.39
           },
           {
-            "ageGroup": "30–34",
+            "ageGroup": "30\u201334",
             "maleM": 2.548,
             "femaleM": 2.518,
             "malePct": 3.56,
             "femalePct": 3.52
           },
           {
-            "ageGroup": "35–39",
+            "ageGroup": "35\u201339",
             "maleM": 2.489,
             "femaleM": 2.489,
             "malePct": 3.48,
             "femalePct": 3.48
           },
           {
-            "ageGroup": "40–44",
+            "ageGroup": "40\u201344",
             "maleM": 2.581,
             "femaleM": 2.641,
             "malePct": 3.6,
             "femalePct": 3.69
           },
           {
-            "ageGroup": "45–49",
+            "ageGroup": "45\u201349",
             "maleM": 2.56,
             "femaleM": 2.702,
             "malePct": 3.57,
             "femalePct": 3.77
           },
           {
-            "ageGroup": "50–54",
+            "ageGroup": "50\u201354",
             "maleM": 2.543,
             "femaleM": 2.791,
             "malePct": 3.55,
             "femalePct": 3.9
           },
           {
-            "ageGroup": "55–59",
+            "ageGroup": "55\u201359",
             "maleM": 2.489,
             "femaleM": 2.8,
             "malePct": 3.48,
             "femalePct": 3.91
           },
           {
-            "ageGroup": "60–64",
+            "ageGroup": "60\u201364",
             "maleM": 2.24,
             "femaleM": 2.564,
             "malePct": 3.13,
             "femalePct": 3.58
           },
           {
-            "ageGroup": "65–69",
+            "ageGroup": "65\u201369",
             "maleM": 1.84,
             "femaleM": 2.173,
             "malePct": 2.57,
             "femalePct": 3.03
           },
           {
-            "ageGroup": "70–74",
+            "ageGroup": "70\u201374",
             "maleM": 1.333,
             "femaleM": 1.671,
             "malePct": 1.86,
             "femalePct": 2.33
           },
           {
-            "ageGroup": "75–79",
+            "ageGroup": "75\u201379",
             "maleM": 0.87,
             "femaleM": 1.166,
             "malePct": 1.21,

@@ -1117,3 +1117,70 @@ def fetch_thailand_population_pyramid(
         "years": sorted(by_year.keys()),
         "byYear": by_year,
     }
+
+
+_NSO_INDUSTRY_KEY_MAP: dict[str, str] = {
+    "รวม": "total",
+    "ข้อมูลข่าวสารและการสื่อสาร": "ict",
+    "กิจกรรมทางการเงินและการประกันภัย": "finance",
+    "กิจกรรมทางวิชาชีพ วิทยาศาสตร์ และเทคนิค": "professional",
+    "กิจกรรมทางวิชาชีพ วิทยาศาสตร์ และเทคนิ": "professional",
+    "การศึกษา": "education",
+    "กิจกรรมด้านสุขภาพและงานสังคมสงเคราะห์": "health",
+    "การขนส่ง และสถานที่เก็บสินค้า": "transport",
+    "กิจกรรมอสังหาริมทรัพย์": "real_estate",
+    "การผลิต": "manufacturing",
+    "การขายส่ง และการขายปลีก การซ่อมยานยนต์": "wholesale_retail",
+    "ที่พักแรมและบริการด้านอาหาร": "accom_food",
+    "การก่อสร้าง": "construction",
+    "เกษตรกรรม การป่าไม้ และการประมง": "agriculture",
+}
+
+
+def load_nso_lfs_industry_wages(local_drop_dir: Path) -> dict[str, list[dict[str, Any]]]:
+    """
+    Load official NSO Thailand quarterly Labour Force Survey average monthly wage by industry
+    (catalog.nso.go.th table LFS_02_20545_18 saved to data/local_drop/nso_lfs_wage_industry.csv).
+    Extracts strictly Whole Kingdom ('ทั่วประเทศ' / 'ทั่วราชอาณาจักร') published rows and converts
+    Thai Buddhist Era years (พ.ศ. 2568 -> 2025) to international CE quarterly strings ('2025-Q1').
+    Zero interpolation or regional averaging is performed for omitted quarters.
+    """
+    fpath = local_drop_dir / "nso_lfs_wage_industry.csv"
+    if not fpath.exists():
+        return {}
+
+    by_key: dict[str, dict[str, float]] = {}
+    with fpath.open("r", encoding="utf-8-sig", errors="replace") as fh:
+        reader = csv.DictReader(fh)
+        for row in reader:
+            region = (row.get("REGION") or "").strip()
+            if region not in ("ทั่วประเทศ", "ทั่วราชอาณาจักร"):
+                continue
+            ind_th = (row.get("INDUSTRY") or "").strip()
+            key = _NSO_INDUSTRY_KEY_MAP.get(ind_th)
+            if not key:
+                continue
+            yr_str = (row.get("YEAR") or "").strip()
+            q_str = (row.get("QUARTER") or "").strip()
+            val_str = (row.get("VALUE") or "").strip()
+            if not yr_str or not q_str or not val_str:
+                continue
+            m_q = re.search(r"([1-4])", q_str)
+            if not m_q:
+                continue
+            try:
+                yr_int = int(yr_str)
+                yr_ce = yr_int - 543 if yr_int > 2400 else yr_int
+                val = float(val_str.replace(",", ""))
+            except ValueError:
+                continue
+            if val <= 0:
+                continue
+            period = f"{yr_ce}-Q{m_q.group(1)}"
+            by_key.setdefault(key, {})[period] = round(val, 2)
+
+    return {
+        k: [{"date": d, "value": pts[d]} for d in sorted(pts.keys())]
+        for k, pts in by_key.items()
+        if pts
+    }
