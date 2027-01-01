@@ -1,6 +1,30 @@
-# Official Airports of Thailand (AOT) International Passenger Movements — FY 2019 to FY 2025 (Oct–Sep Fiscal Years)
+# Official Airports of Thailand (AOT) International Passenger Movements — FY 2015 to FY 2025 (Oct–Sep Fiscal Years)
 # Source: Airports of Thailand (AOT) Investor Relations Air Transport Statistics (https://investor.airportthai.co.th/transport_archive.html)
 period,mode,code,name,border_country,arrivals,yoy_pct
+FY 2015,air,BKK,Suvarnabhumi,,43947319,
+FY 2015,air,DMK,Don Mueang,,8490406,
+FY 2015,air,HKT,Phuket,,6848457,
+FY 2015,air,CNX,Chiang Mai,,1792360,
+FY 2015,air,HDY,Hat Yai,,230915,
+FY 2015,air,CEI,Mae Fah Luang Chiang Rai,,27603,
+FY 2016,air,BKK,Suvarnabhumi,,45986092,4.64
+FY 2016,air,DMK,Don Mueang,,11756399,38.47
+FY 2016,air,HKT,Phuket,,7936456,15.89
+FY 2016,air,CNX,Chiang Mai,,2098385,17.07
+FY 2016,air,HDY,Hat Yai,,262009,13.47
+FY 2016,air,CEI,Mae Fah Luang Chiang Rai,,27360,-0.88
+FY 2017,air,BKK,Suvarnabhumi,,48002984,4.39
+FY 2017,air,DMK,Don Mueang,,13277912,12.94
+FY 2017,air,HKT,Phuket,,8742510,10.16
+FY 2017,air,CNX,Chiang Mai,,2184152,4.09
+FY 2017,air,HDY,Hat Yai,,250112,-4.54
+FY 2017,air,CEI,Mae Fah Luang Chiang Rai,,82170,200.33
+FY 2018,air,BKK,Suvarnabhumi,,51154386,6.57
+FY 2018,air,DMK,Don Mueang,,15832707,19.24
+FY 2018,air,HKT,Phuket,,10398376,18.94
+FY 2018,air,CNX,Chiang Mai,,2542583,16.41
+FY 2018,air,HDY,Hat Yai,,346697,38.62
+FY 2018,air,CEI,Mae Fah Luang Chiang Rai,,214782,161.39
 FY 2019,air,BKK,Suvarnabhumi,,52694699,3.01
 FY 2019,air,DMK,Don Mueang,,17263362,9.04
 FY 2019,air,HKT,Phuket,,10318327,-0.77

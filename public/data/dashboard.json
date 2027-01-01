@@ -39589,86 +39589,254 @@
       "constituents": [],
       "observations": [
         {
-          "date": "2017-01",
-          "value": 84.27,
+          "date": "2015-01",
+          "value": 73.78,
           "yoy": null,
           "pop": null,
+          "rawValue": 1994.99
+        },
+        {
+          "date": "2015-02",
+          "value": 77.83,
+          "yoy": null,
+          "pop": 5.49,
+          "rawValue": 2104.5
+        },
+        {
+          "date": "2015-03",
+          "value": 76.47,
+          "yoy": null,
+          "pop": -1.75,
+          "rawValue": 2067.89
+        },
+        {
+          "date": "2015-04",
+          "value": 77.12,
+          "yoy": null,
+          "pop": 0.85,
+          "rawValue": 2085.51
+        },
+        {
+          "date": "2015-05",
+          "value": 77.93,
+          "yoy": null,
+          "pop": 1.05,
+          "rawValue": 2107.39
+        },
+        {
+          "date": "2015-06",
+          "value": 76.3,
+          "yoy": null,
+          "pop": -2.09,
+          "rawValue": 2063.11
+        },
+        {
+          "date": "2015-07",
+          "value": 77.8,
+          "yoy": null,
+          "pop": 1.97,
+          "rawValue": 2103.84
+        },
+        {
+          "date": "2015-08",
+          "value": 72.93,
+          "yoy": null,
+          "pop": -6.26,
+          "rawValue": 1972.18
+        },
+        {
+          "date": "2015-09",
+          "value": 71.0,
+          "yoy": null,
+          "pop": -2.65,
+          "rawValue": 1920.03
+        },
+        {
+          "date": "2015-10",
+          "value": 76.9,
+          "yoy": null,
+          "pop": 8.31,
+          "rawValue": 2079.36
+        },
+        {
+          "date": "2015-11",
+          "value": 76.94,
+          "yoy": null,
+          "pop": 0.05,
+          "rawValue": 2080.41
+        },
+        {
+          "date": "2015-12",
+          "value": 75.59,
+          "yoy": null,
+          "pop": -1.75,
+          "rawValue": 2043.94
+        },
+        {
+          "date": "2016-01",
+          "value": 71.75,
+          "yoy": -2.75,
+          "pop": -5.08,
+          "rawValue": 1940.24
+        },
+        {
+          "date": "2016-02",
+          "value": 71.46,
+          "yoy": -8.18,
+          "pop": -0.4,
+          "rawValue": 1932.23
+        },
+        {
+          "date": "2016-03",
+          "value": 76.17,
+          "yoy": -0.39,
+          "pop": 6.59,
+          "rawValue": 2059.74
+        },
+        {
+          "date": "2016-04",
+          "value": 76.38,
+          "yoy": -0.96,
+          "pop": 0.28,
+          "rawValue": 2065.3
+        },
+        {
+          "date": "2016-05",
+          "value": 77.55,
+          "yoy": -0.49,
+          "pop": 1.53,
+          "rawValue": 2096.95
+        },
+        {
+          "date": "2016-06",
+          "value": 77.62,
+          "yoy": 1.73,
+          "pop": 0.09,
+          "rawValue": 2098.86
+        },
+        {
+          "date": "2016-07",
+          "value": 80.38,
+          "yoy": 3.32,
+          "pop": 3.56,
+          "rawValue": 2173.6
+        },
+        {
+          "date": "2016-08",
+          "value": 80.28,
+          "yoy": 10.08,
+          "pop": -0.12,
+          "rawValue": 2170.95
+        },
+        {
+          "date": "2016-09",
+          "value": 80.18,
+          "yoy": 12.93,
+          "pop": -0.12,
+          "rawValue": 2168.27
+        },
+        {
+          "date": "2016-10",
+          "value": 78.63,
+          "yoy": 2.25,
+          "pop": -1.93,
+          "rawValue": 2126.15
+        },
+        {
+          "date": "2016-11",
+          "value": 81.31,
+          "yoy": 5.68,
+          "pop": 3.41,
+          "rawValue": 2198.81
+        },
+        {
+          "date": "2016-12",
+          "value": 82.79,
+          "yoy": 9.53,
+          "pop": 1.82,
+          "rawValue": 2238.83
+        },
+        {
+          "date": "2017-01",
+          "value": 84.27,
+          "yoy": 17.45,
+          "pop": 1.79,
           "rawValue": 2278.87
         },
         {
           "date": "2017-02",
           "value": 87.41,
-          "yoy": null,
+          "yoy": 22.32,
           "pop": 3.73,
           "rawValue": 2363.64
         },
         {
           "date": "2017-03",
           "value": 87.38,
-          "yoy": null,
+          "yoy": 14.72,
           "pop": -0.03,
           "rawValue": 2362.72
         },
         {
           "date": "2017-04",
           "value": 88.17,
-          "yoy": null,
+          "yoy": 15.44,
           "pop": 0.9,
           "rawValue": 2384.2
         },
         {
           "date": "2017-05",
           "value": 89.19,
-          "yoy": null,
+          "yoy": 15.01,
           "pop": 1.16,
           "rawValue": 2411.8
         },
         {
           "date": "2017-06",
           "value": 89.62,
-          "yoy": null,
+          "yoy": 15.46,
           "pop": 0.48,
           "rawValue": 2423.41
         },
         {
           "date": "2017-07",
           "value": 91.35,
-          "yoy": null,
+          "yoy": 13.65,
           "pop": 1.93,
           "rawValue": 2470.3
         },
         {
           "date": "2017-08",
           "value": 91.4,
-          "yoy": null,
+          "yoy": 13.85,
           "pop": 0.05,
           "rawValue": 2471.65
         },
         {
           "date": "2017-09",
           "value": 93.17,
-          "yoy": null,
+          "yoy": 16.2,
           "pop": 1.94,
           "rawValue": 2519.36
         },
         {
           "date": "2017-10",
           "value": 95.24,
-          "yoy": null,
+          "yoy": 21.12,
           "pop": 2.22,
           "rawValue": 2575.26
         },
         {
           "date": "2017-11",
           "value": 97.91,
-          "yoy": null,
+          "yoy": 20.42,
           "pop": 2.8,
           "rawValue": 2647.58
         },
         {
           "date": "2017-12",
           "value": 98.87,
-          "yoy": null,
+          "yoy": 19.42,
           "pop": 0.98,
           "rawValue": 2673.61
         },
@@ -40439,86 +40607,254 @@
           "isRate": false,
           "observations": [
             {
-              "date": "2017-01",
-              "value": 74.08,
+              "date": "2015-01",
+              "value": 60.06,
               "yoy": null,
               "pop": null,
+              "rawValue": 4148.43
+            },
+            {
+              "date": "2015-02",
+              "value": 64.29,
+              "yoy": null,
+              "pop": 7.04,
+              "rawValue": 4440.67
+            },
+            {
+              "date": "2015-03",
+              "value": 62.74,
+              "yoy": null,
+              "pop": -2.41,
+              "rawValue": 4333.69
+            },
+            {
+              "date": "2015-04",
+              "value": 63.91,
+              "yoy": null,
+              "pop": 1.86,
+              "rawValue": 4414.25
+            },
+            {
+              "date": "2015-05",
+              "value": 65.27,
+              "yoy": null,
+              "pop": 2.13,
+              "rawValue": 4508.25
+            },
+            {
+              "date": "2015-06",
+              "value": 63.66,
+              "yoy": null,
+              "pop": -2.47,
+              "rawValue": 4396.76
+            },
+            {
+              "date": "2015-07",
+              "value": 66.44,
+              "yoy": null,
+              "pop": 4.37,
+              "rawValue": 4588.91
+            },
+            {
+              "date": "2015-08",
+              "value": 61.89,
+              "yoy": null,
+              "pop": -6.85,
+              "rawValue": 4274.58
+            },
+            {
+              "date": "2015-09",
+              "value": 60.54,
+              "yoy": null,
+              "pop": -2.18,
+              "rawValue": 4181.06
+            },
+            {
+              "date": "2015-10",
+              "value": 67.31,
+              "yoy": null,
+              "pop": 11.18,
+              "rawValue": 4648.83
+            },
+            {
+              "date": "2015-11",
+              "value": 67.53,
+              "yoy": null,
+              "pop": 0.33,
+              "rawValue": 4664.51
+            },
+            {
+              "date": "2015-12",
+              "value": 66.5,
+              "yoy": null,
+              "pop": -1.53,
+              "rawValue": 4593.27
+            },
+            {
+              "date": "2016-01",
+              "value": 61.96,
+              "yoy": 3.16,
+              "pop": -6.83,
+              "rawValue": 4279.17
+            },
+            {
+              "date": "2016-02",
+              "value": 60.83,
+              "yoy": -5.38,
+              "pop": -1.82,
+              "rawValue": 4201.12
+            },
+            {
+              "date": "2016-03",
+              "value": 64.92,
+              "yoy": 3.47,
+              "pop": 6.72,
+              "rawValue": 4483.66
+            },
+            {
+              "date": "2016-04",
+              "value": 62.86,
+              "yoy": -1.64,
+              "pop": -3.17,
+              "rawValue": 4341.3
+            },
+            {
+              "date": "2016-05",
+              "value": 65.5,
+              "yoy": 0.35,
+              "pop": 4.2,
+              "rawValue": 4523.89
+            },
+            {
+              "date": "2016-06",
+              "value": 63.96,
+              "yoy": 0.47,
+              "pop": -2.35,
+              "rawValue": 4417.7
+            },
+            {
+              "date": "2016-07",
+              "value": 68.49,
+              "yoy": 3.09,
+              "pop": 7.08,
+              "rawValue": 4730.23
+            },
+            {
+              "date": "2016-08",
+              "value": 69.08,
+              "yoy": 11.62,
+              "pop": 0.86,
+              "rawValue": 4771.05
+            },
+            {
+              "date": "2016-09",
+              "value": 70.59,
+              "yoy": 16.6,
+              "pop": 2.19,
+              "rawValue": 4875.7
+            },
+            {
+              "date": "2016-10",
+              "value": 69.51,
+              "yoy": 3.27,
+              "pop": -1.53,
+              "rawValue": 4801.27
+            },
+            {
+              "date": "2016-11",
+              "value": 69.65,
+              "yoy": 3.14,
+              "pop": 0.2,
+              "rawValue": 4810.81
+            },
+            {
+              "date": "2016-12",
+              "value": 70.42,
+              "yoy": 5.89,
+              "pop": 1.11,
+              "rawValue": 4863.62
+            },
+            {
+              "date": "2017-01",
+              "value": 74.08,
+              "yoy": 19.56,
+              "pop": 5.2,
               "rawValue": 5116.77
             },
             {
               "date": "2017-02",
               "value": 77.17,
-              "yoy": null,
+              "yoy": 26.86,
               "pop": 4.17,
               "rawValue": 5330.31
             },
             {
               "date": "2017-03",
               "value": 78.71,
-              "yoy": null,
+              "yoy": 21.24,
               "pop": 2.0,
               "rawValue": 5436.23
             },
             {
               "date": "2017-04",
               "value": 80.84,
-              "yoy": null,
+              "yoy": 28.6,
               "pop": 2.71,
               "rawValue": 5583.53
             },
             {
               "date": "2017-05",
               "value": 83.81,
-              "yoy": null,
+              "yoy": 27.95,
               "pop": 3.67,
               "rawValue": 5788.8
             },
             {
               "date": "2017-06",
               "value": 81.76,
-              "yoy": null,
+              "yoy": 27.83,
               "pop": -2.45,
               "rawValue": 5646.92
             },
             {
               "date": "2017-07",
               "value": 85.14,
-              "yoy": null,
+              "yoy": 24.31,
               "pop": 4.13,
               "rawValue": 5880.33
             },
             {
               "date": "2017-08",
               "value": 86.71,
-              "yoy": null,
+              "yoy": 25.52,
               "pop": 1.84,
               "rawValue": 5988.6
             },
             {
               "date": "2017-09",
               "value": 86.57,
-              "yoy": null,
+              "yoy": 22.64,
               "pop": -0.16,
               "rawValue": 5979.3
             },
             {
               "date": "2017-10",
               "value": 90.47,
-              "yoy": null,
+              "yoy": 30.15,
               "pop": 4.51,
               "rawValue": 6248.56
             },
             {
               "date": "2017-11",
               "value": 92.16,
-              "yoy": null,
+              "yoy": 32.32,
               "pop": 1.87,
               "rawValue": 6365.56
             },
             {
               "date": "2017-12",
               "value": 92.61,
-              "yoy": null,
+              "yoy": 31.51,
               "pop": 0.49,
               "rawValue": 6396.42
             },
@@ -41304,86 +41640,247 @@
       "constituents": [],
       "observations": [
         {
-          "date": "2016-12",
-          "value": 89.8,
+          "date": "2015-01",
+          "value": 91.39,
           "yoy": null,
           "pop": null,
+          "rawValue": 2.94
+        },
+        {
+          "date": "2015-02",
+          "value": 103.51,
+          "yoy": null,
+          "pop": 13.26,
+          "rawValue": 3.33
+        },
+        {
+          "date": "2015-03",
+          "value": 121.69,
+          "yoy": null,
+          "pop": 17.56,
+          "rawValue": 3.92
+        },
+        {
+          "date": "2015-04",
+          "value": 123.72,
+          "yoy": null,
+          "pop": 1.67,
+          "rawValue": 3.98
+        },
+        {
+          "date": "2015-05",
+          "value": 115.15,
+          "yoy": null,
+          "pop": -6.93,
+          "rawValue": 3.71
+        },
+        {
+          "date": "2015-06",
+          "value": 98.89,
+          "yoy": null,
+          "pop": -14.12,
+          "rawValue": 3.18
+        },
+        {
+          "date": "2015-07",
+          "value": 87.18,
+          "yoy": null,
+          "pop": -11.84,
+          "rawValue": 2.81
+        },
+        {
+          "date": "2015-08",
+          "value": 82.71,
+          "yoy": null,
+          "pop": -5.13,
+          "rawValue": 2.66
+        },
+        {
+          "date": "2015-09",
+          "value": 92.06,
+          "yoy": null,
+          "pop": 11.3,
+          "rawValue": 2.96
+        },
+        {
+          "date": "2015-10",
+          "value": 92.68,
+          "yoy": null,
+          "pop": 0.67,
+          "rawValue": 2.98
+        },
+        {
+          "date": "2015-11",
+          "value": 97.02,
+          "yoy": null,
+          "pop": 4.68,
+          "rawValue": 3.12
+        },
+        {
+          "date": "2015-12",
+          "value": 76.43,
+          "yoy": null,
+          "pop": -21.22,
+          "rawValue": 2.46
+        },
+        {
+          "date": "2016-01",
+          "value": 74.71,
+          "yoy": -18.25,
+          "pop": -2.25,
+          "rawValue": 2.41
+        },
+        {
+          "date": "2016-02",
+          "value": 83.71,
+          "yoy": -19.13,
+          "pop": 12.05,
+          "rawValue": 2.7
+        },
+        {
+          "date": "2016-03",
+          "value": 82.23,
+          "yoy": -32.43,
+          "pop": -1.77,
+          "rawValue": 2.65
+        },
+        {
+          "date": "2016-04",
+          "value": 82.67,
+          "yoy": -33.18,
+          "pop": 0.54,
+          "rawValue": 2.66
+        },
+        {
+          "date": "2016-05",
+          "value": 82.46,
+          "yoy": -28.39,
+          "pop": -0.25,
+          "rawValue": 2.65
+        },
+        {
+          "date": "2016-06",
+          "value": 84.89,
+          "yoy": -14.16,
+          "pop": 2.95,
+          "rawValue": 2.73
+        },
+        {
+          "date": "2016-07",
+          "value": 88.41,
+          "yoy": 1.41,
+          "pop": 4.15,
+          "rawValue": 2.85
+        },
+        {
+          "date": "2016-08",
+          "value": 86.66,
+          "yoy": 4.78,
+          "pop": -1.98,
+          "rawValue": 2.79
+        },
+        {
+          "date": "2016-09",
+          "value": 88.59,
+          "yoy": -3.77,
+          "pop": 2.23,
+          "rawValue": 2.85
+        },
+        {
+          "date": "2016-10",
+          "value": 93.83,
+          "yoy": 1.24,
+          "pop": 5.91,
+          "rawValue": 3.02
+        },
+        {
+          "date": "2016-11",
+          "value": 87.79,
+          "yoy": -9.51,
+          "pop": -6.44,
+          "rawValue": 2.83
+        },
+        {
+          "date": "2016-12",
+          "value": 89.8,
+          "yoy": 17.49,
+          "pop": 2.29,
           "rawValue": 2.89
         },
         {
           "date": "2017-01",
           "value": 91.34,
-          "yoy": null,
+          "yoy": 22.26,
           "pop": 1.71,
           "rawValue": 2.94
         },
         {
           "date": "2017-02",
           "value": 91.58,
-          "yoy": null,
+          "yoy": 9.4,
           "pop": 0.26,
           "rawValue": 2.95
         },
         {
           "date": "2017-03",
           "value": 90.97,
-          "yoy": null,
+          "yoy": 10.63,
           "pop": -0.67,
           "rawValue": 2.93
         },
         {
           "date": "2017-04",
           "value": 92.51,
-          "yoy": null,
+          "yoy": 11.9,
           "pop": 1.69,
           "rawValue": 2.98
         },
         {
           "date": "2017-05",
           "value": 97.68,
-          "yoy": null,
+          "yoy": 18.46,
           "pop": 5.59,
           "rawValue": 3.14
         },
         {
           "date": "2017-06",
           "value": 100.49,
-          "yoy": null,
+          "yoy": 18.38,
           "pop": 2.88,
           "rawValue": 3.24
         },
         {
           "date": "2017-07",
           "value": 102.98,
-          "yoy": null,
+          "yoy": 16.48,
           "pop": 2.48,
           "rawValue": 3.32
         },
         {
           "date": "2017-08",
           "value": 103.34,
-          "yoy": null,
+          "yoy": 19.25,
           "pop": 0.35,
           "rawValue": 3.33
         },
         {
           "date": "2017-09",
           "value": 107.7,
-          "yoy": null,
+          "yoy": 21.57,
           "pop": 4.22,
           "rawValue": 3.47
         },
         {
           "date": "2017-10",
           "value": 107.49,
-          "yoy": null,
+          "yoy": 14.56,
           "pop": -0.19,
           "rawValue": 3.46
         },
         {
           "date": "2017-11",
           "value": 108.11,
-          "yoy": null,
+          "yoy": 23.15,
           "pop": 0.58,
           "rawValue": 3.48
         },
@@ -42161,86 +42658,247 @@
           "isRate": false,
           "observations": [
             {
-              "date": "2016-12",
-              "value": 89.04,
+              "date": "2015-01",
+              "value": 87.9,
               "yoy": null,
               "pop": null,
+              "rawValue": 18797.94
+            },
+            {
+              "date": "2015-02",
+              "value": 89.81,
+              "yoy": null,
+              "pop": 2.17,
+              "rawValue": 19206.99
+            },
+            {
+              "date": "2015-03",
+              "value": 91.28,
+              "yoy": null,
+              "pop": 1.64,
+              "rawValue": 19520.01
+            },
+            {
+              "date": "2015-04",
+              "value": 96.16,
+              "yoy": null,
+              "pop": 5.35,
+              "rawValue": 20563.15
+            },
+            {
+              "date": "2015-05",
+              "value": 94.63,
+              "yoy": null,
+              "pop": -1.59,
+              "rawValue": 20235.73
+            },
+            {
+              "date": "2015-06",
+              "value": 96.26,
+              "yoy": null,
+              "pop": 1.72,
+              "rawValue": 20585.24
+            },
+            {
+              "date": "2015-07",
+              "value": 88.33,
+              "yoy": null,
+              "pop": -8.24,
+              "rawValue": 18890.48
+            },
+            {
+              "date": "2015-08",
+              "value": 81.31,
+              "yoy": null,
+              "pop": -7.95,
+              "rawValue": 17388.15
+            },
+            {
+              "date": "2015-09",
+              "value": 89.24,
+              "yoy": null,
+              "pop": 9.75,
+              "rawValue": 19083.1
+            },
+            {
+              "date": "2015-10",
+              "value": 92.34,
+              "yoy": null,
+              "pop": 3.47,
+              "rawValue": 19747.47
+            },
+            {
+              "date": "2015-11",
+              "value": 89.0,
+              "yoy": null,
+              "pop": -3.62,
+              "rawValue": 19033.71
+            },
+            {
+              "date": "2015-12",
+              "value": 81.92,
+              "yoy": null,
+              "pop": -7.96,
+              "rawValue": 17518.3
+            },
+            {
+              "date": "2016-01",
+              "value": 74.94,
+              "yoy": -14.74,
+              "pop": -8.52,
+              "rawValue": 16026.76
+            },
+            {
+              "date": "2016-02",
+              "value": 78.37,
+              "yoy": -12.74,
+              "pop": 4.58,
+              "rawValue": 16758.67
+            },
+            {
+              "date": "2016-03",
+              "value": 77.93,
+              "yoy": -14.63,
+              "pop": -0.56,
+              "rawValue": 16666.05
+            },
+            {
+              "date": "2016-04",
+              "value": 80.59,
+              "yoy": -16.19,
+              "pop": 3.41,
+              "rawValue": 17234.98
+            },
+            {
+              "date": "2016-05",
+              "value": 72.84,
+              "yoy": -23.03,
+              "pop": -9.62,
+              "rawValue": 15575.92
+            },
+            {
+              "date": "2016-06",
+              "value": 77.48,
+              "yoy": -19.51,
+              "pop": 6.37,
+              "rawValue": 16569.27
+            },
+            {
+              "date": "2016-07",
+              "value": 78.97,
+              "yoy": -10.6,
+              "pop": 1.92,
+              "rawValue": 16887.4
+            },
+            {
+              "date": "2016-08",
+              "value": 76.92,
+              "yoy": -5.4,
+              "pop": -2.6,
+              "rawValue": 16449.84
+            },
+            {
+              "date": "2016-09",
+              "value": 81.48,
+              "yoy": -8.7,
+              "pop": 5.93,
+              "rawValue": 17425.02
+            },
+            {
+              "date": "2016-10",
+              "value": 85.61,
+              "yoy": -7.29,
+              "pop": 5.07,
+              "rawValue": 18308.48
+            },
+            {
+              "date": "2016-11",
+              "value": 89.38,
+              "yoy": 0.43,
+              "pop": 4.4,
+              "rawValue": 19114.37
+            },
+            {
+              "date": "2016-12",
+              "value": 89.04,
+              "yoy": 8.69,
+              "pop": -0.38,
               "rawValue": 19041.34
             },
             {
               "date": "2017-01",
               "value": 89.4,
-              "yoy": null,
+              "yoy": 19.3,
               "pop": 0.4,
               "rawValue": 19118.99
             },
             {
               "date": "2017-02",
               "value": 88.42,
-              "yoy": null,
+              "yoy": 12.82,
               "pop": -1.1,
               "rawValue": 18909.26
             },
             {
               "date": "2017-03",
               "value": 89.77,
-              "yoy": null,
+              "yoy": 15.19,
               "pop": 1.53,
               "rawValue": 19196.74
             },
             {
               "date": "2017-04",
               "value": 91.89,
-              "yoy": null,
+              "yoy": 14.02,
               "pop": 2.36,
               "rawValue": 19650.57
             },
             {
               "date": "2017-05",
               "value": 93.68,
-              "yoy": null,
+              "yoy": 28.61,
               "pop": 1.95,
               "rawValue": 20033.43
             },
             {
               "date": "2017-06",
               "value": 93.17,
-              "yoy": null,
+              "yoy": 20.25,
               "pop": -0.54,
               "rawValue": 19925.18
             },
             {
               "date": "2017-07",
               "value": 91.87,
-              "yoy": null,
+              "yoy": 16.34,
               "pop": -1.4,
               "rawValue": 19646.24
             },
             {
               "date": "2017-08",
               "value": 95.19,
-              "yoy": null,
+              "yoy": 23.75,
               "pop": 3.61,
               "rawValue": 20356.28
             },
             {
               "date": "2017-09",
               "value": 102.93,
-              "yoy": null,
+              "yoy": 26.33,
               "pop": 8.13,
               "rawValue": 22011.61
             },
             {
               "date": "2017-10",
               "value": 106.27,
-              "yoy": null,
+              "yoy": 24.13,
               "pop": 3.24,
               "rawValue": 22724.96
             },
             {
               "date": "2017-11",
               "value": 106.45,
-              "yoy": null,
+              "yoy": 19.1,
               "pop": 0.17,
               "rawValue": 22764.94
             },
@@ -46833,21 +47491,141 @@
       "constituents": [],
       "observations": [
         {
-          "date": "2017-02",
-          "value": 55.59,
+          "date": "2015-01",
+          "value": 52.99,
           "yoy": null,
           "pop": null
         },
         {
+          "date": "2015-04",
+          "value": 66.78,
+          "yoy": null,
+          "pop": 26.02
+        },
+        {
+          "date": "2015-05",
+          "value": 65.56,
+          "yoy": null,
+          "pop": -1.83
+        },
+        {
+          "date": "2015-06",
+          "value": 63.59,
+          "yoy": null,
+          "pop": -3.0
+        },
+        {
+          "date": "2015-07",
+          "value": 52.21,
+          "yoy": null,
+          "pop": -17.9
+        },
+        {
+          "date": "2015-08",
+          "value": 54.15,
+          "yoy": null,
+          "pop": 3.72
+        },
+        {
+          "date": "2015-09",
+          "value": 48.37,
+          "yoy": null,
+          "pop": -10.67
+        },
+        {
+          "date": "2015-10",
+          "value": 49.56,
+          "yoy": null,
+          "pop": 2.46
+        },
+        {
+          "date": "2015-12",
+          "value": 37.28,
+          "yoy": null,
+          "pop": -24.78
+        },
+        {
+          "date": "2016-01",
+          "value": 34.74,
+          "yoy": -34.44,
+          "pop": -6.81
+        },
+        {
+          "date": "2016-02",
+          "value": 35.97,
+          "yoy": null,
+          "pop": 3.54
+        },
+        {
+          "date": "2016-03",
+          "value": 39.6,
+          "yoy": null,
+          "pop": 10.09
+        },
+        {
+          "date": "2016-04",
+          "value": 48.13,
+          "yoy": -27.93,
+          "pop": 21.54
+        },
+        {
+          "date": "2016-06",
+          "value": 49.68,
+          "yoy": -21.87,
+          "pop": 3.22
+        },
+        {
+          "date": "2016-07",
+          "value": 42.46,
+          "yoy": -18.67,
+          "pop": -14.53
+        },
+        {
+          "date": "2016-08",
+          "value": 47.04,
+          "yoy": -13.13,
+          "pop": 10.79
+        },
+        {
+          "date": "2016-09",
+          "value": 49.06,
+          "yoy": 1.43,
+          "pop": 4.29
+        },
+        {
+          "date": "2016-10",
+          "value": 48.3,
+          "yoy": -2.54,
+          "pop": -1.55
+        },
+        {
+          "date": "2016-11",
+          "value": 50.47,
+          "yoy": null,
+          "pop": 4.49
+        },
+        {
+          "date": "2016-12",
+          "value": 56.13,
+          "yoy": 50.56,
+          "pop": 11.21
+        },
+        {
+          "date": "2017-02",
+          "value": 55.59,
+          "yoy": 54.55,
+          "pop": -0.96
+        },
+        {
           "date": "2017-03",
           "value": 52.83,
-          "yoy": null,
+          "yoy": 33.41,
           "pop": -4.96
         },
         {
           "date": "2017-04",
           "value": 51.73,
-          "yoy": null,
+          "yoy": 7.48,
           "pop": -2.08
         },
         {
@@ -46859,37 +47637,37 @@
         {
           "date": "2017-06",
           "value": 47.92,
-          "yoy": null,
+          "yoy": -3.54,
           "pop": -4.75
         },
         {
           "date": "2017-07",
           "value": 52.65,
-          "yoy": null,
+          "yoy": 24.0,
           "pop": 9.87
         },
         {
           "date": "2017-08",
           "value": 52.38,
-          "yoy": null,
+          "yoy": 11.35,
           "pop": -0.51
         },
         {
           "date": "2017-09",
           "value": 57.54,
-          "yoy": null,
+          "yoy": 17.28,
           "pop": 9.85
         },
         {
           "date": "2017-11",
           "value": 63.57,
-          "yoy": null,
+          "yoy": 25.96,
           "pop": 10.48
         },
         {
           "date": "2017-12",
           "value": 66.6,
-          "yoy": null,
+          "yoy": 18.65,
           "pop": 4.77
         },
         {
@@ -47468,21 +48246,141 @@
       "constituents": [],
       "observations": [
         {
-          "date": "2017-02",
-          "value": 1252.6,
+          "date": "2015-01",
+          "value": 1278.5,
           "yoy": null,
           "pop": null
         },
         {
+          "date": "2015-04",
+          "value": 1182.4,
+          "yoy": null,
+          "pop": -7.52
+        },
+        {
+          "date": "2015-05",
+          "value": 1189.4,
+          "yoy": null,
+          "pop": 0.59
+        },
+        {
+          "date": "2015-06",
+          "value": 1171.5,
+          "yoy": null,
+          "pop": -1.5
+        },
+        {
+          "date": "2015-07",
+          "value": 1094.9,
+          "yoy": null,
+          "pop": -6.54
+        },
+        {
+          "date": "2015-08",
+          "value": 1131.6,
+          "yoy": null,
+          "pop": 3.35
+        },
+        {
+          "date": "2015-09",
+          "value": 1115.5,
+          "yoy": null,
+          "pop": -1.42
+        },
+        {
+          "date": "2015-10",
+          "value": 1141.5,
+          "yoy": null,
+          "pop": 2.33
+        },
+        {
+          "date": "2015-12",
+          "value": 1060.3,
+          "yoy": null,
+          "pop": -7.11
+        },
+        {
+          "date": "2016-01",
+          "value": 1116.4,
+          "yoy": -12.68,
+          "pop": 5.29
+        },
+        {
+          "date": "2016-02",
+          "value": 1233.9,
+          "yoy": null,
+          "pop": 10.52
+        },
+        {
+          "date": "2016-03",
+          "value": 1234.2,
+          "yoy": null,
+          "pop": 0.02
+        },
+        {
+          "date": "2016-04",
+          "value": 1289.2,
+          "yoy": 9.03,
+          "pop": 4.46
+        },
+        {
+          "date": "2016-06",
+          "value": 1318.4,
+          "yoy": 12.54,
+          "pop": 2.26
+        },
+        {
+          "date": "2016-07",
+          "value": 1349.0,
+          "yoy": 23.21,
+          "pop": 2.32
+        },
+        {
+          "date": "2016-08",
+          "value": 1306.9,
+          "yoy": 15.49,
+          "pop": -3.12
+        },
+        {
+          "date": "2016-09",
+          "value": 1313.3,
+          "yoy": 17.73,
+          "pop": 0.49
+        },
+        {
+          "date": "2016-10",
+          "value": 1271.5,
+          "yoy": 11.39,
+          "pop": -3.18
+        },
+        {
+          "date": "2016-11",
+          "value": 1170.8,
+          "yoy": null,
+          "pop": -7.92
+        },
+        {
+          "date": "2016-12",
+          "value": 1150.0,
+          "yoy": 8.46,
+          "pop": -1.78
+        },
+        {
+          "date": "2017-02",
+          "value": 1252.6,
+          "yoy": 1.52,
+          "pop": 8.92
+        },
+        {
           "date": "2017-03",
           "value": 1247.3,
-          "yoy": null,
+          "yoy": 1.06,
           "pop": -0.42
         },
         {
           "date": "2017-04",
           "value": 1266.1,
-          "yoy": null,
+          "yoy": -1.79,
           "pop": 1.51
         },
         {
@@ -47494,37 +48392,37 @@
         {
           "date": "2017-06",
           "value": 1240.7,
-          "yoy": null,
+          "yoy": -5.89,
           "pop": -2.46
         },
         {
           "date": "2017-07",
           "value": 1266.6,
-          "yoy": null,
+          "yoy": -6.11,
           "pop": 2.09
         },
         {
           "date": "2017-08",
           "value": 1316.2,
-          "yoy": null,
+          "yoy": 0.71,
           "pop": 3.92
         },
         {
           "date": "2017-09",
           "value": 1281.5,
-          "yoy": null,
+          "yoy": -2.42,
           "pop": -2.64
         },
         {
           "date": "2017-11",
           "value": 1273.2,
-          "yoy": null,
+          "yoy": 8.75,
           "pop": -0.65
         },
         {
           "date": "2017-12",
           "value": 1306.3,
-          "yoy": null,
+          "yoy": 13.59,
           "pop": 2.6
         },
         {
@@ -48095,83 +48993,227 @@
       "chartType": "area",
       "isRate": false,
       "latestDate": "2027-01",
-      "latestValue": 49160.88,
-      "latestYoy": -37.47,
-      "latestPop": -1.56,
+      "latestValue": 49311.48,
+      "latestYoy": -37.28,
+      "latestPop": -1.25,
       "freshness": "fresh",
       "updatedAt": "2027-01-01T04:26:29Z",
       "constituents": [],
       "observations": [
         {
-          "date": "2017-01",
-          "value": 970.4,
+          "date": "2015-01",
+          "value": 217.46,
           "yoy": null,
           "pop": null
         },
         {
+          "date": "2015-02",
+          "value": 254.26,
+          "yoy": null,
+          "pop": 16.92
+        },
+        {
+          "date": "2015-03",
+          "value": 244.22,
+          "yoy": null,
+          "pop": -3.95
+        },
+        {
+          "date": "2015-04",
+          "value": 236.15,
+          "yoy": null,
+          "pop": -3.3
+        },
+        {
+          "date": "2015-05",
+          "value": 230.19,
+          "yoy": null,
+          "pop": -2.52
+        },
+        {
+          "date": "2015-06",
+          "value": 263.07,
+          "yoy": null,
+          "pop": 14.28
+        },
+        {
+          "date": "2015-07",
+          "value": 284.65,
+          "yoy": null,
+          "pop": 8.2
+        },
+        {
+          "date": "2015-08",
+          "value": 230.06,
+          "yoy": null,
+          "pop": -19.18
+        },
+        {
+          "date": "2015-09",
+          "value": 236.06,
+          "yoy": null,
+          "pop": 2.61
+        },
+        {
+          "date": "2015-10",
+          "value": 314.17,
+          "yoy": null,
+          "pop": 33.09
+        },
+        {
+          "date": "2015-11",
+          "value": 377.32,
+          "yoy": null,
+          "pop": 20.1
+        },
+        {
+          "date": "2015-12",
+          "value": 430.57,
+          "yoy": null,
+          "pop": 14.11
+        },
+        {
+          "date": "2016-01",
+          "value": 368.77,
+          "yoy": 69.58,
+          "pop": -14.35
+        },
+        {
+          "date": "2016-02",
+          "value": 437.7,
+          "yoy": 72.15,
+          "pop": 18.69
+        },
+        {
+          "date": "2016-03",
+          "value": 416.73,
+          "yoy": 70.64,
+          "pop": -4.79
+        },
+        {
+          "date": "2016-04",
+          "value": 448.32,
+          "yoy": 89.85,
+          "pop": 7.58
+        },
+        {
+          "date": "2016-05",
+          "value": 531.39,
+          "yoy": 130.85,
+          "pop": 18.53
+        },
+        {
+          "date": "2016-06",
+          "value": 673.34,
+          "yoy": 155.95,
+          "pop": 26.71
+        },
+        {
+          "date": "2016-07",
+          "value": 624.68,
+          "yoy": 119.46,
+          "pop": -7.23
+        },
+        {
+          "date": "2016-08",
+          "value": 575.47,
+          "yoy": 150.14,
+          "pop": -7.88
+        },
+        {
+          "date": "2016-09",
+          "value": 609.73,
+          "yoy": 158.29,
+          "pop": 5.95
+        },
+        {
+          "date": "2016-10",
+          "value": 700.97,
+          "yoy": 123.12,
+          "pop": 14.96
+        },
+        {
+          "date": "2016-11",
+          "value": 745.69,
+          "yoy": 97.63,
+          "pop": 6.38
+        },
+        {
+          "date": "2016-12",
+          "value": 963.74,
+          "yoy": 123.83,
+          "pop": 29.24
+        },
+        {
+          "date": "2017-01",
+          "value": 970.4,
+          "yoy": 163.15,
+          "pop": 0.69
+        },
+        {
           "date": "2017-02",
           "value": 1179.97,
-          "yoy": null,
+          "yoy": 169.58,
           "pop": 21.6
         },
         {
           "date": "2017-03",
           "value": 1071.79,
-          "yoy": null,
+          "yoy": 157.19,
           "pop": -9.17
         },
         {
           "date": "2017-04",
           "value": 1347.89,
-          "yoy": null,
+          "yoy": 200.65,
           "pop": 25.76
         },
         {
           "date": "2017-05",
           "value": 2286.41,
-          "yoy": null,
+          "yoy": 330.27,
           "pop": 69.63
         },
         {
           "date": "2017-06",
           "value": 2480.84,
-          "yoy": null,
+          "yoy": 268.44,
           "pop": 8.5
         },
         {
           "date": "2017-07",
           "value": 2875.34,
-          "yoy": null,
+          "yoy": 360.29,
           "pop": 15.9
         },
         {
           "date": "2017-08",
           "value": 4703.39,
-          "yoy": null,
+          "yoy": 717.31,
           "pop": 63.58
         },
         {
           "date": "2017-09",
           "value": 4338.71,
-          "yoy": null,
+          "yoy": 611.58,
           "pop": -7.75
         },
         {
           "date": "2017-10",
           "value": 6468.4,
-          "yoy": null,
+          "yoy": 822.78,
           "pop": 49.09
         },
         {
           "date": "2017-11",
           "value": 10233.6,
-          "yoy": null,
+          "yoy": 1272.37,
           "pop": 58.21
         },
         {
           "date": "2017-12",
           "value": 14156.4,
-          "yoy": null,
+          "yoy": 1368.9,
           "pop": 38.33
         },
         {
@@ -48824,9 +49866,9 @@
         },
         {
           "date": "2027-01",
-          "value": 49160.88,
-          "yoy": -37.47,
-          "pop": -1.56
+          "value": 49311.48,
+          "yoy": -37.28,
+          "pop": -1.25
         }
       ]
     },
@@ -48874,75 +49916,213 @@
       ],
       "observations": [
         {
-          "date": "2016-12",
-          "value": 68.66,
+          "date": "2015-01",
+          "value": 60.09,
           "yoy": null,
           "pop": null
         },
         {
+          "date": "2015-02",
+          "value": 59.6,
+          "yoy": null,
+          "pop": -0.82
+        },
+        {
+          "date": "2015-03",
+          "value": 61.32,
+          "yoy": null,
+          "pop": 2.89
+        },
+        {
+          "date": "2015-04",
+          "value": 58.45,
+          "yoy": null,
+          "pop": -4.68
+        },
+        {
+          "date": "2015-05",
+          "value": 57.74,
+          "yoy": null,
+          "pop": -1.21
+        },
+        {
+          "date": "2015-06",
+          "value": 55.05,
+          "yoy": null,
+          "pop": -4.66
+        },
+        {
+          "date": "2015-07",
+          "value": 51.3,
+          "yoy": null,
+          "pop": -6.81
+        },
+        {
+          "date": "2015-08",
+          "value": 53.15,
+          "yoy": null,
+          "pop": 3.61
+        },
+        {
+          "date": "2015-09",
+          "value": 56.62,
+          "yoy": null,
+          "pop": 6.53
+        },
+        {
+          "date": "2015-10",
+          "value": 63.41,
+          "yoy": null,
+          "pop": 11.99
+        },
+        {
+          "date": "2015-11",
+          "value": 65.35,
+          "yoy": null,
+          "pop": 3.06
+        },
+        {
+          "date": "2015-12",
+          "value": 62.8,
+          "yoy": null,
+          "pop": -3.9
+        },
+        {
+          "date": "2016-01",
+          "value": 66.89,
+          "yoy": 11.32,
+          "pop": 6.51
+        },
+        {
+          "date": "2016-02",
+          "value": 69.27,
+          "yoy": 16.22,
+          "pop": 3.56
+        },
+        {
+          "date": "2016-03",
+          "value": 69.13,
+          "yoy": 12.74,
+          "pop": -0.2
+        },
+        {
+          "date": "2016-04",
+          "value": 71.97,
+          "yoy": 23.13,
+          "pop": 4.11
+        },
+        {
+          "date": "2016-05",
+          "value": 72.18,
+          "yoy": 25.01,
+          "pop": 0.29
+        },
+        {
+          "date": "2016-06",
+          "value": 73.9,
+          "yoy": 34.24,
+          "pop": 2.38
+        },
+        {
+          "date": "2016-07",
+          "value": 75.92,
+          "yoy": 47.99,
+          "pop": 2.73
+        },
+        {
+          "date": "2016-08",
+          "value": 71.64,
+          "yoy": 34.79,
+          "pop": -5.64
+        },
+        {
+          "date": "2016-09",
+          "value": 70.2,
+          "yoy": 23.98,
+          "pop": -2.01
+        },
+        {
+          "date": "2016-10",
+          "value": 70.78,
+          "yoy": 11.62,
+          "pop": 0.83
+        },
+        {
+          "date": "2016-11",
+          "value": 69.0,
+          "yoy": 5.59,
+          "pop": -2.51
+        },
+        {
+          "date": "2016-12",
+          "value": 68.66,
+          "yoy": 9.33,
+          "pop": -0.49
+        },
+        {
           "date": "2017-01",
           "value": 67.85,
-          "yoy": null,
+          "yoy": 1.44,
           "pop": -1.18
         },
         {
           "date": "2017-02",
           "value": 70.11,
-          "yoy": null,
+          "yoy": 1.21,
           "pop": 3.33
         },
         {
           "date": "2017-03",
           "value": 72.46,
-          "yoy": null,
+          "yoy": 4.82,
           "pop": 3.35
         },
         {
           "date": "2017-04",
           "value": 73.58,
-          "yoy": null,
+          "yoy": 2.24,
           "pop": 1.55
         },
         {
           "date": "2017-05",
           "value": 80.51,
-          "yoy": null,
+          "yoy": 11.54,
           "pop": 9.42
         },
         {
           "date": "2017-06",
           "value": 84.47,
-          "yoy": null,
+          "yoy": 14.3,
           "pop": 4.92
         },
         {
           "date": "2017-07",
           "value": 87.12,
-          "yoy": null,
+          "yoy": 14.75,
           "pop": 3.14
         },
         {
           "date": "2017-08",
           "value": 92.58,
-          "yoy": null,
+          "yoy": 29.23,
           "pop": 6.27
         },
         {
           "date": "2017-09",
           "value": 97.17,
-          "yoy": null,
+          "yoy": 38.42,
           "pop": 4.96
         },
         {
           "date": "2017-10",
           "value": 103.6,
-          "yoy": null,
+          "yoy": 46.37,
           "pop": 6.62
         },
         {
           "date": "2017-11",
           "value": 109.02,
-          "yoy": null,
+          "yoy": 58.0,
           "pop": 5.23
         },
         {
@@ -49645,75 +50825,213 @@
       ],
       "observations": [
         {
-          "date": "2016-12",
-          "value": 74.04,
+          "date": "2015-01",
+          "value": 51.48,
           "yoy": null,
           "pop": null
         },
         {
+          "date": "2015-02",
+          "value": 51.3,
+          "yoy": null,
+          "pop": -0.35
+        },
+        {
+          "date": "2015-03",
+          "value": 52.32,
+          "yoy": null,
+          "pop": 1.99
+        },
+        {
+          "date": "2015-04",
+          "value": 55.41,
+          "yoy": null,
+          "pop": 5.91
+        },
+        {
+          "date": "2015-05",
+          "value": 58.41,
+          "yoy": null,
+          "pop": 5.41
+        },
+        {
+          "date": "2015-06",
+          "value": 59.32,
+          "yoy": null,
+          "pop": 1.56
+        },
+        {
+          "date": "2015-07",
+          "value": 59.74,
+          "yoy": null,
+          "pop": 0.71
+        },
+        {
+          "date": "2015-08",
+          "value": 57.59,
+          "yoy": null,
+          "pop": -3.6
+        },
+        {
+          "date": "2015-09",
+          "value": 59.76,
+          "yoy": null,
+          "pop": 3.77
+        },
+        {
+          "date": "2015-10",
+          "value": 58.08,
+          "yoy": null,
+          "pop": -2.81
+        },
+        {
+          "date": "2015-11",
+          "value": 53.17,
+          "yoy": null,
+          "pop": -8.45
+        },
+        {
+          "date": "2015-12",
+          "value": 53.3,
+          "yoy": null,
+          "pop": 0.24
+        },
+        {
+          "date": "2016-01",
+          "value": 55.94,
+          "yoy": 8.66,
+          "pop": 4.95
+        },
+        {
+          "date": "2016-02",
+          "value": 60.64,
+          "yoy": 18.21,
+          "pop": 8.4
+        },
+        {
+          "date": "2016-03",
+          "value": 62.42,
+          "yoy": 19.3,
+          "pop": 2.94
+        },
+        {
+          "date": "2016-04",
+          "value": 68.12,
+          "yoy": 22.94,
+          "pop": 9.13
+        },
+        {
+          "date": "2016-05",
+          "value": 69.72,
+          "yoy": 19.36,
+          "pop": 2.35
+        },
+        {
+          "date": "2016-06",
+          "value": 69.21,
+          "yoy": 16.67,
+          "pop": -0.73
+        },
+        {
+          "date": "2016-07",
+          "value": 77.54,
+          "yoy": 29.8,
+          "pop": 12.04
+        },
+        {
+          "date": "2016-08",
+          "value": 75.78,
+          "yoy": 31.59,
+          "pop": -2.27
+        },
+        {
+          "date": "2016-09",
+          "value": 73.71,
+          "yoy": 23.34,
+          "pop": -2.73
+        },
+        {
+          "date": "2016-10",
+          "value": 73.88,
+          "yoy": 27.2,
+          "pop": 0.23
+        },
+        {
+          "date": "2016-11",
+          "value": 75.45,
+          "yoy": 41.9,
+          "pop": 2.13
+        },
+        {
+          "date": "2016-12",
+          "value": 74.04,
+          "yoy": 38.91,
+          "pop": -1.87
+        },
+        {
           "date": "2017-01",
           "value": 72.76,
-          "yoy": null,
+          "yoy": 30.07,
           "pop": -1.73
         },
         {
           "date": "2017-02",
           "value": 73.81,
-          "yoy": null,
+          "yoy": 21.72,
           "pop": 1.44
         },
         {
           "date": "2017-03",
           "value": 77.8,
-          "yoy": null,
+          "yoy": 24.64,
           "pop": 5.41
         },
         {
           "date": "2017-04",
           "value": 82.65,
-          "yoy": null,
+          "yoy": 21.33,
           "pop": 6.23
         },
         {
           "date": "2017-05",
           "value": 84.93,
-          "yoy": null,
+          "yoy": 21.82,
           "pop": 2.76
         },
         {
           "date": "2017-06",
           "value": 83.82,
-          "yoy": null,
+          "yoy": 21.11,
           "pop": -1.31
         },
         {
           "date": "2017-07",
           "value": 86.24,
-          "yoy": null,
+          "yoy": 11.22,
           "pop": 2.89
         },
         {
           "date": "2017-08",
           "value": 93.17,
-          "yoy": null,
+          "yoy": 22.95,
           "pop": 8.04
         },
         {
           "date": "2017-09",
           "value": 96.21,
-          "yoy": null,
+          "yoy": 30.53,
           "pop": 3.26
         },
         {
           "date": "2017-10",
           "value": 98.76,
-          "yoy": null,
+          "yoy": 33.68,
           "pop": 2.65
         },
         {
           "date": "2017-11",
           "value": 104.39,
-          "yoy": null,
+          "yoy": 38.36,
           "pop": 5.7
         },
         {
@@ -50715,75 +52033,213 @@
       ],
       "observations": [
         {
-          "date": "2016-12",
-          "value": 92.92,
+          "date": "2015-01",
+          "value": 69.48,
           "yoy": null,
           "pop": null
         },
         {
+          "date": "2015-02",
+          "value": 68.16,
+          "yoy": null,
+          "pop": -1.9
+        },
+        {
+          "date": "2015-03",
+          "value": 69.98,
+          "yoy": null,
+          "pop": 2.67
+        },
+        {
+          "date": "2015-04",
+          "value": 71.98,
+          "yoy": null,
+          "pop": 2.86
+        },
+        {
+          "date": "2015-05",
+          "value": 73.26,
+          "yoy": null,
+          "pop": 1.78
+        },
+        {
+          "date": "2015-06",
+          "value": 73.41,
+          "yoy": null,
+          "pop": 0.2
+        },
+        {
+          "date": "2015-07",
+          "value": 72.69,
+          "yoy": null,
+          "pop": -0.98
+        },
+        {
+          "date": "2015-08",
+          "value": 74.95,
+          "yoy": null,
+          "pop": 3.11
+        },
+        {
+          "date": "2015-09",
+          "value": 73.84,
+          "yoy": null,
+          "pop": -1.48
+        },
+        {
+          "date": "2015-10",
+          "value": 82.37,
+          "yoy": null,
+          "pop": 11.55
+        },
+        {
+          "date": "2015-11",
+          "value": 81.51,
+          "yoy": null,
+          "pop": -1.04
+        },
+        {
+          "date": "2015-12",
+          "value": 74.54,
+          "yoy": null,
+          "pop": -8.55
+        },
+        {
+          "date": "2016-01",
+          "value": 73.82,
+          "yoy": 6.25,
+          "pop": -0.97
+        },
+        {
+          "date": "2016-02",
+          "value": 77.88,
+          "yoy": 14.26,
+          "pop": 5.5
+        },
+        {
+          "date": "2016-03",
+          "value": 73.01,
+          "yoy": 4.33,
+          "pop": -6.25
+        },
+        {
+          "date": "2016-04",
+          "value": 73.98,
+          "yoy": 2.78,
+          "pop": 1.33
+        },
+        {
+          "date": "2016-05",
+          "value": 70.5,
+          "yoy": -3.77,
+          "pop": -4.7
+        },
+        {
+          "date": "2016-06",
+          "value": 77.6,
+          "yoy": 5.71,
+          "pop": 10.07
+        },
+        {
+          "date": "2016-07",
+          "value": 78.81,
+          "yoy": 8.42,
+          "pop": 1.56
+        },
+        {
+          "date": "2016-08",
+          "value": 74.85,
+          "yoy": -0.13,
+          "pop": -5.02
+        },
+        {
+          "date": "2016-09",
+          "value": 73.76,
+          "yoy": -0.11,
+          "pop": -1.46
+        },
+        {
+          "date": "2016-10",
+          "value": 80.73,
+          "yoy": -1.99,
+          "pop": 9.45
+        },
+        {
+          "date": "2016-11",
+          "value": 79.72,
+          "yoy": -2.2,
+          "pop": -1.25
+        },
+        {
+          "date": "2016-12",
+          "value": 92.92,
+          "yoy": 24.66,
+          "pop": 16.56
+        },
+        {
           "date": "2017-01",
           "value": 86.9,
-          "yoy": null,
+          "yoy": 17.72,
           "pop": -6.48
         },
         {
           "date": "2017-02",
           "value": 84.81,
-          "yoy": null,
+          "yoy": 8.9,
           "pop": -2.41
         },
         {
           "date": "2017-03",
           "value": 86.93,
-          "yoy": null,
+          "yoy": 19.07,
           "pop": 2.5
         },
         {
           "date": "2017-04",
           "value": 85.8,
-          "yoy": null,
+          "yoy": 15.98,
           "pop": -1.3
         },
         {
           "date": "2017-05",
           "value": 88.55,
-          "yoy": null,
+          "yoy": 25.6,
           "pop": 3.21
         },
         {
           "date": "2017-06",
           "value": 84.16,
-          "yoy": null,
+          "yoy": 8.45,
           "pop": -4.96
         },
         {
           "date": "2017-07",
           "value": 85.19,
-          "yoy": null,
+          "yoy": 8.1,
           "pop": 1.22
         },
         {
           "date": "2017-08",
           "value": 96.33,
-          "yoy": null,
+          "yoy": 28.7,
           "pop": 13.08
         },
         {
           "date": "2017-09",
           "value": 108.74,
-          "yoy": null,
+          "yoy": 47.42,
           "pop": 12.88
         },
         {
           "date": "2017-10",
           "value": 121.9,
-          "yoy": null,
+          "yoy": 51.0,
           "pop": 12.1
         },
         {
           "date": "2017-11",
           "value": 126.88,
-          "yoy": null,
+          "yoy": 59.16,
           "pop": 4.09
         },
         {
@@ -51486,75 +52942,213 @@
       ],
       "observations": [
         {
-          "date": "2016-12",
-          "value": 117.66,
+          "date": "2015-01",
+          "value": 69.33,
           "yoy": null,
           "pop": null
         },
         {
+          "date": "2015-02",
+          "value": 69.74,
+          "yoy": null,
+          "pop": 0.59
+        },
+        {
+          "date": "2015-03",
+          "value": 72.88,
+          "yoy": null,
+          "pop": 4.5
+        },
+        {
+          "date": "2015-04",
+          "value": 77.79,
+          "yoy": null,
+          "pop": 6.74
+        },
+        {
+          "date": "2015-05",
+          "value": 78.22,
+          "yoy": null,
+          "pop": 0.55
+        },
+        {
+          "date": "2015-06",
+          "value": 67.36,
+          "yoy": null,
+          "pop": -13.88
+        },
+        {
+          "date": "2015-07",
+          "value": 66.28,
+          "yoy": null,
+          "pop": -1.6
+        },
+        {
+          "date": "2015-08",
+          "value": 69.45,
+          "yoy": null,
+          "pop": 4.78
+        },
+        {
+          "date": "2015-09",
+          "value": 69.66,
+          "yoy": null,
+          "pop": 0.3
+        },
+        {
+          "date": "2015-10",
+          "value": 67.2,
+          "yoy": null,
+          "pop": -3.53
+        },
+        {
+          "date": "2015-11",
+          "value": 61.6,
+          "yoy": null,
+          "pop": -8.33
+        },
+        {
+          "date": "2015-12",
+          "value": 65.63,
+          "yoy": null,
+          "pop": 6.54
+        },
+        {
+          "date": "2016-01",
+          "value": 64.98,
+          "yoy": -6.27,
+          "pop": -0.99
+        },
+        {
+          "date": "2016-02",
+          "value": 77.67,
+          "yoy": 11.37,
+          "pop": 19.53
+        },
+        {
+          "date": "2016-03",
+          "value": 77.16,
+          "yoy": 5.87,
+          "pop": -0.66
+        },
+        {
+          "date": "2016-04",
+          "value": 89.64,
+          "yoy": 15.23,
+          "pop": 16.17
+        },
+        {
+          "date": "2016-05",
+          "value": 97.1,
+          "yoy": 24.14,
+          "pop": 8.32
+        },
+        {
+          "date": "2016-06",
+          "value": 103.9,
+          "yoy": 54.25,
+          "pop": 7.0
+        },
+        {
+          "date": "2016-07",
+          "value": 121.08,
+          "yoy": 82.68,
+          "pop": 16.54
+        },
+        {
+          "date": "2016-08",
+          "value": 113.99,
+          "yoy": 64.13,
+          "pop": -5.86
+        },
+        {
+          "date": "2016-09",
+          "value": 117.52,
+          "yoy": 68.71,
+          "pop": 3.1
+        },
+        {
+          "date": "2016-10",
+          "value": 119.0,
+          "yoy": 77.08,
+          "pop": 1.26
+        },
+        {
+          "date": "2016-11",
+          "value": 120.34,
+          "yoy": 95.36,
+          "pop": 1.13
+        },
+        {
+          "date": "2016-12",
+          "value": 117.66,
+          "yoy": 79.28,
+          "pop": -2.23
+        },
+        {
           "date": "2017-01",
           "value": 107.04,
-          "yoy": null,
+          "yoy": 64.73,
           "pop": -9.03
         },
         {
           "date": "2017-02",
           "value": 104.5,
-          "yoy": null,
+          "yoy": 34.54,
           "pop": -2.37
         },
         {
           "date": "2017-03",
           "value": 106.72,
-          "yoy": null,
+          "yoy": 38.31,
           "pop": 2.12
         },
         {
           "date": "2017-04",
           "value": 106.85,
-          "yoy": null,
+          "yoy": 19.2,
           "pop": 0.12
         },
         {
           "date": "2017-05",
           "value": 106.45,
-          "yoy": null,
+          "yoy": 9.63,
           "pop": -0.37
         },
         {
           "date": "2017-06",
           "value": 106.98,
-          "yoy": null,
+          "yoy": 2.96,
           "pop": 0.5
         },
         {
           "date": "2017-07",
           "value": 112.88,
-          "yoy": null,
+          "yoy": -6.77,
           "pop": 5.52
         },
         {
           "date": "2017-08",
           "value": 128.12,
-          "yoy": null,
+          "yoy": 12.4,
           "pop": 13.5
         },
         {
           "date": "2017-09",
           "value": 143.11,
-          "yoy": null,
+          "yoy": 21.78,
           "pop": 11.7
         },
         {
           "date": "2017-10",
           "value": 118.66,
-          "yoy": null,
+          "yoy": -0.29,
           "pop": -17.08
         },
         {
           "date": "2017-11",
           "value": 117.16,
-          "yoy": null,
+          "yoy": -2.64,
           "pop": -1.26
         },
         {
@@ -52257,75 +53851,213 @@
       ],
       "observations": [
         {
-          "date": "2016-12",
-          "value": 105.63,
+          "date": "2015-01",
+          "value": 91.89,
           "yoy": null,
           "pop": null
         },
         {
+          "date": "2015-02",
+          "value": 96.8,
+          "yoy": null,
+          "pop": 5.34
+        },
+        {
+          "date": "2015-03",
+          "value": 102.2,
+          "yoy": null,
+          "pop": 5.58
+        },
+        {
+          "date": "2015-04",
+          "value": 99.71,
+          "yoy": null,
+          "pop": -2.44
+        },
+        {
+          "date": "2015-05",
+          "value": 100.89,
+          "yoy": null,
+          "pop": 1.18
+        },
+        {
+          "date": "2015-06",
+          "value": 90.96,
+          "yoy": null,
+          "pop": -9.84
+        },
+        {
+          "date": "2015-07",
+          "value": 85.82,
+          "yoy": null,
+          "pop": -5.65
+        },
+        {
+          "date": "2015-08",
+          "value": 87.35,
+          "yoy": null,
+          "pop": 1.78
+        },
+        {
+          "date": "2015-09",
+          "value": 90.1,
+          "yoy": null,
+          "pop": 3.15
+        },
+        {
+          "date": "2015-10",
+          "value": 94.0,
+          "yoy": null,
+          "pop": 4.33
+        },
+        {
+          "date": "2015-11",
+          "value": 88.72,
+          "yoy": null,
+          "pop": -5.62
+        },
+        {
+          "date": "2015-12",
+          "value": 84.13,
+          "yoy": null,
+          "pop": -5.17
+        },
+        {
+          "date": "2016-01",
+          "value": 88.17,
+          "yoy": -4.05,
+          "pop": 4.8
+        },
+        {
+          "date": "2016-02",
+          "value": 95.9,
+          "yoy": -0.93,
+          "pop": 8.77
+        },
+        {
+          "date": "2016-03",
+          "value": 89.37,
+          "yoy": -12.55,
+          "pop": -6.81
+        },
+        {
+          "date": "2016-04",
+          "value": 85.53,
+          "yoy": -14.22,
+          "pop": -4.3
+        },
+        {
+          "date": "2016-05",
+          "value": 83.92,
+          "yoy": -16.82,
+          "pop": -1.88
+        },
+        {
+          "date": "2016-06",
+          "value": 86.98,
+          "yoy": -4.38,
+          "pop": 3.65
+        },
+        {
+          "date": "2016-07",
+          "value": 91.24,
+          "yoy": 6.32,
+          "pop": 4.9
+        },
+        {
+          "date": "2016-08",
+          "value": 93.6,
+          "yoy": 7.16,
+          "pop": 2.59
+        },
+        {
+          "date": "2016-09",
+          "value": 93.27,
+          "yoy": 3.52,
+          "pop": -0.35
+        },
+        {
+          "date": "2016-10",
+          "value": 89.68,
+          "yoy": -4.6,
+          "pop": -3.85
+        },
+        {
+          "date": "2016-11",
+          "value": 100.62,
+          "yoy": 13.41,
+          "pop": 12.2
+        },
+        {
+          "date": "2016-12",
+          "value": 105.63,
+          "yoy": 25.56,
+          "pop": 4.98
+        },
+        {
           "date": "2017-01",
           "value": 110.57,
-          "yoy": null,
+          "yoy": 25.41,
           "pop": 4.68
         },
         {
           "date": "2017-02",
           "value": 114.67,
-          "yoy": null,
+          "yoy": 19.57,
           "pop": 3.71
         },
         {
           "date": "2017-03",
           "value": 113.21,
-          "yoy": null,
+          "yoy": 26.68,
           "pop": -1.27
         },
         {
           "date": "2017-04",
           "value": 116.63,
-          "yoy": null,
+          "yoy": 36.36,
           "pop": 3.02
         },
         {
           "date": "2017-05",
           "value": 115.45,
-          "yoy": null,
+          "yoy": 37.57,
           "pop": -1.01
         },
         {
           "date": "2017-06",
           "value": 107.83,
-          "yoy": null,
+          "yoy": 23.97,
           "pop": -6.6
         },
         {
           "date": "2017-07",
           "value": 111.15,
-          "yoy": null,
+          "yoy": 21.82,
           "pop": 3.08
         },
         {
           "date": "2017-08",
           "value": 113.61,
-          "yoy": null,
+          "yoy": 21.38,
           "pop": 2.21
         },
         {
           "date": "2017-09",
           "value": 114.38,
-          "yoy": null,
+          "yoy": 22.63,
           "pop": 0.68
         },
         {
           "date": "2017-10",
           "value": 111.33,
-          "yoy": null,
+          "yoy": 24.14,
           "pop": -2.67
         },
         {
           "date": "2017-11",
           "value": 104.55,
-          "yoy": null,
+          "yoy": 3.91,
           "pop": -6.09
         },
         {
@@ -53638,75 +55370,213 @@
       ],
       "observations": [
         {
-          "date": "2016-12",
-          "value": 95.37,
+          "date": "2015-01",
+          "value": 85.6,
           "yoy": null,
           "pop": null
         },
         {
+          "date": "2015-02",
+          "value": 81.8,
+          "yoy": null,
+          "pop": -4.44
+        },
+        {
+          "date": "2015-03",
+          "value": 83.42,
+          "yoy": null,
+          "pop": 1.98
+        },
+        {
+          "date": "2015-04",
+          "value": 84.83,
+          "yoy": null,
+          "pop": 1.69
+        },
+        {
+          "date": "2015-05",
+          "value": 85.03,
+          "yoy": null,
+          "pop": 0.24
+        },
+        {
+          "date": "2015-06",
+          "value": 75.88,
+          "yoy": null,
+          "pop": -10.76
+        },
+        {
+          "date": "2015-07",
+          "value": 75.1,
+          "yoy": null,
+          "pop": -1.03
+        },
+        {
+          "date": "2015-08",
+          "value": 75.94,
+          "yoy": null,
+          "pop": 1.12
+        },
+        {
+          "date": "2015-09",
+          "value": 81.55,
+          "yoy": null,
+          "pop": 7.39
+        },
+        {
+          "date": "2015-10",
+          "value": 80.61,
+          "yoy": null,
+          "pop": -1.15
+        },
+        {
+          "date": "2015-11",
+          "value": 80.83,
+          "yoy": null,
+          "pop": 0.27
+        },
+        {
+          "date": "2015-12",
+          "value": 77.25,
+          "yoy": null,
+          "pop": -4.43
+        },
+        {
+          "date": "2016-01",
+          "value": 73.13,
+          "yoy": -14.57,
+          "pop": -5.33
+        },
+        {
+          "date": "2016-02",
+          "value": 79.61,
+          "yoy": -2.68,
+          "pop": 8.86
+        },
+        {
+          "date": "2016-03",
+          "value": 78.51,
+          "yoy": -5.89,
+          "pop": -1.38
+        },
+        {
+          "date": "2016-04",
+          "value": 80.66,
+          "yoy": -4.92,
+          "pop": 2.74
+        },
+        {
+          "date": "2016-05",
+          "value": 92.47,
+          "yoy": 8.75,
+          "pop": 14.64
+        },
+        {
+          "date": "2016-06",
+          "value": 101.7,
+          "yoy": 34.03,
+          "pop": 9.98
+        },
+        {
+          "date": "2016-07",
+          "value": 98.16,
+          "yoy": 30.71,
+          "pop": -3.48
+        },
+        {
+          "date": "2016-08",
+          "value": 93.58,
+          "yoy": 23.23,
+          "pop": -4.67
+        },
+        {
+          "date": "2016-09",
+          "value": 93.62,
+          "yoy": 14.8,
+          "pop": 0.04
+        },
+        {
+          "date": "2016-10",
+          "value": 95.98,
+          "yoy": 19.07,
+          "pop": 2.52
+        },
+        {
+          "date": "2016-11",
+          "value": 98.92,
+          "yoy": 22.38,
+          "pop": 3.06
+        },
+        {
+          "date": "2016-12",
+          "value": 95.37,
+          "yoy": 23.46,
+          "pop": -3.59
+        },
+        {
           "date": "2017-01",
           "value": 92.66,
-          "yoy": null,
+          "yoy": 26.71,
           "pop": -2.84
         },
         {
           "date": "2017-02",
           "value": 92.74,
-          "yoy": null,
+          "yoy": 16.49,
           "pop": 0.09
         },
         {
           "date": "2017-03",
           "value": 97.54,
-          "yoy": null,
+          "yoy": 24.24,
           "pop": 5.18
         },
         {
           "date": "2017-04",
           "value": 96.62,
-          "yoy": null,
+          "yoy": 19.79,
           "pop": -0.94
         },
         {
           "date": "2017-05",
           "value": 102.18,
-          "yoy": null,
+          "yoy": 10.5,
           "pop": 5.75
         },
         {
           "date": "2017-06",
           "value": 99.72,
-          "yoy": null,
+          "yoy": -1.95,
           "pop": -2.41
         },
         {
           "date": "2017-07",
           "value": 101.0,
-          "yoy": null,
+          "yoy": 2.89,
           "pop": 1.28
         },
         {
           "date": "2017-08",
           "value": 100.96,
-          "yoy": null,
+          "yoy": 7.89,
           "pop": -0.04
         },
         {
           "date": "2017-09",
           "value": 107.73,
-          "yoy": null,
+          "yoy": 15.07,
           "pop": 6.71
         },
         {
           "date": "2017-10",
           "value": 104.48,
-          "yoy": null,
+          "yoy": 8.86,
           "pop": -3.02
         },
         {
           "date": "2017-11",
           "value": 106.71,
-          "yoy": null,
+          "yoy": 7.88,
           "pop": 2.13
         },
         {
@@ -55888,75 +57758,213 @@
       ],
       "observations": [
         {
-          "date": "2016-12",
-          "value": 84.81,
+          "date": "2015-01",
+          "value": 88.52,
           "yoy": null,
           "pop": null
         },
         {
+          "date": "2015-02",
+          "value": 91.63,
+          "yoy": null,
+          "pop": 3.51
+        },
+        {
+          "date": "2015-03",
+          "value": 88.96,
+          "yoy": null,
+          "pop": -2.91
+        },
+        {
+          "date": "2015-04",
+          "value": 84.78,
+          "yoy": null,
+          "pop": -4.7
+        },
+        {
+          "date": "2015-05",
+          "value": 82.51,
+          "yoy": null,
+          "pop": -2.68
+        },
+        {
+          "date": "2015-06",
+          "value": 77.36,
+          "yoy": null,
+          "pop": -6.24
+        },
+        {
+          "date": "2015-07",
+          "value": 77.63,
+          "yoy": null,
+          "pop": 0.35
+        },
+        {
+          "date": "2015-08",
+          "value": 74.97,
+          "yoy": null,
+          "pop": -3.43
+        },
+        {
+          "date": "2015-09",
+          "value": 76.94,
+          "yoy": null,
+          "pop": 2.63
+        },
+        {
+          "date": "2015-10",
+          "value": 76.58,
+          "yoy": null,
+          "pop": -0.47
+        },
+        {
+          "date": "2015-11",
+          "value": 68.83,
+          "yoy": null,
+          "pop": -10.12
+        },
+        {
+          "date": "2015-12",
+          "value": 73.0,
+          "yoy": null,
+          "pop": 6.06
+        },
+        {
+          "date": "2016-01",
+          "value": 75.17,
+          "yoy": -15.08,
+          "pop": 2.97
+        },
+        {
+          "date": "2016-02",
+          "value": 79.74,
+          "yoy": -12.98,
+          "pop": 6.08
+        },
+        {
+          "date": "2016-03",
+          "value": 76.45,
+          "yoy": -14.06,
+          "pop": -4.13
+        },
+        {
+          "date": "2016-04",
+          "value": 78.28,
+          "yoy": -7.67,
+          "pop": 2.39
+        },
+        {
+          "date": "2016-05",
+          "value": 76.2,
+          "yoy": -7.65,
+          "pop": -2.66
+        },
+        {
+          "date": "2016-06",
+          "value": 85.52,
+          "yoy": 10.55,
+          "pop": 12.23
+        },
+        {
+          "date": "2016-07",
+          "value": 85.3,
+          "yoy": 9.88,
+          "pop": -0.26
+        },
+        {
+          "date": "2016-08",
+          "value": 81.88,
+          "yoy": 9.22,
+          "pop": -4.01
+        },
+        {
+          "date": "2016-09",
+          "value": 77.44,
+          "yoy": 0.65,
+          "pop": -5.42
+        },
+        {
+          "date": "2016-10",
+          "value": 76.05,
+          "yoy": -0.69,
+          "pop": -1.79
+        },
+        {
+          "date": "2016-11",
+          "value": 78.78,
+          "yoy": 14.46,
+          "pop": 3.59
+        },
+        {
+          "date": "2016-12",
+          "value": 84.81,
+          "yoy": 16.18,
+          "pop": 7.65
+        },
+        {
           "date": "2017-01",
           "value": 86.21,
-          "yoy": null,
+          "yoy": 14.69,
           "pop": 1.65
         },
         {
           "date": "2017-02",
           "value": 86.49,
-          "yoy": null,
+          "yoy": 8.47,
           "pop": 0.32
         },
         {
           "date": "2017-03",
           "value": 86.91,
-          "yoy": null,
+          "yoy": 13.68,
           "pop": 0.49
         },
         {
           "date": "2017-04",
           "value": 87.64,
-          "yoy": null,
+          "yoy": 11.96,
           "pop": 0.84
         },
         {
           "date": "2017-05",
           "value": 91.51,
-          "yoy": null,
+          "yoy": 20.09,
           "pop": 4.42
         },
         {
           "date": "2017-06",
           "value": 88.77,
-          "yoy": null,
+          "yoy": 3.8,
           "pop": -2.99
         },
         {
           "date": "2017-07",
           "value": 92.02,
-          "yoy": null,
+          "yoy": 7.88,
           "pop": 3.66
         },
         {
           "date": "2017-08",
           "value": 94.54,
-          "yoy": null,
+          "yoy": 15.46,
           "pop": 2.74
         },
         {
           "date": "2017-09",
           "value": 99.27,
-          "yoy": null,
+          "yoy": 28.19,
           "pop": 5.0
         },
         {
           "date": "2017-10",
           "value": 102.52,
-          "yoy": null,
+          "yoy": 34.81,
           "pop": 3.27
         },
         {
           "date": "2017-11",
           "value": 104.33,
-          "yoy": null,
+          "yoy": 32.43,
           "pop": 1.77
         },
         {
@@ -72463,6 +74471,10 @@
       "seaports": [],
       "annualTrend": {
         "periods": [
+          "FY 2015",
+          "FY 2016",
+          "FY 2017",
+          "FY 2018",
           "FY 2019",
           "FY 2020",
           "FY 2021",
@@ -72472,6 +74484,10 @@
           "FY 2025"
         ],
         "total": [
+          61337060,
+          68066701,
+          72539840,
+          80489531,
           84049315,
           37485038,
           952298,
@@ -72482,6 +74498,10 @@
         ],
         "byAirport": {
           "BKK": [
+            43947319,
+            45986092,
+            48002984,
+            51154386,
             52694699,
             23514640,
             884093,
@@ -72491,6 +74511,10 @@
             50564792
           ],
           "DMK": [
+            8490406,
+            11756399,
+            13277912,
+            15832707,
             17263362,
             7303535,
             5527,
@@ -72500,6 +74524,10 @@
             12489906
           ],
           "HKT": [
+            6848457,
+            7936456,
+            8742510,
+            10398376,
             10318327,
             5127922,
             62488,
@@ -72509,6 +74537,10 @@
             10716920
           ],
           "CNX": [
+            1792360,
+            2098385,
+            2184152,
+            2542583,
             3135466,
             1327535,
             13,
@@ -72518,6 +74550,10 @@
             2558544
           ],
           "HDY": [
+            230915,
+            262009,
+            250112,
+            346697,
             298305,
             109127,
             177,
@@ -72527,9 +74563,13 @@
             292275
           ],
           "CEI": [
+            27603,
+            27360,
+            82170,
+            214782,
             339156,
             102279,
-            null,
+            0,
             48,
             406,
             261,
@@ -72539,6 +74579,21 @@
       },
       "quarterlyTrend": {
         "periods": [
+          "2015-Q1",
+          "2015-Q2",
+          "2015-Q3",
+          "2015-Q4",
+          "2016-Q1",
+          "2016-Q2",
+          "2016-Q3",
+          "2016-Q4",
+          "2017-Q1",
+          "2017-Q2",
+          "2017-Q3",
+          "2017-Q4",
+          "2018-Q1",
+          "2018-Q2",
+          "2018-Q3",
           "2018-Q4",
           "2019-Q1",
           "2019-Q2",
@@ -72569,6 +74624,21 @@
           "2025-Q3"
         ],
         "total": [
+          16431091,
+          14893428,
+          15016037,
+          16172776,
+          18680062,
+          16305673,
+          16908190,
+          16526198,
+          19593563,
+          17753682,
+          18666397,
+          19765832,
+          22026964,
+          19437729,
+          19259006,
           20422613,
           23191225,
           19759106,
@@ -72600,6 +74670,21 @@
         ],
         "byAirport": {
           "BKK": [
+            11806184,
+            10666536,
+            10601437,
+            11144628,
+            12590512,
+            10974616,
+            11276336,
+            11208919,
+            12977996,
+            11631717,
+            12184352,
+            12728734,
+            13775643,
+            12271970,
+            12378039,
             13081745,
             14281880,
             12348253,
@@ -72630,6 +74715,21 @@
             11737574
           ],
           "DMK": [
+            2043847,
+            2201337,
+            2289055,
+            2636442,
+            3035789,
+            2967676,
+            3116492,
+            2760401,
+            3324902,
+            3513097,
+            3679512,
+            3839875,
+            4078223,
+            3995134,
+            3919475,
             3986213,
             4523120,
             4304980,
@@ -72660,6 +74760,21 @@
             2721132
           ],
           "HKT": [
+            2040639,
+            1507037,
+            1588634,
+            1818829,
+            2395964,
+            1793855,
+            1927808,
+            1993061,
+            2595867,
+            2017328,
+            2136254,
+            2447330,
+            3296841,
+            2458686,
+            2195519,
             2452688,
             3287518,
             2232900,
@@ -72690,6 +74805,21 @@
             2093414
           ],
           "CNX": [
+            485293,
+            453087,
+            468935,
+            500680,
+            595369,
+            491452,
+            510884,
+            498478,
+            625546,
+            508548,
+            551580,
+            613145,
+            725182,
+            579295,
+            624961,
             745127,
             940134,
             697414,
@@ -72720,6 +74850,21 @@
             540935
           ],
           "HDY": [
+            48325,
+            59795,
+            61207,
+            64690,
+            55139,
+            71970,
+            70210,
+            54207,
+            51081,
+            63934,
+            80890,
+            87994,
+            91529,
+            76897,
+            90277,
             94060,
             70299,
             67758,
@@ -72750,6 +74895,21 @@
             67621
           ],
           "CEI": [
+            6803,
+            5636,
+            6769,
+            7507,
+            7289,
+            6104,
+            6460,
+            11132,
+            18171,
+            19058,
+            33809,
+            48754,
+            59546,
+            55747,
+            50735,
             62780,
             88274,
             107801,
@@ -72783,6 +74943,51 @@
       },
       "monthlyTrend": {
         "periods": [
+          "2015-01",
+          "2015-02",
+          "2015-03",
+          "2015-04",
+          "2015-05",
+          "2015-06",
+          "2015-07",
+          "2015-08",
+          "2015-09",
+          "2015-10",
+          "2015-11",
+          "2015-12",
+          "2016-01",
+          "2016-02",
+          "2016-03",
+          "2016-04",
+          "2016-05",
+          "2016-06",
+          "2016-07",
+          "2016-08",
+          "2016-09",
+          "2016-10",
+          "2016-11",
+          "2016-12",
+          "2017-01",
+          "2017-02",
+          "2017-03",
+          "2017-04",
+          "2017-05",
+          "2017-06",
+          "2017-07",
+          "2017-08",
+          "2017-09",
+          "2017-10",
+          "2017-11",
+          "2017-12",
+          "2018-01",
+          "2018-02",
+          "2018-03",
+          "2018-04",
+          "2018-05",
+          "2018-06",
+          "2018-07",
+          "2018-08",
+          "2018-09",
           "2018-10",
           "2018-11",
           "2018-12",
@@ -72869,6 +75074,51 @@
           "2025-09"
         ],
         "total": [
+          5466182,
+          5341219,
+          5623690,
+          5310466,
+          4919740,
+          4663222,
+          5298735,
+          5454464,
+          4262838,
+          4918991,
+          5304626,
+          5949159,
+          6222805,
+          6187802,
+          6269455,
+          5904964,
+          5386898,
+          5013811,
+          5983701,
+          5944343,
+          4980146,
+          5128875,
+          5219448,
+          6177875,
+          6664896,
+          6341584,
+          6587083,
+          6351359,
+          5779379,
+          5622944,
+          6470300,
+          6568347,
+          5627750,
+          6087496,
+          6485963,
+          7192373,
+          7351052,
+          7133901,
+          7542011,
+          7009972,
+          6214965,
+          6212792,
+          6788465,
+          6790660,
+          5679881,
           6228857,
           6597953,
           7595803,
@@ -72956,6 +75206,51 @@
         ],
         "byAirport": {
           "BKK": [
+            3961414,
+            3803348,
+            4041422,
+            3825688,
+            3530180,
+            3310668,
+            3766323,
+            3854552,
+            2980562,
+            3397393,
+            3683339,
+            4063896,
+            4208066,
+            4136790,
+            4245656,
+            3988704,
+            3639127,
+            3346785,
+            4028256,
+            3916347,
+            3331733,
+            3488491,
+            3549728,
+            4170700,
+            4438205,
+            4189343,
+            4350448,
+            4165340,
+            3809166,
+            3657211,
+            4243568,
+            4253096,
+            3687688,
+            3924325,
+            4203455,
+            4600954,
+            4658538,
+            4374564,
+            4742541,
+            4424099,
+            3937660,
+            3910211,
+            4354982,
+            4339178,
+            3683879,
             4036238,
             4245456,
             4800051,
@@ -73042,6 +75337,51 @@
             3618571
           ],
           "DMK": [
+            636615,
+            649578,
+            757654,
+            758020,
+            734304,
+            709013,
+            800620,
+            815231,
+            673204,
+            814620,
+            860080,
+            961742,
+            976852,
+            998301,
+            1060636,
+            1035417,
+            989068,
+            943191,
+            1092914,
+            1116413,
+            907165,
+            890238,
+            876198,
+            993965,
+            1083176,
+            1066405,
+            1175321,
+            1204637,
+            1162736,
+            1145724,
+            1268291,
+            1293857,
+            1117364,
+            1233513,
+            1259014,
+            1347348,
+            1342585,
+            1326402,
+            1409236,
+            1350869,
+            1332865,
+            1311400,
+            1361179,
+            1366619,
+            1191677,
             1263225,
             1262025,
             1460963,
@@ -73128,6 +75468,51 @@
             876492
           ],
           "HKT": [
+            688968,
+            694949,
+            656722,
+            547889,
+            490142,
+            469006,
+            546682,
+            584161,
+            457791,
+            533369,
+            578607,
+            706853,
+            812507,
+            819377,
+            764080,
+            687328,
+            575750,
+            530777,
+            649437,
+            708250,
+            570121,
+            578061,
+            619118,
+            795882,
+            895701,
+            850505,
+            849661,
+            776413,
+            615627,
+            625288,
+            731583,
+            782205,
+            622466,
+            700890,
+            781320,
+            965120,
+            1056512,
+            1124449,
+            1115880,
+            982780,
+            716100,
+            759806,
+            798888,
+            810444,
+            586187,
             680795,
             800293,
             971600,
@@ -73214,6 +75599,51 @@
             597933
           ],
           "CNX": [
+            161021,
+            177810,
+            146462,
+            158120,
+            143251,
+            151716,
+            163097,
+            175371,
+            130467,
+            149587,
+            160418,
+            190675,
+            205529,
+            214166,
+            175674,
+            166986,
+            157211,
+            167255,
+            186022,
+            177443,
+            147419,
+            151378,
+            154531,
+            192569,
+            226372,
+            212903,
+            186271,
+            177674,
+            164228,
+            166646,
+            189816,
+            199609,
+            162155,
+            189561,
+            198108,
+            225476,
+            247141,
+            255493,
+            222548,
+            207850,
+            185642,
+            185803,
+            224745,
+            226881,
+            173335,
             201496,
             238896,
             304735,
@@ -73300,6 +75730,51 @@
             149343
           ],
           "HDY": [
+            15957,
+            13181,
+            19187,
+            18828,
+            19860,
+            21107,
+            19546,
+            22569,
+            19092,
+            22164,
+            20416,
+            22110,
+            17560,
+            16469,
+            21110,
+            24282,
+            23947,
+            23741,
+            24974,
+            23489,
+            21747,
+            18532,
+            17123,
+            18552,
+            15776,
+            16531,
+            18774,
+            20959,
+            21438,
+            21537,
+            28335,
+            26262,
+            26293,
+            24716,
+            27293,
+            35985,
+            29183,
+            31395,
+            30951,
+            25622,
+            24430,
+            26845,
+            31559,
+            28865,
+            29853,
             29710,
             31539,
             32811,
@@ -73386,6 +75861,51 @@
             22072
           ],
           "CEI": [
+            2207,
+            2353,
+            2243,
+            1921,
+            2003,
+            1712,
+            2467,
+            2580,
+            1722,
+            1858,
+            1766,
+            3883,
+            2291,
+            2699,
+            2299,
+            2247,
+            1795,
+            2062,
+            2098,
+            2401,
+            1961,
+            2175,
+            2750,
+            6207,
+            5666,
+            5897,
+            6608,
+            6336,
+            6184,
+            6538,
+            8707,
+            13318,
+            11784,
+            14491,
+            16773,
+            17490,
+            17093,
+            21598,
+            20855,
+            18752,
+            18268,
+            18727,
+            17112,
+            18673,
+            14950,
             17393,
             19744,
             25643,

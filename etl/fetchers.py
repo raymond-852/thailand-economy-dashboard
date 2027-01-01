@@ -376,7 +376,7 @@ def fetch_dbnomics_series(source_code: str, min_year: int = 2015) -> list[dict[s
 
 
 
-def _fetch_yahoo_monthly_closes(ticker: str, range_str: str = "10y") -> dict[str, float]:
+def _fetch_yahoo_monthly_closes(ticker: str, range_str: str = "15y") -> dict[str, float]:
     """Fetch monthly adjusted/close prices from Yahoo Finance chart API with polite throttling."""
     global _YAHOO_LAST_TS, _YAHOO_HOST_IDX
     cache_key = f"{ticker}:{range_str}"
@@ -674,8 +674,8 @@ def fetch_yahoo_basket(
     if not all_series:
         return [], {"constituents": []}
 
-    # Collect all months from 2016-01 onward
-    all_months = sorted({m for s in all_series.values() for m in s.keys() if m >= "2016-01"})
+    # Collect all months from 2015-01 onward
+    all_months = sorted({m for s in all_series.values() for m in s.keys() if m >= "2015-01"})
 
     # Determine each ticker's base value (closest month >= base_period, else earliest)
     base_vals: dict[str, float] = {}
