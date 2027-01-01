@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as echarts from 'echarts';
 import { ExternalLink, HardDrive, Info, Maximize2 } from 'lucide-react';
-import type { RestaurantAnalyticsData, RestaurantSubCategoryItem } from '../types';
+import type { RestaurantAnalyticsData, RestaurantSubCategoryData } from '../types';
 import { downloadChartPng, downloadCsv } from '../utils/export';
 import { useI18n, type Language } from '../i18n/I18nContext';
 import { ChartModalShell } from './ChartModalShell';
 
 type MetricView = 'fb_trend' | 'receipts' | 'establishments';
+type ScaleMode = 'actual' | 'indexed';
 
 interface RestaurantBreakdownCardProps {
   data?: RestaurantAnalyticsData | null;
@@ -23,24 +24,121 @@ const QRS_TH: Record<string, string> = {
   rental_leasing: 'การให้เช่าของใช้ส่วนบุคคล',
 };
 
-const SUBCAT_COLORS: Record<string, string> = {
-  '56101': '#ea580c', // Restaurants & Eateries
-  '56302': '#0d9488', // Cafes & Coffee Shops
-  '56301': '#7c3aed', // Bars & Pubs
-  '56210': '#2563eb', // Event Catering
-  '56291': '#0284c7', // Transport & Airline Catering
-  '56292': '#475569', // Canteens
-  '56299': '#64748b', // Other Food Services
-};
-
-function formatThbMnShort(valMn: number): string {
-  if (valMn >= 1000) return `฿${(valMn / 1000).toFixed(1)}B`;
-  return `฿${Math.round(valMn).toLocaleString('en-US')}M`;
+interface LineSeriesDef {
+  code: string;
+  nameEn: string;
+  nameTh: string;
+  color: string;
+  sourceCodes: string[];
 }
 
-function formatGrowthBadge(pct: number | null): string {
-  if (pct === null || Number.isNaN(pct)) return '';
-  return `${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%`;
+const LINE_DEFS: LineSeriesDef[] = [
+  {
+    code: '56101',
+    nameEn: 'Restaurants & Eateries (56101)',
+    nameTh: 'ภัตตาคารและร้านอาหาร (56101)',
+    color: '#ea580c',
+    sourceCodes: ['56101'],
+  },
+  {
+    code: '56302',
+    nameEn: 'Cafés & Coffee Shops (56302)',
+    nameTh: 'คาเฟ่และเครื่องดื่มไม่มีแอลกอฮอล์ (56302)',
+    color: '#0d9488',
+    sourceCodes: ['56302'],
+  },
+  {
+    code: '56301',
+    nameEn: 'Bars & Pubs (56301)',
+    nameTh: 'บาร์และเครื่องดื่มแอลกอฮอล์ (56301)',
+    color: '#7c3aed',
+    sourceCodes: ['56301'],
+  },
+  {
+    code: '56210',
+    nameEn: 'Event Catering (56210)',
+    nameTh: 'บริการจัดเลี้ยงนอกสถานที่ (56210)',
+    color: '#2563eb',
+    sourceCodes: ['56210'],
+  },
+  {
+    code: '5629',
+    nameEn: 'Other Food Services (5629)',
+    nameTh: 'โรงอาหารและบริการอาหารอื่นๆ (5629)',
+    color: '#64748b',
+    sourceCodes: ['56291', '56292', '56299'],
+  },
+];
+
+interface BuiltLineSeries {
+  def: LineSeriesDef;
+  actualValues: (number | null)[]; // THB Bn for receipts, count for establishments
+  indexedValues: (number | null)[];
+  shares: (number | null)[];
+  avgPerStoreK: (number | null)[];
+}
+
+function buildSubCategoryLines(
+  sub: RestaurantSubCategoryData,
+  metric: 'receipts' | 'establishments'
+): BuiltLineSeries[] {
+  const years = sub.years;
+  return LINE_DEFS.map((def) => {
+    const actualValues: (number | null)[] = [];
+    const shares: (number | null)[] = [];
+    const avgPerStoreK: (number | null)[] = [];
+
+    for (const yr of years) {
+      const yrData = sub.byYear[yr];
+      if (!yrData) {
+        actualValues.push(null);
+        shares.push(null);
+        avgPerStoreK.push(null);
+        continue;
+      }
+      const matched = yrData.items.filter((it) => def.sourceCodes.includes(it.code));
+      if (matched.length === 0) {
+        actualValues.push(null);
+        shares.push(null);
+        avgPerStoreK.push(null);
+        continue;
+      }
+      const recSumMn = matched.reduce((acc, it) => acc + (it.receiptsThbMn ?? 0), 0);
+      const hasRec = matched.some((it) => it.receiptsThbMn !== null);
+      const estSum = matched.reduce((acc, it) => acc + (it.establishments ?? 0), 0);
+      const hasEst = matched.some((it) => it.establishments !== null);
+
+      if (metric === 'receipts') {
+        const valBn = hasRec ? Number((recSumMn / 1000).toFixed(3)) : null;
+        actualValues.push(valBn);
+        shares.push(
+          hasRec && yrData.totalReceiptsThbMn && yrData.totalReceiptsThbMn > 0
+            ? Number(((recSumMn / yrData.totalReceiptsThbMn) * 100).toFixed(1))
+            : null
+        );
+      } else {
+        actualValues.push(hasEst ? estSum : null);
+        shares.push(
+          hasEst && yrData.totalEstablishments && yrData.totalEstablishments > 0
+            ? Number(((estSum / yrData.totalEstablishments) * 100).toFixed(1))
+            : null
+        );
+      }
+      avgPerStoreK.push(hasRec && hasEst && estSum > 0 ? Number(((recSumMn * 1000) / estSum).toFixed(1)) : null);
+    }
+
+    const baseVal = actualValues[0];
+    const indexedValues = actualValues.map((v) =>
+      v !== null && baseVal !== null && baseVal > 0 ? Number(((v / baseVal) * 100).toFixed(1)) : null
+    );
+
+    return { def, actualValues, indexedValues, shares, avgPerStoreK };
+  });
+}
+
+function formatThbBn(valBn: number): string {
+  if (valBn >= 1) return `฿${valBn.toFixed(1)}B`;
+  return `฿${Math.round(valBn * 1000).toLocaleString('en-US')}M`;
 }
 
 function formatAvgPerStore(avgK: number | null): string {
@@ -52,7 +150,7 @@ function formatAvgPerStore(avgK: number | null): string {
 function buildRestOption(
   data: RestaurantAnalyticsData,
   metric: MetricView,
-  selectedYear: string,
+  scaleMode: ScaleMode,
   isCompact: boolean,
   lang: Language
 ): echarts.EChartsOption {
@@ -112,131 +210,127 @@ function buildRestOption(
     };
   }
 
-  // Prefer official 5-digit TSIC Division 56 F&B Sub-Categories when loaded
+  // Multi-year line chart across official 5-digit TSIC Division 56 F&B Sub-Categories
   const sub = data.fbSubCategories;
-  const yrData = sub ? sub.byYear[selectedYear] ?? sub.byYear[sub.latestYear] : null;
-  if (sub && yrData && yrData.items.length > 0) {
-    const prevYr = yrData.prevYear;
-    const items: RestaurantSubCategoryItem[] = [...yrData.items]
-      .filter((i) => (metric === 'receipts' ? i.receiptsThbMn !== null : i.establishments !== null))
-      .sort((a, b) =>
-        metric === 'receipts'
-          ? (b.receiptsThbMn ?? 0) - (a.receiptsThbMn ?? 0)
-          : (b.establishments ?? 0) - (a.establishments ?? 0)
-      )
-      .reverse();
+  if (sub && sub.years.length > 0) {
+    const years = sub.years;
+    const baseYear = years[0] ?? '2014';
+    const lines = buildSubCategoryLines(sub, metric);
+    const isIndexed = scaleMode === 'indexed';
 
     return {
       animationDuration: 350,
-      grid: { top: 18, right: isCompact ? 112 : 168, bottom: 26, left: isCompact ? 132 : 220 },
+      grid: {
+        top: isCompact ? 76 : 56,
+        right: isCompact ? 16 : 24,
+        bottom: 28,
+        left: isCompact ? 54 : 68,
+      },
+      legend: {
+        top: 0,
+        type: 'scroll',
+        selectedMode: true,
+        itemWidth: 14,
+        itemHeight: 8,
+        textStyle: { color: '#334155', fontSize: isCompact ? 10 : 11, fontWeight: 500 },
+      },
       tooltip: {
         trigger: 'axis',
-        axisPointer: { type: 'shadow' },
         confine: true,
         backgroundColor: 'rgba(15, 23, 42, 0.96)',
         borderColor: 'rgba(148, 163, 184, 0.25)',
         textStyle: { color: '#f8fafc', fontSize: 12 },
         formatter: (params: unknown) => {
           const arr = Array.isArray(params) ? params : [params];
-          const idx = (arr[0] as { dataIndex?: number })?.dataIndex ?? 0;
-          const it = items[idx];
-          if (!it) return '';
-          const label = lang === 'th' ? it.nameTh : it.name;
-          const vsLbl = prevYr ? (lang === 'th' ? ` (เทียบปี ${prevYr})` : ` (vs ${prevYr})`) : '';
-          const recStr = it.receiptsThbMn !== null ? formatThbMnShort(it.receiptsThbMn) : '—';
-          const recShare = it.receiptsSharePct !== null ? `${it.receiptsSharePct.toFixed(1)}%` : '—';
-          const recG = it.receiptsGrowthPct !== null ? ` · ${formatGrowthBadge(it.receiptsGrowthPct)}${vsLbl}` : '';
-          const estStr = it.establishments !== null ? it.establishments.toLocaleString('en-US') : '—';
-          const estShare = it.establishmentsSharePct !== null ? `${it.establishmentsSharePct.toFixed(1)}%` : '—';
-          const estG = it.establishmentsGrowthPct !== null ? ` · ${formatGrowthBadge(it.establishmentsGrowthPct)}${vsLbl}` : '';
-          const avgStr = formatAvgPerStore(it.avgReceiptsPerEstThbK);
-          return [
-            `<div style="font-weight:700;margin-bottom:4px;">${label} <span style="color:#94a3b8;font-weight:500;">(TSIC ${it.code})</span></div>`,
-            `<div>${lang === 'th' ? 'รายรับรวม' : 'Annual Receipts'}: <b>${recStr}</b> (${recShare}${recG})</div>`,
-            `<div>${lang === 'th' ? 'จำนวนสถานประกอบการ' : 'Establishments'}: <b>${estStr}</b> (${estShare}${estG})</div>`,
-            `<div style="margin-top:3px;color:#fbbf24;">${lang === 'th' ? 'รายรับเฉลี่ย/แห่ง/ปี' : 'Avg Annual Receipts / Store'}: <b>${avgStr}</b></div>`,
-          ].join('');
+          const first = arr[0] as { dataIndex?: number; axisValueLabel?: string } | undefined;
+          const yrIdx = first?.dataIndex ?? 0;
+          const yrLabel = first?.axisValueLabel ?? years[yrIdx] ?? '';
+          const rowsHtml = lines
+            .map((line) => {
+              const act = line.actualValues[yrIdx];
+              const idxVal = line.indexedValues[yrIdx];
+              if (act === null) return null;
+              const sh = line.shares[yrIdx];
+              const avgK = line.avgPerStoreK[yrIdx];
+              const name = lang === 'th' ? line.def.nameTh : line.def.nameEn;
+              const valStr = metric === 'receipts' ? formatThbBn(act) : act.toLocaleString('en-US');
+              const shareStr = sh !== null ? ` (${sh.toFixed(1)}%)` : '';
+              const idxStr = isIndexed && idxVal !== null ? ` · <b>Idx ${idxVal.toFixed(1)}</b>` : '';
+              const avgStr =
+                avgK !== null
+                  ? ` <span style="color:#fbbf24;">· ${formatAvgPerStore(avgK)}/${lang === 'th' ? 'แห่ง' : 'store'}</span>`
+                  : '';
+              return `<div style="display:flex;align-items:center;gap:6px;margin-top:3px;"><span style="display:inline-block;width:8px;height:8px;border-radius:999px;background:${line.def.color};flex-shrink:0;"></span><span>${name}: <b>${valStr}</b>${shareStr}${idxStr}${avgStr}</span></div>`;
+            })
+            .filter(Boolean)
+            .join('');
+          return `<div style="font-weight:700;margin-bottom:4px;">${lang === 'th' ? 'ปีสำรวจ' : 'Survey Year'} ${yrLabel}</div>${rowsHtml}`;
         },
       },
       xAxis: {
+        type: 'category',
+        data: years,
+        boundaryGap: false,
+        axisLine: { lineStyle: { color: '#cbd5e1' } },
+        axisLabel: { color: '#475569', fontSize: isCompact ? 10 : 11, fontWeight: 600 },
+      },
+      yAxis: {
         type: 'value',
+        name: isIndexed
+          ? lang === 'th'
+            ? `ดัชนี (${baseYear}=100)`
+            : `Index (${baseYear}=100)`
+          : metric === 'receipts'
+            ? lang === 'th'
+              ? 'พันล้านบาท'
+              : 'THB Bn'
+            : lang === 'th'
+              ? 'จำนวนแห่ง'
+              : 'Stores',
+        nameTextStyle: { color: '#64748b', fontSize: 10, padding: [0, 0, 0, 6] },
         splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } },
         axisLabel: {
           color: '#64748b',
           fontSize: isCompact ? 10 : 11,
-          formatter: (v: number) =>
-            metric === 'receipts'
-              ? v >= 1000
-                ? `฿${(v / 1000).toFixed(0)}B`
-                : `฿${v}M`
-              : v >= 1000
-                ? `${(v / 1000).toFixed(0)}K`
-                : `${v}`,
-        },
-      },
-      yAxis: {
-        type: 'category',
-        data: items.map((i) => (lang === 'th' ? i.nameTh : i.name)),
-        axisLine: { show: false },
-        axisTick: { show: false },
-        axisLabel: {
-          color: '#334155',
-          fontSize: isCompact ? 10 : 11,
-          fontWeight: 600,
-          width: isCompact ? 124 : 210,
-          overflow: 'truncate',
-        },
-      },
-      series: [
-        {
-          name:
-            metric === 'receipts'
-              ? lang === 'th'
-                ? 'รายรับ (ล้านบาท)'
-                : 'Receipts (THB Mn)'
-              : lang === 'th'
-                ? 'จำนวนสถานประกอบการ (แห่ง)'
-                : 'Establishments',
-          type: 'bar',
-          barMaxWidth: 24,
-          data: items.map((i) => ({
-            value: metric === 'receipts' ? i.receiptsThbMn : i.establishments,
-            itemStyle: {
-              color: SUBCAT_COLORS[i.code] ?? '#64748b',
-              borderRadius: [0, 6, 6, 0],
-            },
-          })),
-          label: {
-            show: true,
-            position: 'right',
-            color: '#0f172a',
-            fontSize: isCompact ? 10 : 11,
-            fontWeight: 600,
-            formatter: (p: unknown) => {
-              const idx = (p as { dataIndex?: number }).dataIndex ?? 0;
-              const it = items[idx];
-              if (!it) return '';
-              if (metric === 'receipts' && it.receiptsThbMn !== null) {
-                const vStr = formatThbMnShort(it.receiptsThbMn);
-                const sh = it.receiptsSharePct !== null ? ` (${it.receiptsSharePct.toFixed(1)}%)` : '';
-                const g = !isCompact && it.receiptsGrowthPct !== null ? `  ${formatGrowthBadge(it.receiptsGrowthPct)}` : '';
-                return `${vStr}${sh}${g}`;
-              }
-              if (it.establishments !== null) {
-                const vStr = it.establishments.toLocaleString('en-US');
-                const sh = it.establishmentsSharePct !== null ? ` (${it.establishmentsSharePct.toFixed(1)}%)` : '';
-                const g = !isCompact && it.establishmentsGrowthPct !== null ? `  ${formatGrowthBadge(it.establishmentsGrowthPct)}` : '';
-                return `${vStr}${sh}${g}`;
-              }
-              return '';
-            },
+          formatter: (v: number) => {
+            if (isIndexed) return `${Number(v.toFixed(1))}`;
+            if (metric === 'receipts') {
+              if (v >= 10) return `฿${Number(v.toFixed(0))}B`;
+              if (v >= 1) return `฿${Number(v.toFixed(1))}B`;
+              return `฿${Math.round(v * 1000)}M`;
+            }
+            if (v >= 1000) return `${Number((v / 1000).toFixed(v < 10000 ? 1 : 0))}K`;
+            return `${v}`;
           },
         },
-      ],
+      },
+      series: lines.map((line) => ({
+        name: lang === 'th' ? line.def.nameTh : line.def.nameEn,
+        type: 'line' as const,
+        smooth: 0.15,
+        connectNulls: false,
+        symbol: 'circle',
+        symbolSize: 7,
+        lineStyle: { width: 2.5, color: line.def.color },
+        itemStyle: { color: line.def.color },
+        emphasis: { focus: 'series' as const },
+        data: isIndexed ? line.indexedValues : line.actualValues,
+        ...(isIndexed && line.def.code === '56101'
+          ? {
+              markLine: {
+                silent: true,
+                symbol: 'none',
+                lineStyle: { color: '#94a3b8', type: 'dashed', width: 1 },
+                label: { show: false },
+                data: [{ yAxis: 100 }],
+              },
+            }
+          : {}),
+      })),
     };
   }
 
-  // Fallback to 7-sector QRS comparison if TSIC 56 sub-categories are not loaded
+  // Fallback to 7-sector QRS bar comparison if TSIC 56 sub-categories are not loaded
   const items = [...data.byType]
     .filter((i) => (metric === 'receipts' ? i.receiptsThbMn !== null : i.establishments !== null))
     .sort((a, b) =>
@@ -291,25 +385,6 @@ function buildRestOption(
             borderRadius: [0, 6, 6, 0],
           },
         })),
-        label: {
-          show: true,
-          position: 'right',
-          color: '#0f172a',
-          fontSize: isCompact ? 10 : 11,
-          fontWeight: 600,
-          formatter: (p: unknown) => {
-            const idx = (p as { dataIndex?: number }).dataIndex ?? 0;
-            const it = items[idx];
-            if (!it) return '';
-            if (metric === 'receipts' && it.receiptsThbMn !== null) {
-              return `฿${(it.receiptsThbMn / 1000).toFixed(1)}B`;
-            }
-            if (it.establishments !== null) {
-              return `${Math.round(it.establishments / 1000).toLocaleString()}K`;
-            }
-            return '';
-          },
-        },
       },
     ],
   };
@@ -321,10 +396,10 @@ export const RestaurantBreakdownCard: React.FC<RestaurantBreakdownCardProps> = (
 }) => {
   const { lang, t } = useI18n();
   const [metric, setMetric] = useState<MetricView>('fb_trend');
-  const [selectedYear, setSelectedYear] = useState<string>(data?.fbSubCategories?.latestYear ?? '2024');
+  const [scaleMode, setScaleMode] = useState<ScaleMode>('actual');
   const [expanded, setExpanded] = useState(false);
   const [modalMetric, setModalMetric] = useState<MetricView>('fb_trend');
-  const [modalYear, setModalYear] = useState<string>(data?.fbSubCategories?.latestYear ?? '2024');
+  const [modalScaleMode, setModalScaleMode] = useState<ScaleMode>('actual');
   const [isCompact, setIsCompact] = useState(false);
   const [modalCompact, setModalCompact] = useState(false);
 
@@ -334,17 +409,11 @@ export const RestaurantBreakdownCard: React.FC<RestaurantBreakdownCardProps> = (
   const modalChartRef = useRef<echarts.ECharts | null>(null);
 
   const sub = data?.fbSubCategories ?? null;
-  const activeYear = sub && sub.byYear[selectedYear] ? selectedYear : sub?.latestYear ?? '2024';
-  const activeModalYear = sub && sub.byYear[modalYear] ? modalYear : sub?.latestYear ?? '2024';
+  const latestYr = sub?.latestYear ?? '2024';
+  const baseYr = sub?.years[0] ?? '2014';
   const isSubView = metric !== 'fb_trend' && Boolean(sub);
-  const activeYrData = sub ? sub.byYear[activeYear] : null;
-  const topSubItem = activeYrData?.items[0] ?? null;
-
-  useEffect(() => {
-    if (sub?.latestYear && !sub.byYear[selectedYear]) {
-      setSelectedYear(sub.latestYear);
-    }
-  }, [sub, selectedYear]);
+  const latestYrData = sub ? sub.byYear[latestYr] : null;
+  const topSubItem = latestYrData?.items[0] ?? null;
 
   useEffect(() => {
     if (!data) return;
@@ -366,8 +435,8 @@ export const RestaurantBreakdownCard: React.FC<RestaurantBreakdownCardProps> = (
 
   useEffect(() => {
     if (!data) return;
-    chartRef.current?.setOption(buildRestOption(data, metric, activeYear, isCompact, lang), true);
-  }, [data, metric, activeYear, isCompact, lang]);
+    chartRef.current?.setOption(buildRestOption(data, metric, scaleMode, isCompact, lang), true);
+  }, [data, metric, scaleMode, isCompact, lang]);
 
   useEffect(() => {
     if (!expanded || !data) return;
@@ -389,8 +458,8 @@ export const RestaurantBreakdownCard: React.FC<RestaurantBreakdownCardProps> = (
 
   useEffect(() => {
     if (!expanded || !data) return;
-    modalChartRef.current?.setOption(buildRestOption(data, modalMetric, activeModalYear, modalCompact, lang), true);
-  }, [expanded, data, modalMetric, activeModalYear, modalCompact, lang]);
+    modalChartRef.current?.setOption(buildRestOption(data, modalMetric, modalScaleMode, modalCompact, lang), true);
+  }, [expanded, data, modalMetric, modalScaleMode, modalCompact, lang]);
 
   const title =
     lang === 'th'
@@ -398,8 +467,8 @@ export const RestaurantBreakdownCard: React.FC<RestaurantBreakdownCardProps> = (
       : `Restaurant Receipts & Establishments by Restaurant Type (NSO)`;
   const subtitle = isSubView
     ? lang === 'th'
-      ? `จำแนกตามประเภทย่อยธุรกิจอาหารและเครื่องดื่ม TSIC หมวดย่อย 56 (ภัตตาคาร คาเฟ่ บาร์ จัดเลี้ยง โรงอาหาร) จาก สสช.`
-      : `Official NSO Thailand 5-digit TSIC Division 56 breakdown across restaurants, cafés, bars, catering, and canteens`
+      ? `แนวโน้มรายปี (${baseYr}–${latestYr}) จำแนกตามประเภทย่อยธุรกิจอาหารและเครื่องดื่ม TSIC 56 (ภัตตาคาร คาเฟ่ บาร์ จัดเลี้ยง และอื่นๆ)`
+      : `Multi-year trend (${baseYr}–${latestYr}) across official NSO TSIC Division 56 F&B sub-categories (Restaurants, Cafés, Bars, Catering & Other)`
     : lang === 'th'
       ? 'ข้อมูลการสำรวจยอดขายรายไตรมาสจากสำนักงานสถิติแห่งชาติ (สสช.) แยกรายรับและจำนวนสถานประกอบการธุรกิจอาหารและเครื่องดื่ม'
       : 'Official NSO Thailand Quarterly Sales Survey tracking food & beverage receipts and active establishments';
@@ -430,26 +499,28 @@ export const RestaurantBreakdownCard: React.FC<RestaurantBreakdownCardProps> = (
     </div>
   );
 
-  const renderYearSelector = (curYr: string, onChange: (yr: string) => void) => {
-    if (!sub || sub.years.length <= 1) return null;
-    return (
-      <div className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-slate-100/90 p-1 text-[11px] font-semibold">
-        <span className="px-1.5 text-slate-500">{lang === 'th' ? 'ปีสำรวจ:' : 'Survey:'}</span>
-        {sub.years.map((yr) => (
-          <button
-            key={yr}
-            type="button"
-            onClick={() => onChange(yr)}
-            className={`rounded-lg px-2 py-0.5 transition-all ${
-              curYr === yr ? 'bg-white text-orange-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            {yr}
-          </button>
-        ))}
-      </div>
-    );
-  };
+  const renderScaleToggle = (curMode: ScaleMode, onChange: (m: ScaleMode) => void) => (
+    <div className="inline-flex items-center gap-1 rounded-xl bg-slate-100/90 p-1 text-[11px] font-semibold">
+      <button
+        type="button"
+        onClick={() => onChange('actual')}
+        className={`rounded-lg px-2.5 py-0.5 transition-all ${
+          curMode === 'actual' ? 'bg-white text-orange-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+        }`}
+      >
+        {lang === 'th' ? 'ค่าจริง' : 'Actual'}
+      </button>
+      <button
+        type="button"
+        onClick={() => onChange('indexed')}
+        className={`rounded-lg px-2.5 py-0.5 transition-all ${
+          curMode === 'indexed' ? 'bg-white text-orange-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+        }`}
+      >
+        {lang === 'th' ? `ดัชนี (${baseYr}=100)` : `Indexed (${baseYr}=100)`}
+      </button>
+    </div>
+  );
 
   return (
     <>
@@ -476,7 +547,7 @@ export const RestaurantBreakdownCard: React.FC<RestaurantBreakdownCardProps> = (
                 type="button"
                 onClick={() => {
                   setModalMetric(metric);
-                  setModalYear(activeYear);
+                  setModalScaleMode(scaleMode);
                   setExpanded(true);
                 }}
                 className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-900"
@@ -529,26 +600,24 @@ export const RestaurantBreakdownCard: React.FC<RestaurantBreakdownCardProps> = (
           </div>
         ) : (
           <>
-            {isSubView && activeYrData ? (
+            {isSubView && latestYrData ? (
               <>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                  {renderYearSelector(activeYear, setSelectedYear)}
-                  {activeYrData.prevYear && (
-                    <span className="text-[11px] font-medium text-slate-500">
-                      {lang === 'th'
-                        ? `การเปลี่ยนแปลงเทียบปีสำรวจ ${activeYrData.prevYear}`
-                        : `Growth % shown vs. ${activeYrData.prevYear} survey`}
-                    </span>
-                  )}
+                  {renderScaleToggle(scaleMode, setScaleMode)}
+                  <span className="text-[11px] font-medium text-slate-500">
+                    {lang === 'th'
+                      ? 'คลิกที่ชื่อหมวดในคำอธิบายกราฟเพื่อซ่อน/แยกดูเฉพาะหมวดย่อย'
+                      : 'Tip: Click any legend item to hide or isolate sub-categories'}
+                  </span>
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                   <div className="rounded-xl bg-orange-50/70 px-3 py-2">
                     <div className="text-[11px] font-medium text-orange-800">
-                      {lang === 'th' ? `รายรับ F&B รวม (${activeYear})` : `Total F&B Receipts (${activeYear})`}
+                      {lang === 'th' ? `รายรับ F&B รวม (${latestYr})` : `Total F&B Receipts (${latestYr})`}
                     </div>
                     <div className="text-sm font-extrabold text-orange-950">
-                      {activeYrData.totalReceiptsThbMn !== null
-                        ? `฿${(activeYrData.totalReceiptsThbMn / 1000).toFixed(1)} Bn`
+                      {latestYrData.totalReceiptsThbMn !== null
+                        ? `฿${(latestYrData.totalReceiptsThbMn / 1000).toFixed(1)} Bn`
                         : '—'}
                     </div>
                   </div>
@@ -564,11 +633,11 @@ export const RestaurantBreakdownCard: React.FC<RestaurantBreakdownCardProps> = (
                   </div>
                   <div className="rounded-xl bg-amber-50/70 px-3 py-2">
                     <div className="text-[11px] font-medium text-amber-800">
-                      {lang === 'th' ? `สถานประกอบการ (${activeYear})` : `Establishments (${activeYear})`}
+                      {lang === 'th' ? `สถานประกอบการ (${latestYr})` : `Establishments (${latestYr})`}
                     </div>
                     <div className="text-sm font-extrabold text-amber-950">
-                      {activeYrData.totalEstablishments !== null
-                        ? activeYrData.totalEstablishments.toLocaleString('en-US')
+                      {latestYrData.totalEstablishments !== null
+                        ? latestYrData.totalEstablishments.toLocaleString('en-US')
                         : '—'}
                     </div>
                   </div>
@@ -577,8 +646,8 @@ export const RestaurantBreakdownCard: React.FC<RestaurantBreakdownCardProps> = (
                       {lang === 'th' ? 'รายรับเฉลี่ย/แห่ง/ปี' : 'Avg Annual Receipts / Store'}
                     </div>
                     <div className="text-sm font-extrabold text-slate-900">
-                      {activeYrData.totalReceiptsThbMn && activeYrData.totalEstablishments
-                        ? formatAvgPerStore((activeYrData.totalReceiptsThbMn * 1000) / activeYrData.totalEstablishments)
+                      {latestYrData.totalReceiptsThbMn && latestYrData.totalEstablishments
+                        ? formatAvgPerStore((latestYrData.totalReceiptsThbMn * 1000) / latestYrData.totalEstablishments)
                         : '—'}
                     </div>
                   </div>
@@ -624,7 +693,7 @@ export const RestaurantBreakdownCard: React.FC<RestaurantBreakdownCardProps> = (
                 Local ETL · {isSubView && sub ? sub.sourceName : data.sourceName}
               </span>
               <span className="font-medium text-slate-600">
-                {t.latestPrefix} {isSubView ? activeYear : data.latestPeriod}
+                {t.latestPrefix} {isSubView ? `${baseYr}–${latestYr}` : data.latestPeriod}
               </span>
             </div>
           </>
@@ -638,34 +707,26 @@ export const RestaurantBreakdownCard: React.FC<RestaurantBreakdownCardProps> = (
           subtitle={subtitle}
           onClose={() => setExpanded(false)}
           onOpenMethodology={onOpenDetail}
-          onDownloadPng={() => downloadChartPng(modalChartRef.current, `Thailand Restaurants ${modalMetric} ${activeModalYear}`)}
+          onDownloadPng={() =>
+            downloadChartPng(modalChartRef.current, `Thailand Restaurants ${modalMetric} ${modalScaleMode}`)
+          }
           onDownloadCsv={() => {
-            if (modalMetric !== 'fb_trend' && sub && sub.byYear[activeModalYear]) {
-              const yrRows = sub.byYear[activeModalYear].items;
+            if (modalMetric !== 'fb_trend' && sub) {
+              const lines = buildSubCategoryLines(sub, modalMetric);
+              const headers = [
+                'Survey Year',
+                ...lines.map((l) =>
+                  modalMetric === 'receipts' ? `${l.def.nameEn} (THB Bn)` : `${l.def.nameEn} (Stores)`
+                ),
+              ];
+              const rows = sub.years.map((yr, idx) => [
+                yr,
+                ...lines.map((l) => (modalScaleMode === 'indexed' ? l.indexedValues[idx] : l.actualValues[idx])),
+              ]);
               downloadCsv(
-                [
-                  'TSIC Code',
-                  'F&B Sub-Category',
-                  'Receipts (THB Mn)',
-                  'Receipts Share (%)',
-                  'Receipts Growth (%)',
-                  'Establishments',
-                  'Establishments Share (%)',
-                  'Establishments Growth (%)',
-                  'Avg Annual Receipts / Store (THB K)',
-                ],
-                yrRows.map((x) => [
-                  x.code,
-                  x.name,
-                  x.receiptsThbMn,
-                  x.receiptsSharePct,
-                  x.receiptsGrowthPct,
-                  x.establishments,
-                  x.establishmentsSharePct,
-                  x.establishmentsGrowthPct,
-                  x.avgReceiptsPerEstThbK,
-                ]),
-                `Thailand F&B Sub-Categories TSIC 56 (${activeModalYear})`
+                headers,
+                rows,
+                `Thailand F&B Sub-Categories ${modalMetric} (${baseYr}-${latestYr})`
               );
               return;
             }
@@ -682,7 +743,7 @@ export const RestaurantBreakdownCard: React.FC<RestaurantBreakdownCardProps> = (
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             {renderToggle(modalMetric, setModalMetric)}
-            {modalMetric !== 'fb_trend' && renderYearSelector(activeModalYear, setModalYear)}
+            {modalMetric !== 'fb_trend' && renderScaleToggle(modalScaleMode, setModalScaleMode)}
           </div>
           <div ref={modalElRef} className="mt-3 h-[50vh] min-h-[380px] w-full sm:h-[58vh]" />
         </ChartModalShell>
