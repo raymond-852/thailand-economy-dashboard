@@ -434,8 +434,8 @@ export const TourismDemographicsCard: React.FC<TourismDemographicsCardProps> = (
   const subtitle =
     displayMode === 'trend' && hasTrend
       ? lang === 'th'
-        ? `แนวโน้มรายเดือน (${trendRange}) จาก กกท. (MOTS) แยก 6 สัญชาติหลัก และ 8 ภูมิภาคโลก (ธ.ค. 2025 ไม่มีในตารางเปรียบเทียบ Jan–Nov)`
-        : `Monthly arrivals trend (${trendRange}) from MOTS Thailand across top 6 nationalities and all 8 world regions (2025-12 omitted from Jan–Nov YTD table)`
+        ? `แนวโน้มรายเดือน (${trendRange}) จาก กกท. (MOTS) แยก 6 สัญชาติหลัก และ 8 ภูมิภาคโลก`
+        : `Monthly arrivals trend (${trendRange}) from MOTS Thailand across top 6 nationalities and all 8 world regions`
       : lang === 'th'
         ? 'ข้อมูลทางการจากกระทรวงการท่องเที่ยวและกีฬา (กกท.) แยกสัญชาติหลัก 18 ประเทศ และ 8 ภูมิภาคโลก'
         : 'Official MOTS Thailand international visitor breakdown across top 18 nationalities and 8 world regions';

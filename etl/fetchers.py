@@ -1561,6 +1561,60 @@ def fetch_mots_tourism_analytics(local_drop_dir: Path) -> dict[str, Any] | None:
                     for i in range(len(m_periods))
                 ]
 
+        # Backfill 2025-12 from MOTS full-year 2025P Arrivals workbook (cat/806) when missing from 2026P YTD sheet
+        if "2025-12" in m_periods and not has_dec_2025:
+            dec_idx = m_periods.index("2025-12")
+            try:
+                raw_2025 = http_get_bytes(
+                    "https://www.mots.go.th/images/v2022_875a5789-3bcc-4700-bf55-b86fa7f1053c.xlsx",
+                    timeout=20,
+                    retries=1,
+                )
+                rows_2025 = next(iter(_parse_xlsx_sheets(raw_2025).values()), [])
+                dec_col = "M"
+                for r25 in rows_2025[:8]:
+                    for c25, v25 in r25.items():
+                        if v25.strip().upper().startswith("DEC"):
+                            dec_col = c25
+                            break
+                cur_r25 = "East Asia"
+                ea_dec = 0
+                ea_dec_has = False
+                for r25 in rows_2025:
+                    lbl25 = re.sub(r"\s+", " ", r25.get("A", "")).strip()
+                    if not lbl25:
+                        continue
+                    try:
+                        dv = int(round(float(r25.get(dec_col, ""))))
+                    except ValueError:
+                        dv = 0
+                    if lbl25 == "Grand Total":
+                        if dv > 0:
+                            monthly_total[dec_idx] = dv
+                        continue
+                    if lbl25 in _MOTS_REGION_HEADERS:
+                        cur_r25 = _MOTS_REGION_HEADERS[lbl25]
+                        if dv > 0 and cur_r25 in monthly_by_reg:
+                            monthly_by_reg[cur_r25][dec_idx] = dv
+                        continue
+                    if lbl25 in _MOTS_SKIP_LABELS or lbl25.startswith("หมายเหตุ") or lbl25.startswith("ที่มา") or lbl25.startswith("จำนวน"):
+                        continue
+                    if lbl25 in ("China", "Hong Kong", "Japan", "Korea", "South Korea", "Taiwan", "Mongolia", "Macau"):
+                        cur_r25 = "East Asia"
+                    if dv <= 0:
+                        continue
+                    if cur_r25 == "East Asia":
+                        ea_dec += dv
+                        ea_dec_has = True
+                    if not lbl25.lower().startswith("other"):
+                        nm25 = _normalize_mots_country(lbl25)
+                        if nm25 in monthly_by_nat:
+                            monthly_by_nat[nm25][dec_idx] = dv
+                if ea_dec_has and "East Asia" in monthly_by_reg:
+                    monthly_by_reg["East Asia"][dec_idx] = ea_dec
+            except Exception as exc_d:
+                print(f"  [WARN] MOTS 2025-12 backfill failed: {exc_d}")
+
         denom = float(total_arrivals or sum(n["arrivals"] for n in nationalities) or 1)
         for n in nationalities:
             n["sharePct"] = round((n["arrivals"] / denom) * 100.0, 2)
