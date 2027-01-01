@@ -70100,7 +70100,70 @@
       }
     ],
     "demographics": null,
-    "portsOfEntry": null,
+    "portsOfEntry": {
+      "latestPeriod": "FY 2025",
+      "sourceName": "Airports of Thailand (AOT)",
+      "modeSummary": [
+        {
+          "mode": "air",
+          "arrivals": 76636387,
+          "sharePct": 100.0,
+          "yoyPct": 5.45
+        }
+      ],
+      "airports": [
+        {
+          "code": "BKK",
+          "name": "Suvarnabhumi",
+          "mode": "air",
+          "arrivals": 50564792,
+          "sharePct": 65.98,
+          "yoyPct": 4.4
+        },
+        {
+          "code": "DMK",
+          "name": "Don Mueang",
+          "mode": "air",
+          "arrivals": 12489906,
+          "sharePct": 16.3,
+          "yoyPct": 6.05
+        },
+        {
+          "code": "HKT",
+          "name": "Phuket",
+          "mode": "air",
+          "arrivals": 10716920,
+          "sharePct": 13.98,
+          "yoyPct": 8.64
+        },
+        {
+          "code": "CNX",
+          "name": "Chiang Mai",
+          "mode": "air",
+          "arrivals": 2558544,
+          "sharePct": 3.34,
+          "yoyPct": 9.79
+        },
+        {
+          "code": "HDY",
+          "name": "Hat Yai",
+          "mode": "air",
+          "arrivals": 292275,
+          "sharePct": 0.38,
+          "yoyPct": 9.51
+        },
+        {
+          "code": "CEI",
+          "name": "Mae Fah Luang Chiang Rai",
+          "mode": "air",
+          "arrivals": 13950,
+          "sharePct": 0.02,
+          "yoyPct": 5244.83
+        }
+      ],
+      "landBorders": [],
+      "seaports": []
+    },
     "spending": {
       "latestPeriod": "2025 (Q1–Q4)",
       "sourceName": "Ministry of Tourism and Sports (MOTS Thailand)",

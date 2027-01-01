@@ -1326,12 +1326,14 @@ const DETAILS_BY_ID: Record<string, RawDetailSpec> = {
   },
   tourism_ports: {
     whatItMeasures:
-      'Foreign tourist arrivals classified by port of entry: Air (BKK, DMK, HKT, CNX, KBV, HDY, UTP, USM), Land Borders (Malaysia, Laos, Cambodia, Myanmar checkpoints), and Seaports.',
+      'International passenger movements (arrivals + departures) across Airports of Thailand (AOT) 6 major international gateways: Suvarnabhumi (BKK), Don Mueang (DMK), Phuket (HKT), Chiang Mai (CNX), Hat Yai (HDY), and Mae Fah Luang Chiang Rai (CEI).',
     calculationMethod:
-      'Maintained via data/local_drop/mots_port_of_entry.csv using official MOTS / Immigration Bureau checkpoint arrival totals (zero estimates).',
+      'Official Airports of Thailand (AOT) Fiscal Year Air Transport Statistics (FY 2025: Oct 1, 2024 – Sep 30, 2025; total 76.64M international passengers, +5.45% YoY) maintained via data/local_drop/mots_port_of_entry.csv.',
     businessImplication:
-      'Tracks regional tourism dispersion beyond Bangkok (e.g., Phuket/Chiang Mai direct flights, Malaysian border crossings via Sadao/Padang Besar, and cruise/seaport traffic).',
-    seriesCode: 'MOTS / Immigration Checkpoints (mots_port_of_entry.csv)',
+      'Tracks aviation hub concentration (BKK handles 66% of AOT international traffic) alongside rapid regional direct-flight growth at Phuket (+8.6% YoY), Chiang Mai (+9.8% YoY), and Hat Yai (+9.5% YoY).',
+    specialNote:
+      'Measures total international passenger movements (arrivals + departures) across AOT’s 6 international airports (excluding non-AOT regional airports such as UTP/KBV/USM and land/sea border checkpoints). Chiang Rai’s +5,245% YoY reflects post-COVID international route resumption from a near-zero base.',
+    seriesCode: 'AOT Air Transport Statistics FY 2025 (mots_port_of_entry.csv)',
   },
   restaurant_breakdown: {
     whatItMeasures:
@@ -1441,7 +1443,8 @@ function resolveSourceLinks(
   }
   if (id === 'tourism_ports') {
     return [
-      { label: 'MOTS Tourism Statistics Portal', url: 'https://www.mots.go.th/news/category/411' },
+      { label: 'AOT Air Transport Statistics', url: 'https://www.airportthai.co.th/en/air-transport-statistic/' },
+      { label: 'AOT Investor Relations Portal', url: 'https://investor.airportthai.co.th/' },
     ];
   }
   if (id === 'restaurant_breakdown') {
@@ -1900,22 +1903,22 @@ export function getSpecialChartDetail(
     });
   }
   if (id === 'tourism_ports') {
-    const links = resolveSourceLinks(id, spec.seriesCode, 'MOTS / Immigration Bureau', 'Local ETL');
+    const links = resolveSourceLinks(id, spec.seriesCode, 'Airports of Thailand (AOT)', 'Local ETL');
     return mergeTh({
       id,
-      title: 'Foreign Tourist Arrivals by Port of Entry',
-      subtitle: 'Airports (BKK, DMK, HKT, CNX, KBV, HDY, UTP, USM), land borders & seaports',
+      title: 'International Airport Passenger Traffic (AOT 6 Airports)',
+      subtitle: 'Official AOT international movements across BKK, DMK, HKT, CNX, HDY & CEI (FY 2025)',
       ...spec,
-      sourceName: 'MOTS / Thailand Immigration Bureau',
+      sourceName: 'Airports of Thailand (AOT)',
       sourceUrl: links[0]?.url,
       sourceLinkLabel: links[0]?.label,
       sourceLinks: links,
-      frequency: 'Monthly / Annual',
+      frequency: 'Annual (Fiscal Year)',
       origin: 'Local ETL',
       scoringRole:
         lang === 'th'
-          ? 'มุมมองการกระจายตัวนักท่องเที่ยวตามสนามบินและด่านพรมแดน (น้ำหนัก 0.0)'
-          : 'Gateway & regional dispersion perspective inside Tourism (neutral weight 0.0)',
+          ? 'มุมมองการกระจายตัวผู้โดยสารระหว่างประเทศตามสนามบินหลัก (น้ำหนัก 0.0)'
+          : 'Aviation gateway & regional dispersion perspective inside Tourism (neutral weight 0.0)',
     });
   }
   if (id === 'restaurant_breakdown') {

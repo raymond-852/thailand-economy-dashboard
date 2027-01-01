@@ -1,9 +1,10 @@
-# Official MOTS / Immigration Bureau Foreign Tourist Arrivals by Port of Entry
-# Fill rows with real official MOTS/Immigration checkpoint data (zero estimates) and run:
-#   python3 etl/run_etl.py --mode local
-#
-# Supported modes: air, land, sea
-# Supported border_country (for mode=land): Malaysia, Laos, Cambodia, Myanmar
-# Example airports: BKK (Suvarnabhumi), DMK (Don Mueang), HKT (Phuket), CNX (Chiang Mai), KBV (Krabi), HDY (Hat Yai), UTP (U-Tapao), USM (Samui)
-# Example land borders: Sadao, Padang Besar, Betong, Sungai Kolok (Malaysia); Nong Khai, Mukdahan, Chiang Khong (Laos); Aranyaprathet (Cambodia); Mae Sai, Mae Sot (Myanmar)
+# Official Airports of Thailand (AOT) International Passenger Movements — FY 2025 (Oct 2024 – Sep 2025)
+# Source: Airports of Thailand (AOT) Air Transport Statistics (https://www.airportthai.co.th/en/air-transport-statistic/)
+# Total AOT 6 Airports: 76,636,387 international passengers (+5.45% YoY)
 period,mode,code,name,border_country,arrivals,yoy_pct
+FY 2025,air,BKK,Suvarnabhumi,,50564792,4.40
+FY 2025,air,DMK,Don Mueang,,12489906,6.05
+FY 2025,air,HKT,Phuket,,10716920,8.64
+FY 2025,air,CNX,Chiang Mai,,2558544,9.79
+FY 2025,air,HDY,Hat Yai,,292275,9.51
+FY 2025,air,CEI,Mae Fah Luang Chiang Rai,,13950,5244.83

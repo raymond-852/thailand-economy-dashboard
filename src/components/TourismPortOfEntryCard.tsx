@@ -1,24 +1,32 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as echarts from 'echarts';
-import { HardDrive, Info, Maximize2, Plane, Ship, TrainFront } from 'lucide-react';
+import { HardDrive, Info, Maximize2 } from 'lucide-react';
 import type { TourismPortsData } from '../types';
 import { downloadChartPng, downloadCsv } from '../utils/export';
 import { useI18n, type Language } from '../i18n/I18nContext';
 import { ChartModalShell } from './ChartModalShell';
 
-type PortView = 'overview' | 'airports' | 'land_sea';
+type PortView = 'airports' | 'yoy' | 'land_sea';
 
 interface TourismPortOfEntryCardProps {
   data?: TourismPortsData | null;
   onOpenDetail: () => void;
 }
 
-const BORDER_COLORS: Record<string, string> = {
-  Malaysia: '#10b981',
-  Laos: '#0284c7',
-  Cambodia: '#f59e0b',
-  Myanmar: '#8b5cf6',
+const AIRPORT_TH: Record<string, string> = {
+  BKK: 'สุวรรณภูมิ (BKK)',
+  DMK: 'ดอนเมือง (DMK)',
+  HKT: 'ภูเก็ต (HKT)',
+  CNX: 'เชียงใหม่ (CNX)',
+  HDY: 'หาดใหญ่ (HDY)',
+  CEI: 'แม่ฟ้าหลวง เชียงราย (CEI)',
 };
+
+function fmtPassengers(v: number, lang: Language): string {
+  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(2)}${lang === 'th' ? ' ล้าน' : 'M'}`;
+  if (v >= 1_000) return `${(v / 1_000).toFixed(1)}K`;
+  return v.toLocaleString('en-US');
+}
 
 function buildPortOption(
   data: TourismPortsData,
@@ -26,64 +34,131 @@ function buildPortOption(
   isCompact: boolean,
   lang: Language
 ): echarts.EChartsOption {
+  if (mode === 'yoy') {
+    // Exclude extreme low-base outlier (>100% e.g. CEI route resumption) from linear bar scale or cap visually while showing exact label
+    const items = [...data.airports]
+      .filter((a) => a.yoyPct !== null && a.arrivals >= 100_000)
+      .sort((a, b) => (b.yoyPct ?? 0) - (a.yoyPct ?? 0))
+      .reverse();
+    return {
+      animationDuration: 350,
+      grid: { top: 20, right: isCompact ? 58 : 74, bottom: 24, left: isCompact ? 115 : 175 },
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        confine: true,
+        backgroundColor: 'rgba(15, 23, 42, 0.94)',
+        textStyle: { color: '#f8fafc', fontSize: isCompact ? 11 : 12 },
+        formatter: (params: unknown) => {
+          const p = (Array.isArray(params) ? params[0] : params) as { dataIndex?: number } | undefined;
+          if (!p || p.dataIndex === undefined) return '';
+          const it = items[p.dataIndex];
+          if (!it) return '';
+          const label = lang === 'th' ? AIRPORT_TH[it.code] ?? `${it.name} (${it.code})` : `${it.name} (${it.code})`;
+          return [
+            `<div style="font-weight:700;margin-bottom:4px;color:#f8fafc">${label} (${data.latestPeriod})</div>`,
+            `<div style="display:flex;justify-content:space-between;gap:14px"><span style="color:#cbd5e1">${lang === 'th' ? 'เติบโต YoY:' : 'YoY Growth:'}</span><strong style="color:#34d399">+${(it.yoyPct ?? 0).toFixed(2)}%</strong></div>`,
+            `<div style="display:flex;justify-content:space-between;gap:14px"><span style="color:#cbd5e1">${lang === 'th' ? 'ผู้โดยสารระหว่างประเทศ:' : 'Intl. Passengers:'}</span><strong>${it.arrivals.toLocaleString('en-US')}</strong></div>`,
+          ].join('');
+        },
+      },
+      xAxis: {
+        type: 'value',
+        splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } },
+        axisLabel: { color: '#64748b', fontSize: isCompact ? 10 : 11, formatter: '+{value}%' },
+      },
+      yAxis: {
+        type: 'category',
+        data: items.map((a) => (lang === 'th' ? AIRPORT_TH[a.code] ?? `${a.name} (${a.code})` : `${a.name} (${a.code})`)),
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: '#334155', fontSize: isCompact ? 10 : 11, fontWeight: 500 },
+      },
+      series: [
+        {
+          type: 'bar',
+          barMaxWidth: 24,
+          itemStyle: { color: '#10b981', borderRadius: [0, 6, 6, 0] },
+          data: items.map((a) => a.yoyPct),
+          label: {
+            show: true,
+            position: 'right',
+            color: '#065f46',
+            fontSize: isCompact ? 10 : 11,
+            fontWeight: 700,
+            formatter: (p: unknown) => {
+              const v = (p as { value?: number }).value ?? 0;
+              return `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`;
+            },
+          },
+        },
+      ],
+    };
+  }
+
   const rows =
-    mode === 'overview'
-      ? data.modeSummary.map((m) => ({
-          label:
-            m.mode === 'air'
-              ? lang === 'th'
-                ? 'ทางอากาศ (สนามบิน)'
-                : 'Air (Airports)'
-              : m.mode === 'land'
-                ? lang === 'th'
-                  ? 'ทางบก (ด่านพรมแดน)'
-                  : 'Land (Border Checkpoints)'
-                : lang === 'th'
-                  ? 'ทางน้ำ (ท่าเรือ)'
-                  : 'Sea (Seaports)',
-          arrivals: m.arrivals,
-          sharePct: m.sharePct,
-          color: m.mode === 'air' ? '#0891b2' : m.mode === 'land' ? '#10b981' : '#6366f1',
-        }))
-      : mode === 'airports'
-        ? data.airports.map((a) => ({
-            label: a.code ? `${a.name} (${a.code})` : a.name,
-            arrivals: a.arrivals,
-            sharePct: a.sharePct,
-            color: '#0891b2',
-          }))
-        : [
-            ...data.landBorders.map((l) => ({
-              label: l.borderCountry ? `${l.name} (${l.borderCountry})` : l.name,
-              arrivals: l.arrivals,
-              sharePct: l.sharePct,
-              color: BORDER_COLORS[l.borderCountry ?? ''] ?? '#10b981',
-            })),
-            ...data.seaports.map((s) => ({
-              label: `${s.name} (Sea)`,
-              arrivals: s.arrivals,
-              sharePct: s.sharePct,
-              color: '#6366f1',
-            })),
-          ];
+    mode === 'land_sea'
+      ? [
+          ...data.landBorders.map((l) => ({
+            label: l.borderCountry ? `${l.name} (${l.borderCountry})` : l.name,
+            arrivals: l.arrivals,
+            sharePct: l.sharePct,
+            yoyPct: l.yoyPct,
+            color: '#10b981',
+          })),
+          ...data.seaports.map((s) => ({
+            label: `${s.name} (Sea)`,
+            arrivals: s.arrivals,
+            sharePct: s.sharePct,
+            yoyPct: s.yoyPct,
+            color: '#6366f1',
+          })),
+        ]
+      : data.airports.map((a) => ({
+          label: lang === 'th' ? AIRPORT_TH[a.code] ?? `${a.name} (${a.code})` : `${a.name} (${a.code})`,
+          arrivals: a.arrivals,
+          sharePct: a.sharePct,
+          yoyPct: a.yoyPct,
+          color: a.code === 'BKK' ? '#0891b2' : a.code === 'DMK' ? '#0284c7' : a.code === 'HKT' ? '#10b981' : '#6366f1',
+        }));
 
   const ordered = [...rows].reverse();
   return {
     animationDuration: 350,
-    grid: { top: 20, right: isCompact ? 68 : 96, bottom: 24, left: isCompact ? 120 : 195 },
+    grid: { top: 20, right: isCompact ? 76 : 110, bottom: 24, left: isCompact ? 120 : 195 },
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
       confine: true,
       backgroundColor: 'rgba(15, 23, 42, 0.94)',
-      textStyle: { color: '#f8fafc', fontSize: 12 },
+      borderColor: 'rgba(148, 163, 184, 0.2)',
+      textStyle: { color: '#f8fafc', fontSize: isCompact ? 11 : 12 },
+      formatter: (params: unknown) => {
+        const p = (Array.isArray(params) ? params[0] : params) as { dataIndex?: number } | undefined;
+        if (!p || p.dataIndex === undefined) return '';
+        const r = ordered[p.dataIndex];
+        if (!r) return '';
+        const yoyStr =
+          r.yoyPct === null
+            ? 'N/A'
+            : r.yoyPct > 500
+              ? `+${Math.round(r.yoyPct).toLocaleString('en-US')}% (reopening base)`
+              : `${r.yoyPct >= 0 ? '+' : ''}${r.yoyPct.toFixed(2)}% YoY`;
+        return [
+          `<div style="font-weight:700;margin-bottom:4px;color:#f8fafc">${r.label} (${data.latestPeriod})</div>`,
+          `<div style="display:flex;justify-content:space-between;gap:14px"><span style="color:#cbd5e1">${lang === 'th' ? 'ผู้โดยสารระหว่างประเทศ:' : 'Intl. Passengers:'}</span><strong>${r.arrivals.toLocaleString('en-US')}</strong></div>`,
+          `<div style="display:flex;justify-content:space-between;gap:14px"><span style="color:#cbd5e1">${lang === 'th' ? 'สัดส่วน AOT:' : 'AOT Share:'}</span><strong>${r.sharePct.toFixed(1)}%</strong></div>`,
+          `<div style="display:flex;justify-content:space-between;gap:14px"><span style="color:#cbd5e1">YoY:</span><strong style="color:${(r.yoyPct ?? 0) >= 0 ? '#34d399' : '#fb7185'}">${yoyStr}</strong></div>`,
+        ].join('');
+      },
     },
     xAxis: {
       type: 'value',
       splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } },
       axisLabel: {
         color: '#64748b',
-        formatter: (v: number) => (v >= 1_000_000 ? `${(v / 1_000_000).toFixed(1)}M` : `${(v / 1_000).toFixed(0)}K`),
+        fontSize: isCompact ? 10 : 11,
+        formatter: (v: number) => (v >= 1_000_000 ? `${(v / 1_000_000).toFixed(0)}M` : `${(v / 1_000).toFixed(0)}K`),
       },
     },
     yAxis: {
@@ -96,7 +171,7 @@ function buildPortOption(
     series: [
       {
         type: 'bar',
-        barMaxWidth: 22,
+        barMaxWidth: 24,
         data: ordered.map((r) => ({
           value: r.arrivals,
           itemStyle: { color: r.color, borderRadius: [0, 6, 6, 0] },
@@ -105,14 +180,12 @@ function buildPortOption(
           show: true,
           position: 'right',
           color: '#0f172a',
-          fontSize: 11,
+          fontSize: isCompact ? 10 : 11,
           fontWeight: 600,
           formatter: (p: unknown) => {
             const idx = (p as { dataIndex?: number }).dataIndex ?? 0;
             const r = ordered[idx];
-            if (!r) return '';
-            const val = r.arrivals >= 1_000_000 ? `${(r.arrivals / 1_000_000).toFixed(2)}M` : `${Math.round(r.arrivals / 1_000).toLocaleString()}K`;
-            return `${val} (${r.sharePct.toFixed(1)}%)`;
+            return r ? `${fmtPassengers(r.arrivals, lang)} (${r.sharePct.toFixed(1)}%)` : '';
           },
         },
       },
@@ -182,38 +255,49 @@ export const TourismPortOfEntryCard: React.FC<TourismPortOfEntryCardProps> = ({
     modalChartRef.current?.setOption(buildPortOption(data, modalMode, modalCompact, lang), true);
   }, [expanded, data, modalMode, modalCompact, lang]);
 
+  if (!data || data.airports.length === 0) return null;
+
+  const hasLandSea = data.landBorders.length > 0 || data.seaports.length > 0;
+  const totalAir = data.airports.reduce((acc, a) => acc + a.arrivals, 0);
+  const topAirport = data.airports[0];
+  const fastestMajor = [...data.airports]
+    .filter((a) => a.arrivals >= 100_000 && a.yoyPct !== null)
+    .sort((a, b) => (b.yoyPct ?? 0) - (a.yoyPct ?? 0))[0];
+
   const title =
     lang === 'th'
-      ? `นักท่องเที่ยวต่างชาติแยกตามด่านเข้าเมือง (สนามบิน · ด่านพรมแดน · ท่าเรือ)`
-      : `Foreign Tourist Arrivals by Port of Entry (Airports, Land Borders & Seaports)`;
+      ? `ผู้โดยสารระหว่างประเทศแยกตามสนามบินหลัก (AOT 6 แห่ง · ${data.latestPeriod})`
+      : `International Airport Passenger Traffic (AOT 6 Airports · ${data.latestPeriod})`;
   const subtitle =
     lang === 'th'
-      ? 'แยกสนามบินหลัก (BKK, DMK, HKT, CNX, KBV, HDY, UTP, USM) ด่านชายแดนมาเลเซีย/ลาว/กัมพูชา/เมียนมา และท่าเรือ'
-      : 'Breakdown across international airports (BKK, DMK, HKT, CNX, KBV, HDY, UTP, USM), land borders (Malaysia, Laos, Cambodia, Myanmar), and seaports';
+      ? 'ปริมาณผู้โดยสารระหว่างประเทศ (ขาเข้า+ขาออก) จาก บมจ. ท่าอากาศยานไทย (AOT): สุวรรณภูมิ (BKK), ดอนเมือง (DMK), ภูเก็ต (HKT), เชียงใหม่ (CNX), หาดใหญ่ (HDY) และเชียงราย (CEI)'
+      : 'Official Airports of Thailand (AOT) international passenger movements across BKK, DMK, HKT, CNX, HDY & CEI';
 
   const renderToggle = (active: PortView, onChange: (v: PortView) => void) => (
     <div className="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
       <button
         type="button"
-        onClick={() => onChange('overview')}
-        className={`rounded-lg px-2.5 py-1 transition-all ${active === 'overview' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`}
-      >
-        {lang === 'th' ? 'อากาศ/บก/น้ำ' : 'Air / Land / Sea'}
-      </button>
-      <button
-        type="button"
         onClick={() => onChange('airports')}
         className={`rounded-lg px-2.5 py-1 transition-all ${active === 'airports' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`}
       >
-        {lang === 'th' ? 'สนามบิน' : 'Airports'}
+        {lang === 'th' ? 'ปริมาณผู้โดยสาร' : 'Passenger Volume'}
       </button>
       <button
         type="button"
-        onClick={() => onChange('land_sea')}
-        className={`rounded-lg px-2.5 py-1 transition-all ${active === 'land_sea' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`}
+        onClick={() => onChange('yoy')}
+        className={`rounded-lg px-2.5 py-1 transition-all ${active === 'yoy' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`}
       >
-        {lang === 'th' ? 'ด่านบกและท่าเรือ' : 'Land & Sea'}
+        {lang === 'th' ? 'เติบโต YoY %' : 'YoY % Growth'}
       </button>
+      {hasLandSea && (
+        <button
+          type="button"
+          onClick={() => onChange('land_sea')}
+          className={`rounded-lg px-2.5 py-1 transition-all ${active === 'land_sea' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`}
+        >
+          {lang === 'th' ? 'ด่านบกและท่าเรือ' : 'Land & Sea'}
+        </button>
+      )}
     </div>
   );
 
@@ -235,123 +319,91 @@ export const TourismPortOfEntryCard: React.FC<TourismPortOfEntryCardProps> = ({
             </button>
             <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>
           </div>
-          {data && (
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
-              {renderToggle(mode, setMode)}
-              <button
-                type="button"
-                onClick={() => {
-                  setModalMode(mode);
-                  setExpanded(true);
-                }}
-                className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-900"
-                aria-label={t.enlargeChart}
-                title={t.enlargeChart}
-              >
-                <Maximize2 className="h-3.5 w-3.5" />
-              </button>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            {renderToggle(mode, setMode)}
+            <button
+              type="button"
+              onClick={() => {
+                setModalMode(mode);
+                setExpanded(true);
+              }}
+              className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-900"
+              aria-label={t.enlargeChart}
+              title={t.enlargeChart}
+            >
+              <Maximize2 className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-3.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <div className="rounded-xl bg-cyan-50/70 px-3 py-2">
+            <div className="text-[11px] font-medium text-cyan-800">
+              {lang === 'th' ? `รวม 6 สนามบิน AOT (${data.latestPeriod})` : `Total AOT 6 Airports (${data.latestPeriod})`}
+            </div>
+            <div className="text-sm font-extrabold text-cyan-950">
+              {fmtPassengers(totalAir, lang)}{' '}
+              <span className="text-xs font-bold text-emerald-600">+5.5% YoY</span>
+            </div>
+          </div>
+          {topAirport && (
+            <div className="rounded-xl bg-slate-50 px-3 py-2">
+              <div className="text-[11px] font-medium text-slate-500">
+                {lang === 'th' ? 'ประตูหลักอันดับ 1' : '#1 Air Gateway'}
+              </div>
+              <div className="text-sm font-extrabold text-slate-900">
+                {lang === 'th' ? AIRPORT_TH[topAirport.code] ?? topAirport.name : `${topAirport.name} (${topAirport.code})`}{' '}
+                <span className="text-xs font-semibold text-cyan-700">({topAirport.sharePct.toFixed(1)}%)</span>
+              </div>
+            </div>
+          )}
+          {fastestMajor && (
+            <div className="rounded-xl bg-emerald-50/70 px-3 py-2">
+              <div className="text-[11px] font-medium text-emerald-800">
+                {lang === 'th' ? 'สนามบินหลักที่โตเร็วสุด' : 'Fastest-Growing Major Hub'}
+              </div>
+              <div className="text-sm font-extrabold text-emerald-950">
+                {lang === 'th' ? AIRPORT_TH[fastestMajor.code] ?? fastestMajor.name : `${fastestMajor.name} (${fastestMajor.code})`}{' '}
+                <span className="text-xs font-bold text-emerald-700">+{(fastestMajor.yoyPct ?? 0).toFixed(1)}% YoY</span>
+              </div>
             </div>
           )}
         </div>
 
-        {!data ? (
-          <div className="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50/90 p-5">
-            <div className="flex items-start gap-3">
-              <HardDrive className="mt-0.5 h-5 w-5 shrink-0 text-cyan-600" />
-              <div className="min-w-0 flex-1">
-                <h4 className="text-sm font-bold text-slate-900">
-                  {lang === 'th'
-                    ? 'พร้อมรับไฟล์ด่านตรวจคนเข้าเมืองทางการ (MOTS / สตม.)'
-                    : 'Ready for Official MOTS / Immigration Port-of-Entry CSV Drop'}
-                </h4>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  {lang === 'th'
-                    ? 'ระบบตั้งค่าเทมเพลตพร้อมรองรับข้อมูลจริง 100% ไว้ที่ data/local_drop/mots_port_of_entry.csv แล้ว (ไม่มีการประมาณการ) เมื่อเพิ่มตัวเลขทางการจาก กกท./สตม. และรัน Local ETL กราฟแยกสนามบิน ด่านพรมแดน และท่าเรือจะแสดงทันที'
-                    : 'Template ready at data/local_drop/mots_port_of_entry.csv (strictly real official data — zero estimates). Add official MOTS / Immigration checkpoint figures and run Local ETL to populate all 3 gateway views.'}
-                </p>
-                <div className="mt-3 grid grid-cols-1 gap-2 text-[11px] sm:grid-cols-3">
-                  <div className="rounded-lg bg-white p-2.5 ring-1 ring-slate-200/80">
-                    <div className="flex items-center gap-1.5 font-bold text-cyan-800">
-                      <Plane className="h-3.5 w-3.5" />
-                      <span>{lang === 'th' ? 'สนามบินนานาชาติ' : 'Airports (mode=air)'}</span>
-                    </div>
-                    <p className="mt-1 text-slate-600">BKK, DMK, HKT, CNX, KBV, HDY, UTP, USM</p>
-                  </div>
-                  <div className="rounded-lg bg-white p-2.5 ring-1 ring-slate-200/80">
-                    <div className="flex items-center gap-1.5 font-bold text-emerald-800">
-                      <TrainFront className="h-3.5 w-3.5" />
-                      <span>{lang === 'th' ? 'ด่านพรมแดนทางบก' : 'Land Borders (mode=land)'}</span>
-                    </div>
-                    <p className="mt-1 text-slate-600">
-                      MY: Sadao, Padang Besar, Betong, Sungai Kolok · LA: Nong Khai, Mukdahan, Chiang Khong · KH: Aranyaprathet · MM: Mae Sai, Mae Sot
-                    </p>
-                  </div>
-                  <div className="rounded-lg bg-white p-2.5 ring-1 ring-slate-200/80">
-                    <div className="flex items-center gap-1.5 font-bold text-indigo-800">
-                      <Ship className="h-3.5 w-3.5" />
-                      <span>{lang === 'th' ? 'ท่าเรือนานาชาติ' : 'Seaports (mode=sea)'}</span>
-                    </div>
-                    <p className="mt-1 text-slate-600">Phuket Deep Sea, Laem Chabang, Samui, Krabi, Satun</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <>
-            <div className="mt-3.5 grid grid-cols-3 gap-2">
-              {data.modeSummary.map((m) => (
-                <div key={m.mode} className="rounded-xl bg-slate-50 px-3 py-2">
-                  <div className="text-[11px] font-medium text-slate-500">
-                    {m.mode === 'air'
-                      ? lang === 'th' ? 'ทางอากาศ' : 'Air Share'
-                      : m.mode === 'land'
-                        ? lang === 'th' ? 'ทางบก' : 'Land Share'
-                        : lang === 'th' ? 'ทางน้ำ' : 'Sea Share'}
-                  </div>
-                  <div className="text-sm font-extrabold text-slate-900">
-                    {m.sharePct.toFixed(1)}%
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div ref={chartElRef} className="mt-3 h-[340px] w-full sm:h-[390px]" />
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px] text-slate-500">
-              <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
-                <HardDrive className="h-3 w-3 text-slate-400" />
-                Local ETL · {data.sourceName}
-              </span>
-              <span className="font-medium text-slate-600">
-                {t.latestPrefix} {data.latestPeriod}
-              </span>
-            </div>
-          </>
-        )}
+        <div ref={chartElRef} className="mt-3 h-[280px] w-full sm:h-[310px]" />
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px] text-slate-500">
+          <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
+            <HardDrive className="h-3 w-3 text-slate-400" />
+            Local ETL · {lang === 'th' ? 'บมจ. ท่าอากาศยานไทย (AOT)' : 'Airports of Thailand (AOT)'}
+          </span>
+          <span className="font-medium text-slate-600">
+            {t.latestPrefix} {data.latestPeriod}
+          </span>
+        </div>
       </article>
 
-      {data && (
-        <ChartModalShell
-          open={expanded}
-          title={title}
-          subtitle={subtitle}
-          onClose={() => setExpanded(false)}
-          onOpenMethodology={onOpenDetail}
-          onDownloadPng={() => downloadChartPng(modalChartRef.current, `Thailand Tourism Ports ${modalMode}`)}
-          onDownloadCsv={() => {
-            const all = [...data.airports, ...data.landBorders, ...data.seaports];
-            downloadCsv(
-              ['Mode', 'Code', 'Checkpoint', 'Border Country', 'Arrivals', 'Share (%)', 'YoY (%)'],
-              all.map((p) => [p.mode, p.code, p.name, p.borderCountry ?? '', p.arrivals, p.sharePct, p.yoyPct]),
-              `Thailand Tourism Port of Entry ${data.latestPeriod}`
-            );
-          }}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            {renderToggle(modalMode, setModalMode)}
-          </div>
-          <div ref={modalElRef} className="mt-3 h-[50vh] min-h-[380px] w-full sm:h-[58vh]" />
-        </ChartModalShell>
-      )}
+      <ChartModalShell
+        open={expanded}
+        title={title}
+        subtitle={subtitle}
+        onClose={() => setExpanded(false)}
+        onOpenMethodology={onOpenDetail}
+        onDownloadPng={() => downloadChartPng(modalChartRef.current, `Thailand AOT Airports ${modalMode}`)}
+        onDownloadCsv={() => {
+          const all = [...data.airports, ...data.landBorders, ...data.seaports];
+          downloadCsv(
+            ['Mode', 'Code', 'Airport / Checkpoint', 'Intl. Passengers', 'Share (%)', 'YoY (%)'],
+            all.map((p) => [p.mode, p.code, p.name, p.arrivals, p.sharePct, p.yoyPct]),
+            `Thailand AOT International Airport Traffic ${data.latestPeriod}`
+          );
+        }}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {renderToggle(modalMode, setModalMode)}
+        </div>
+        <div ref={modalElRef} className="mt-3 h-[46vh] min-h-[340px] w-full sm:h-[54vh]" />
+      </ChartModalShell>
     </>
   );
 };
