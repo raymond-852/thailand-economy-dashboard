@@ -417,14 +417,26 @@ def main() -> int:
             continue
 
         # Merge with previous history if an upstream API returned a truncated/partial stub
+        # AND never allow a lagging fallback mirror to roll back a fresher latestDate
         scale_val = float(spec.get("scale", 1.0))
-        if sid in previous_map and previous_map[sid].get("observations"):
-            prev_obs = previous_map[sid]["observations"]
-            if len(raw_pts) < len(prev_obs) * 0.6:
-                merged_map = {o["date"]: o["value"] / scale_val for o in prev_obs}
-                for pt in raw_pts:
-                    merged_map[str(pt["date"]).strip()] = float(pt["value"])
-                raw_pts = [{"date": k, "value": merged_map[k]} for k in sorted(merged_map.keys())]
+        prev_obs = previous_map[sid]["observations"] if (sid in previous_map and previous_map[sid].get("observations")) else []
+        prev_latest = prev_obs[-1]["date"] if prev_obs else None
+        raw_latest = str(raw_pts[-1]["date"]).strip() if raw_pts else None
+
+        if prev_latest and raw_latest and raw_latest < prev_latest:
+            print(
+                f"  [KEEP] {sid:26s} | fetched latest={raw_latest} < existing {prev_latest} "
+                f"(prevented rollback from stale fallback)"
+            )
+            preserved = dict(previous_map[sid])
+            fetched_cloud[sid] = preserved
+            continue
+
+        if prev_obs and len(raw_pts) < len(prev_obs) * 0.6:
+            merged_map = {o["date"]: o["value"] / scale_val for o in prev_obs}
+            for pt in raw_pts:
+                merged_map[str(pt["date"]).strip()] = float(pt["value"])
+            raw_pts = [{"date": k, "value": merged_map[k]} for k in sorted(merged_map.keys())]
 
         enriched = enrich_observations(
             raw_pts,
@@ -433,12 +445,7 @@ def main() -> int:
             is_rate=bool(spec.get("is_rate", False)),
         )
         latest = enriched[-1] if enriched else None
-        prev_latest = (
-            previous_map[sid]["observations"][-1]["date"]
-            if sid in previous_map and previous_map[sid].get("observations")
-            else None
-        )
-        if latest and latest["date"] != prev_latest:
+        if latest and (prev_latest is None or latest["date"] > prev_latest):
             new_data_updates.append(f"{spec['title']} -> {latest['date']}")
 
         item = {
@@ -1313,7 +1320,7 @@ def main() -> int:
             continue
         prev_s = previous_map.get(s["id"])
         prev_date = prev_s.get("latestDate") if prev_s else None
-        if prev_date != s["latestDate"]:
+        if prev_date is None or s["latestDate"] > prev_date:
             structured_updates.append(
                 {
                     "id": s["id"],

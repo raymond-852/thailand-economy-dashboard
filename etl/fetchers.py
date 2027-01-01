@@ -820,14 +820,15 @@ def load_local_drop_series(spec: dict[str, Any], local_drop_dir: Path) -> list[d
 def fetch_worldbank_series(indicator_code: str, min_year: int = 2000) -> list[dict[str, Any]]:
     """
     Fetch official Thailand annual series from World Bank Direct REST API v2
-    (updated through 2024-2025), falling back to DBnomics WB/WDI if World Bank API hiccups.
+    (updated through 2024-2025+), falling back to DBnomics WB/WDI only if World Bank API fails.
     """
+    end_year = datetime.now(timezone.utc).year
     try:
         url = (
             f"https://api.worldbank.org/v2/country/THA/indicator/{indicator_code}"
-            f"?format=json&date={min_year}:2026&per_page=100"
+            f"?format=json&date={min_year}:{end_year}&per_page=100"
         )
-        raw = http_get(url, headers={"Accept": "application/json"}, timeout=15, retries=2)
+        raw = http_get(url, headers={"Accept": "application/json"}, timeout=25, retries=3)
         payload = json.loads(raw)
         if isinstance(payload, list) and len(payload) >= 2 and isinstance(payload[1], list):
             points: dict[str, float] = {}
