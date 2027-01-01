@@ -1803,6 +1803,7 @@ def load_nso_restaurant_analytics(local_drop_dir: Path) -> dict[str, Any] | None
     fb_row = next((x for x in by_type if x["code"] == "food_beverage"), None)
     tot_rec = fb_row["receiptsThbMn"] if (fb_row and fb_row["receiptsThbMn"] is not None) else sum(x["receiptsThbMn"] for x in by_type if x["receiptsThbMn"] is not None)
     tot_est = fb_row["establishments"] if (fb_row and fb_row["establishments"] is not None) else sum(x["establishments"] for x in by_type if x["establishments"] is not None)
+    fb_sub = _load_nso_fb_subcategories(local_drop_dir)
     return {
         "latestPeriod": latest_p,
         "sourceName": "National Statistical Office (NSO Thailand) — Quarterly Sales Survey",
@@ -1813,4 +1814,145 @@ def load_nso_restaurant_analytics(local_drop_dir: Path) -> dict[str, Any] | None
         "trendPeriods": all_periods,
         "receiptsByTypePeriod": rec_map,
         "establishmentsByTypePeriod": est_map,
+        "fbSubCategories": fb_sub,
+    }
+
+
+_TSIC_56_LABELS: dict[str, tuple[str, str]] = {
+    "56101": ("Restaurants & Eateries", "ภัตตาคารและร้านอาหาร"),
+    "56102": ("Street & Market Food Stalls", "แผงลอยและตลาดอาหาร"),
+    "56103": ("Mobile Food Services", "ร้านอาหารแบบเคลื่อนที่"),
+    "56210": ("Event Catering", "บริการจัดเลี้ยงนอกสถานที่"),
+    "56291": ("Transport & Airline Catering", "บริการอาหารสำหรับธุรกิจขนส่ง"),
+    "56292": ("Canteens", "การดำเนินงานของโรงอาหาร"),
+    "56299": ("Other Food Services n.e.c.", "บริการอาหารประเภทอื่นๆ"),
+    "56301": ("Bars & Pubs (Alcoholic)", "บาร์และร้านเครื่องดื่มแอลกอฮอล์"),
+    "56302": ("Cafés & Coffee Shops (Non-Alcoholic)", "คาเฟ่และร้านเครื่องดื่มไม่มีแอลกอฮอล์"),
+}
+
+
+def _load_nso_fb_subcategories(local_drop_dir: Path) -> dict[str, Any] | None:
+    """
+    Parse official 5-digit TSIC Division 56 F&B sub-categories from:
+      - NSO Business Trade & Services Survey (BTSS): NS_14_20737_TSIC.csv (receipts) & NS_14_20733_TSIC.csv (establishments)
+      - NSO Business & Industrial Census (2022): BUSS_ADD_0504_14_0007_02.csv (receipts) & BUSS_ADD_0504_14_0003_02.csv (establishments)
+    Combines them into a unified multi-year official time series (2014, 2016, 2018, 2020, 2022, 2024).
+    Strictly real official data only; returns None if no files exist.
+    """
+    btss_rec = local_drop_dir / "NS_14_20737_TSIC.csv"
+    btss_est = local_drop_dir / "NS_14_20733_TSIC.csv"
+    bic_rec = local_drop_dir / "BUSS_ADD_0504_14_0007_02.csv"
+    bic_est = local_drop_dir / "BUSS_ADD_0504_14_0003_02.csv"
+    if not any(p.exists() for p in [btss_rec, btss_est, bic_rec, bic_est]):
+        return None
+
+    # year -> code -> value
+    rec_by_yr: dict[str, dict[str, float]] = {}
+    est_by_yr: dict[str, dict[str, float]] = {}
+    raw_th_desc: dict[str, str] = {}
+
+    def _parse_tsic56_file(fpath: Path, target: dict[str, dict[str, float]], is_receipts: bool, fixed_year: str | None = None) -> None:
+        if not fpath.exists():
+            return
+        with fpath.open("r", encoding="utf-8-sig", errors="replace") as fh:
+            reader = csv.DictReader(fh)
+            if not reader.fieldnames:
+                return
+            for row in reader:
+                if fixed_year:
+                    yr_ce = fixed_year
+                    code = (row.get("TSIC_CODE") or "").strip()
+                    desc = (row.get("ECONOMIC_TSIC") or "").strip()
+                else:
+                    yr_s = (row.get("YR") or row.get("YEAR") or "").strip()
+                    m_yr = re.search(r"\d{4}", yr_s)
+                    if not m_yr:
+                        continue
+                    yr_i = int(m_yr.group(0))
+                    yr_ce = str(yr_i - 543 if yr_i > 2400 else yr_i)
+                    tsic_raw = (row.get("ECONOMIC_TSIC") or "").strip()
+                    m_code = re.match(r"^(56\d{3})\b\s*(.*)$", tsic_raw)
+                    if not m_code:
+                        continue
+                    code = m_code.group(1)
+                    desc = m_code.group(2).strip()
+                if not (code.startswith("56") and len(code) == 5):
+                    continue
+                val_s = (
+                    (row.get("TOTAL_RECEIPTS") if is_receipts else row.get("TOTAL"))
+                    or ""
+                ).strip().replace(",", "")
+                unit_s = (row.get("UNIT") or "").strip()
+                if not val_s:
+                    continue
+                try:
+                    val = float(val_s)
+                except Exception:
+                    continue
+                if val <= 0:
+                    continue
+                if is_receipts and "พันบาท" in unit_s:
+                    val = val / 1000.0  # Thousand THB -> THB Millions
+                elif is_receipts and "บาท" in unit_s and "ล้าน" not in unit_s:
+                    val = val / 1_000_000.0
+                target.setdefault(yr_ce, {})[code] = round(val, 2)
+                if desc and code not in raw_th_desc:
+                    raw_th_desc[code] = desc
+
+    _parse_tsic56_file(btss_rec, rec_by_yr, is_receipts=True)
+    _parse_tsic56_file(btss_est, est_by_yr, is_receipts=False)
+    _parse_tsic56_file(bic_rec, rec_by_yr, is_receipts=True, fixed_year="2022")
+    _parse_tsic56_file(bic_est, est_by_yr, is_receipts=False, fixed_year="2022")
+
+    years = sorted(set(rec_by_yr.keys()) | set(est_by_yr.keys()))
+    if not years:
+        return None
+
+    by_year: dict[str, Any] = {}
+    for idx, yr in enumerate(years):
+        prev_yr = years[idx - 1] if idx > 0 else None
+        rm = rec_by_yr.get(yr, {})
+        em = est_by_yr.get(yr, {})
+        prm = rec_by_yr.get(prev_yr, {}) if prev_yr else {}
+        pem = est_by_yr.get(prev_yr, {}) if prev_yr else {}
+
+        codes = sorted(set(rm.keys()) | set(em.keys()))
+        tot_rec = sum(rm.values()) if rm else None
+        tot_est = sum(em.values()) if em else None
+
+        items = []
+        for code in codes:
+            rv = rm.get(code)
+            rp = prm.get(code)
+            ev = em.get(code)
+            ep = pem.get(code)
+            en_name, th_name = _TSIC_56_LABELS.get(code, (f"TSIC {code}", raw_th_desc.get(code, f"TSIC {code}")))
+            avg_k = round((rv * 1000.0) / ev, 1) if (rv is not None and ev and ev > 0) else None
+            items.append(
+                {
+                    "code": code,
+                    "name": en_name,
+                    "nameTh": th_name,
+                    "receiptsThbMn": round(rv, 2) if rv is not None else None,
+                    "receiptsSharePct": round((rv / tot_rec) * 100.0, 2) if (rv is not None and tot_rec and tot_rec > 0) else None,
+                    "receiptsGrowthPct": round(((rv - rp) / rp) * 100.0, 2) if (rv is not None and rp and rp > 0) else None,
+                    "establishments": int(round(ev)) if ev is not None else None,
+                    "establishmentsSharePct": round((ev / tot_est) * 100.0, 2) if (ev is not None and tot_est and tot_est > 0) else None,
+                    "establishmentsGrowthPct": round(((ev - ep) / ep) * 100.0, 2) if (ev is not None and ep and ep > 0) else None,
+                    "avgReceiptsPerEstThbK": avg_k,
+                }
+            )
+        items.sort(key=lambda x: (x["receiptsThbMn"] or 0.0, x["establishments"] or 0), reverse=True)
+        by_year[yr] = {
+            "prevYear": prev_yr,
+            "totalReceiptsThbMn": round(tot_rec, 2) if tot_rec is not None else None,
+            "totalEstablishments": int(round(tot_est)) if tot_est is not None else None,
+            "items": items,
+        }
+
+    return {
+        "sourceName": "National Statistical Office (NSO Thailand) — Business Trade & Services Survey / Census (TSIC 56)",
+        "latestYear": years[-1],
+        "years": years,
+        "byYear": by_year,
     }

@@ -272,6 +272,33 @@ export interface RestaurantTypeItem {
   establishmentsYoyPct: number | null;
 }
 
+export interface RestaurantSubCategoryItem {
+  code: string;
+  name: string;
+  nameTh: string;
+  receiptsThbMn: number | null;
+  receiptsSharePct: number | null;
+  receiptsGrowthPct: number | null;
+  establishments: number | null;
+  establishmentsSharePct: number | null;
+  establishmentsGrowthPct: number | null;
+  avgReceiptsPerEstThbK: number | null;
+}
+
+export interface RestaurantSubCategoryYearData {
+  prevYear: string | null;
+  totalReceiptsThbMn: number | null;
+  totalEstablishments: number | null;
+  items: RestaurantSubCategoryItem[];
+}
+
+export interface RestaurantSubCategoryData {
+  sourceName: string;
+  latestYear: string;
+  years: string[];
+  byYear: Record<string, RestaurantSubCategoryYearData>;
+}
+
 export interface RestaurantAnalyticsData {
   latestPeriod: string;
   sourceName: string;
@@ -282,6 +309,7 @@ export interface RestaurantAnalyticsData {
   trendPeriods: string[];
   receiptsByTypePeriod: Record<string, Record<string, number>>;
   establishmentsByTypePeriod: Record<string, Record<string, number>>;
+  fbSubCategories?: RestaurantSubCategoryData | null;
 }
 
 export interface TourismNationalityItem {

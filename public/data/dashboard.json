@@ -70631,6 +70631,458 @@
         "2025-Q3": 235335.0,
         "2025-Q4": 235335.0
       }
+    },
+    "fbSubCategories": {
+      "sourceName": "National Statistical Office (NSO Thailand) — Business Trade & Services Survey / Census (TSIC 56)",
+      "latestYear": "2024",
+      "years": [
+        "2014",
+        "2016",
+        "2018",
+        "2020",
+        "2022",
+        "2024"
+      ],
+      "byYear": {
+        "2014": {
+          "prevYear": null,
+          "totalReceiptsThbMn": 377559.88,
+          "totalEstablishments": 256021,
+          "items": [
+            {
+              "code": "56101",
+              "name": "Restaurants & Eateries",
+              "nameTh": "ภัตตาคารและร้านอาหาร",
+              "receiptsThbMn": 347690.96,
+              "receiptsSharePct": 92.09,
+              "receiptsGrowthPct": null,
+              "establishments": 226864,
+              "establishmentsSharePct": 88.61,
+              "establishmentsGrowthPct": null,
+              "avgReceiptsPerEstThbK": 1532.6
+            },
+            {
+              "code": "56301",
+              "name": "Bars & Pubs (Alcoholic)",
+              "nameTh": "บาร์และร้านเครื่องดื่มแอลกอฮอล์",
+              "receiptsThbMn": 12495.34,
+              "receiptsSharePct": 3.31,
+              "receiptsGrowthPct": null,
+              "establishments": 4851,
+              "establishmentsSharePct": 1.89,
+              "establishmentsGrowthPct": null,
+              "avgReceiptsPerEstThbK": 2575.8
+            },
+            {
+              "code": "56302",
+              "name": "Cafés & Coffee Shops (Non-Alcoholic)",
+              "nameTh": "คาเฟ่และร้านเครื่องดื่มไม่มีแอลกอฮอล์",
+              "receiptsThbMn": 11879.11,
+              "receiptsSharePct": 3.15,
+              "receiptsGrowthPct": null,
+              "establishments": 20975,
+              "establishmentsSharePct": 8.19,
+              "establishmentsGrowthPct": null,
+              "avgReceiptsPerEstThbK": 566.3
+            },
+            {
+              "code": "56210",
+              "name": "Event Catering",
+              "nameTh": "บริการจัดเลี้ยงนอกสถานที่",
+              "receiptsThbMn": 3490.22,
+              "receiptsSharePct": 0.92,
+              "receiptsGrowthPct": null,
+              "establishments": 1625,
+              "establishmentsSharePct": 0.63,
+              "establishmentsGrowthPct": null,
+              "avgReceiptsPerEstThbK": 2147.8
+            },
+            {
+              "code": "56292",
+              "name": "Canteens",
+              "nameTh": "การดำเนินงานของโรงอาหาร",
+              "receiptsThbMn": 2004.25,
+              "receiptsSharePct": 0.53,
+              "receiptsGrowthPct": null,
+              "establishments": 1705,
+              "establishmentsSharePct": 0.67,
+              "establishmentsGrowthPct": null,
+              "avgReceiptsPerEstThbK": 1175.5
+            },
+            {
+              "code": "56291",
+              "name": "Transport & Airline Catering",
+              "nameTh": "บริการอาหารสำหรับธุรกิจขนส่ง",
+              "receiptsThbMn": null,
+              "receiptsSharePct": null,
+              "receiptsGrowthPct": null,
+              "establishments": 1,
+              "establishmentsSharePct": 0.0,
+              "establishmentsGrowthPct": null,
+              "avgReceiptsPerEstThbK": null
+            }
+          ]
+        },
+        "2016": {
+          "prevYear": "2014",
+          "totalReceiptsThbMn": 361487.23,
+          "totalEstablishments": 253873,
+          "items": [
+            {
+              "code": "56101",
+              "name": "Restaurants & Eateries",
+              "nameTh": "ภัตตาคารและร้านอาหาร",
+              "receiptsThbMn": 313803.59,
+              "receiptsSharePct": 86.81,
+              "receiptsGrowthPct": -9.75,
+              "establishments": 226665,
+              "establishmentsSharePct": 89.28,
+              "establishmentsGrowthPct": -0.09,
+              "avgReceiptsPerEstThbK": 1384.4
+            },
+            {
+              "code": "56302",
+              "name": "Cafés & Coffee Shops (Non-Alcoholic)",
+              "nameTh": "คาเฟ่และร้านเครื่องดื่มไม่มีแอลกอฮอล์",
+              "receiptsThbMn": 34304.93,
+              "receiptsSharePct": 9.49,
+              "receiptsGrowthPct": 188.78,
+              "establishments": 20892,
+              "establishmentsSharePct": 8.23,
+              "establishmentsGrowthPct": -0.4,
+              "avgReceiptsPerEstThbK": 1642.0
+            },
+            {
+              "code": "56301",
+              "name": "Bars & Pubs (Alcoholic)",
+              "nameTh": "บาร์และร้านเครื่องดื่มแอลกอฮอล์",
+              "receiptsThbMn": 10743.85,
+              "receiptsSharePct": 2.97,
+              "receiptsGrowthPct": -14.02,
+              "establishments": 4740,
+              "establishmentsSharePct": 1.87,
+              "establishmentsGrowthPct": -2.29,
+              "avgReceiptsPerEstThbK": 2266.6
+            },
+            {
+              "code": "56210",
+              "name": "Event Catering",
+              "nameTh": "บริการจัดเลี้ยงนอกสถานที่",
+              "receiptsThbMn": 2634.86,
+              "receiptsSharePct": 0.73,
+              "receiptsGrowthPct": -24.51,
+              "establishments": 1575,
+              "establishmentsSharePct": 0.62,
+              "establishmentsGrowthPct": -3.08,
+              "avgReceiptsPerEstThbK": 1672.9
+            },
+            {
+              "code": "56291",
+              "name": "Transport & Airline Catering",
+              "nameTh": "บริการอาหารสำหรับธุรกิจขนส่ง",
+              "receiptsThbMn": null,
+              "receiptsSharePct": null,
+              "receiptsGrowthPct": null,
+              "establishments": 1,
+              "establishmentsSharePct": 0.0,
+              "establishmentsGrowthPct": 0.0,
+              "avgReceiptsPerEstThbK": null
+            }
+          ]
+        },
+        "2018": {
+          "prevYear": "2016",
+          "totalReceiptsThbMn": 424760.96,
+          "totalEstablishments": 329585,
+          "items": [
+            {
+              "code": "56101",
+              "name": "Restaurants & Eateries",
+              "nameTh": "ภัตตาคารและร้านอาหาร",
+              "receiptsThbMn": 368455.61,
+              "receiptsSharePct": 86.74,
+              "receiptsGrowthPct": 17.42,
+              "establishments": 281567,
+              "establishmentsSharePct": 85.43,
+              "establishmentsGrowthPct": 24.22,
+              "avgReceiptsPerEstThbK": 1308.6
+            },
+            {
+              "code": "56302",
+              "name": "Cafés & Coffee Shops (Non-Alcoholic)",
+              "nameTh": "คาเฟ่และร้านเครื่องดื่มไม่มีแอลกอฮอล์",
+              "receiptsThbMn": 37497.29,
+              "receiptsSharePct": 8.83,
+              "receiptsGrowthPct": 9.31,
+              "establishments": 41076,
+              "establishmentsSharePct": 12.46,
+              "establishmentsGrowthPct": 96.61,
+              "avgReceiptsPerEstThbK": 912.9
+            },
+            {
+              "code": "56301",
+              "name": "Bars & Pubs (Alcoholic)",
+              "nameTh": "บาร์และร้านเครื่องดื่มแอลกอฮอล์",
+              "receiptsThbMn": 14600.27,
+              "receiptsSharePct": 3.44,
+              "receiptsGrowthPct": 35.89,
+              "establishments": 4774,
+              "establishmentsSharePct": 1.45,
+              "establishmentsGrowthPct": 0.72,
+              "avgReceiptsPerEstThbK": 3058.3
+            },
+            {
+              "code": "56210",
+              "name": "Event Catering",
+              "nameTh": "บริการจัดเลี้ยงนอกสถานที่",
+              "receiptsThbMn": 4207.79,
+              "receiptsSharePct": 0.99,
+              "receiptsGrowthPct": 59.7,
+              "establishments": 2168,
+              "establishmentsSharePct": 0.66,
+              "establishmentsGrowthPct": 37.65,
+              "avgReceiptsPerEstThbK": 1940.9
+            }
+          ]
+        },
+        "2020": {
+          "prevYear": "2018",
+          "totalReceiptsThbMn": 557438.28,
+          "totalEstablishments": 329289,
+          "items": [
+            {
+              "code": "56101",
+              "name": "Restaurants & Eateries",
+              "nameTh": "ภัตตาคารและร้านอาหาร",
+              "receiptsThbMn": 493561.57,
+              "receiptsSharePct": 88.54,
+              "receiptsGrowthPct": 33.95,
+              "establishments": 281333,
+              "establishmentsSharePct": 85.44,
+              "establishmentsGrowthPct": -0.08,
+              "avgReceiptsPerEstThbK": 1754.4
+            },
+            {
+              "code": "56302",
+              "name": "Cafés & Coffee Shops (Non-Alcoholic)",
+              "nameTh": "คาเฟ่และร้านเครื่องดื่มไม่มีแอลกอฮอล์",
+              "receiptsThbMn": 44823.32,
+              "receiptsSharePct": 8.04,
+              "receiptsGrowthPct": 19.54,
+              "establishments": 41050,
+              "establishmentsSharePct": 12.47,
+              "establishmentsGrowthPct": -0.06,
+              "avgReceiptsPerEstThbK": 1091.9
+            },
+            {
+              "code": "56301",
+              "name": "Bars & Pubs (Alcoholic)",
+              "nameTh": "บาร์และร้านเครื่องดื่มแอลกอฮอล์",
+              "receiptsThbMn": 14300.87,
+              "receiptsSharePct": 2.57,
+              "receiptsGrowthPct": -2.05,
+              "establishments": 4755,
+              "establishmentsSharePct": 1.44,
+              "establishmentsGrowthPct": -0.4,
+              "avgReceiptsPerEstThbK": 3007.5
+            },
+            {
+              "code": "56210",
+              "name": "Event Catering",
+              "nameTh": "บริการจัดเลี้ยงนอกสถานที่",
+              "receiptsThbMn": 4752.52,
+              "receiptsSharePct": 0.85,
+              "receiptsGrowthPct": 12.95,
+              "establishments": 2151,
+              "establishmentsSharePct": 0.65,
+              "establishmentsGrowthPct": -0.78,
+              "avgReceiptsPerEstThbK": 2209.4
+            }
+          ]
+        },
+        "2022": {
+          "prevYear": "2020",
+          "totalReceiptsThbMn": 507814.75,
+          "totalEstablishments": 377532,
+          "items": [
+            {
+              "code": "56101",
+              "name": "Restaurants & Eateries",
+              "nameTh": "ภัตตาคารและร้านอาหาร",
+              "receiptsThbMn": 442941.49,
+              "receiptsSharePct": 87.23,
+              "receiptsGrowthPct": -10.26,
+              "establishments": 314003,
+              "establishmentsSharePct": 83.17,
+              "establishmentsGrowthPct": 11.61,
+              "avgReceiptsPerEstThbK": 1410.6
+            },
+            {
+              "code": "56302",
+              "name": "Cafés & Coffee Shops (Non-Alcoholic)",
+              "nameTh": "คาเฟ่และร้านเครื่องดื่มไม่มีแอลกอฮอล์",
+              "receiptsThbMn": 57944.4,
+              "receiptsSharePct": 11.41,
+              "receiptsGrowthPct": 29.27,
+              "establishments": 59263,
+              "establishmentsSharePct": 15.7,
+              "establishmentsGrowthPct": 44.37,
+              "avgReceiptsPerEstThbK": 977.8
+            },
+            {
+              "code": "56301",
+              "name": "Bars & Pubs (Alcoholic)",
+              "nameTh": "บาร์และร้านเครื่องดื่มแอลกอฮอล์",
+              "receiptsThbMn": 4598.53,
+              "receiptsSharePct": 0.91,
+              "receiptsGrowthPct": -67.84,
+              "establishments": 2689,
+              "establishmentsSharePct": 0.71,
+              "establishmentsGrowthPct": -43.45,
+              "avgReceiptsPerEstThbK": 1710.1
+            },
+            {
+              "code": "56210",
+              "name": "Event Catering",
+              "nameTh": "บริการจัดเลี้ยงนอกสถานที่",
+              "receiptsThbMn": 1891.65,
+              "receiptsSharePct": 0.37,
+              "receiptsGrowthPct": -60.2,
+              "establishments": 1537,
+              "establishmentsSharePct": 0.41,
+              "establishmentsGrowthPct": -28.54,
+              "avgReceiptsPerEstThbK": 1230.7
+            },
+            {
+              "code": "56292",
+              "name": "Canteens",
+              "nameTh": "การดำเนินงานของโรงอาหาร",
+              "receiptsThbMn": 203.7,
+              "receiptsSharePct": 0.04,
+              "receiptsGrowthPct": null,
+              "establishments": 27,
+              "establishmentsSharePct": 0.01,
+              "establishmentsGrowthPct": null,
+              "avgReceiptsPerEstThbK": 7544.4
+            },
+            {
+              "code": "56299",
+              "name": "Other Food Services n.e.c.",
+              "nameTh": "บริการอาหารประเภทอื่นๆ",
+              "receiptsThbMn": 122.35,
+              "receiptsSharePct": 0.02,
+              "receiptsGrowthPct": null,
+              "establishments": 5,
+              "establishmentsSharePct": 0.0,
+              "establishmentsGrowthPct": null,
+              "avgReceiptsPerEstThbK": 24470.0
+            },
+            {
+              "code": "56291",
+              "name": "Transport & Airline Catering",
+              "nameTh": "บริการอาหารสำหรับธุรกิจขนส่ง",
+              "receiptsThbMn": 112.63,
+              "receiptsSharePct": 0.02,
+              "receiptsGrowthPct": null,
+              "establishments": 8,
+              "establishmentsSharePct": 0.0,
+              "establishmentsGrowthPct": null,
+              "avgReceiptsPerEstThbK": 14078.8
+            }
+          ]
+        },
+        "2024": {
+          "prevYear": "2022",
+          "totalReceiptsThbMn": 535663.29,
+          "totalEstablishments": 376364,
+          "items": [
+            {
+              "code": "56101",
+              "name": "Restaurants & Eateries",
+              "nameTh": "ภัตตาคารและร้านอาหาร",
+              "receiptsThbMn": 453826.43,
+              "receiptsSharePct": 84.72,
+              "receiptsGrowthPct": 2.46,
+              "establishments": 311782,
+              "establishmentsSharePct": 82.84,
+              "establishmentsGrowthPct": -0.71,
+              "avgReceiptsPerEstThbK": 1455.6
+            },
+            {
+              "code": "56302",
+              "name": "Cafés & Coffee Shops (Non-Alcoholic)",
+              "nameTh": "คาเฟ่และร้านเครื่องดื่มไม่มีแอลกอฮอล์",
+              "receiptsThbMn": 68306.54,
+              "receiptsSharePct": 12.75,
+              "receiptsGrowthPct": 17.88,
+              "establishments": 59657,
+              "establishmentsSharePct": 15.85,
+              "establishmentsGrowthPct": 0.66,
+              "avgReceiptsPerEstThbK": 1145.0
+            },
+            {
+              "code": "56301",
+              "name": "Bars & Pubs (Alcoholic)",
+              "nameTh": "บาร์และร้านเครื่องดื่มแอลกอฮอล์",
+              "receiptsThbMn": 8113.45,
+              "receiptsSharePct": 1.51,
+              "receiptsGrowthPct": 76.44,
+              "establishments": 3174,
+              "establishmentsSharePct": 0.84,
+              "establishmentsGrowthPct": 18.04,
+              "avgReceiptsPerEstThbK": 2556.2
+            },
+            {
+              "code": "56210",
+              "name": "Event Catering",
+              "nameTh": "บริการจัดเลี้ยงนอกสถานที่",
+              "receiptsThbMn": 4202.84,
+              "receiptsSharePct": 0.78,
+              "receiptsGrowthPct": 122.18,
+              "establishments": 1644,
+              "establishmentsSharePct": 0.44,
+              "establishmentsGrowthPct": 6.96,
+              "avgReceiptsPerEstThbK": 2556.5
+            },
+            {
+              "code": "56291",
+              "name": "Transport & Airline Catering",
+              "nameTh": "บริการอาหารสำหรับธุรกิจขนส่ง",
+              "receiptsThbMn": 654.18,
+              "receiptsSharePct": 0.12,
+              "receiptsGrowthPct": 480.82,
+              "establishments": 17,
+              "establishmentsSharePct": 0.0,
+              "establishmentsGrowthPct": 112.5,
+              "avgReceiptsPerEstThbK": 38481.2
+            },
+            {
+              "code": "56292",
+              "name": "Canteens",
+              "nameTh": "การดำเนินงานของโรงอาหาร",
+              "receiptsThbMn": 429.31,
+              "receiptsSharePct": 0.08,
+              "receiptsGrowthPct": 110.76,
+              "establishments": 70,
+              "establishmentsSharePct": 0.02,
+              "establishmentsGrowthPct": 159.26,
+              "avgReceiptsPerEstThbK": 6133.0
+            },
+            {
+              "code": "56299",
+              "name": "Other Food Services n.e.c.",
+              "nameTh": "บริการอาหารประเภทอื่นๆ",
+              "receiptsThbMn": 130.54,
+              "receiptsSharePct": 0.02,
+              "receiptsGrowthPct": 6.69,
+              "establishments": 20,
+              "establishmentsSharePct": 0.01,
+              "establishmentsGrowthPct": 300.0,
+              "avgReceiptsPerEstThbK": 6527.0
+            }
+          ]
+        }
+      }
     }
   }
 }

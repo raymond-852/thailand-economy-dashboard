@@ -1337,12 +1337,12 @@ const DETAILS_BY_ID: Record<string, RawDetailSpec> = {
   },
   restaurant_breakdown: {
     whatItMeasures:
-      'Thailand food & beverage business receipts (THB Millions) and active number of establishments broken down by restaurant sub-sector.',
+      'Thailand food & beverage business receipts (THB Millions) and active establishments across quarterly F&B totals and 5-digit TSIC Division 56 sub-categories (Restaurants & Eateries, Cafés & Coffee Shops, Bars & Pubs, Event Catering, Transport/Airline Catering, Canteens, and Other Food Services).',
     calculationMethod:
-      'Compiled from National Statistical Office (NSO Thailand) Quarterly Sales Survey tables QRS_ADD_0504_14_0013_01 (Receipts) and QRS_ADD_0504_14_0012_01 (Establishments) via data/local_drop/.',
+      'Quarterly F&B Trend is compiled from NSO Quarterly Sales Survey (QRS_ADD_0504_14_0013_01 & QRS_ADD_0504_14_0012_01). The Receipts by Type and Establishments sub-category breakdowns combine NSO Business Trade & Services Survey (BTSS: NS_14_20737_TSIC & NS_14_20733_TSIC for 2014–2024) with the 2022 NSO Business & Industrial Census (BUSS_ADD_0504_14_0007_02 & BUSS_ADD_0504_14_0003_02). Note: NSO BTSS/Census covers fixed-location establishments (TSIC 56101) and excludes unregistered mobile street vendors.',
     businessImplication:
-      'Shows which dining formats (full-service restaurants, QSR/fast food, cafés/beverage chains, catering) are capturing revenue share vs. facing store-count saturation.',
-    seriesCode: 'NSO QRS_ADD_0504_14_0013_01 & 0504_14_0012_01',
+      'Reveals structural shifts inside Thailand’s dining economy—such as rapid post-COVID expansion in Cafés/Non-Alcoholic Beverage shops (TSIC 56302), Bars/Pubs (56301), and Catering (56210/56291) alongside average annual revenue per establishment.',
+    seriesCode: 'NSO QRS (0504_14_0012/13) & BTSS/Census TSIC 56',
   },
 };
 
@@ -1449,9 +1449,10 @@ function resolveSourceLinks(
   }
   if (id === 'restaurant_breakdown') {
     return [
-      { label: 'NSO Receipts CSV (QRS_0504_14_0013)', url: 'https://catalogapi.nso.go.th/api/index?table=QRS_ADD_0504_14_0013_01&format=csv' },
-      { label: 'NSO Establishments CSV (QRS_0504_14_0012)', url: 'https://catalogapi.nso.go.th/api/index?table=QRS_ADD_0504_14_0012_01&format=csv' },
-      { label: 'NSO Open Data Catalog', url: 'https://catalog.nso.go.th/' },
+      { label: 'NSO BTSS Receipts by TSIC (ns_14_20705)', url: 'https://catalog.nso.go.th/dataset/ns_14_20705' },
+      { label: 'NSO BTSS Establishments by TSIC (ns_14_20701)', url: 'https://catalog.nso.go.th/dataset/ns_14_20701' },
+      { label: 'NSO Business Census Receipts (0504_14_0007)', url: 'https://catalog.nso.go.th/dataset/0504_14_0007' },
+      { label: 'NSO Quarterly Sales Survey (QRS_0504_14_0013)', url: 'https://catalog.nso.go.th/dataset/0504_14_0013' },
     ];
   }
 
