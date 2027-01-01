@@ -1692,20 +1692,38 @@ def fetch_mots_tourism_analytics(local_drop_dir: Path) -> dict[str, Any] | None:
     }
 
 
+_NSO_QRS_ACTIVITY_MAP: dict[str, tuple[str, str]] = {
+    "การบริการอาหารและเครื่องดื่ม": ("food_beverage", "Food & Beverage Services"),
+    "การขายปลีก": ("retail_trade", "Retail Trade"),
+    "ที่พักแรม": ("accommodation", "Accommodation & Hotels"),
+    "การซ่อมของใช้ส่วนบุคคลและของใช้ในครัวเรือน และกิจกรรมการบริการส่วนบุคคลอื่นๆ": ("personal_services", "Personal Services & Repair"),
+    "กิจกรรมการสร้างสรรค์ศิลปะและความบันเทิง การพนันและการเสี่ยงโชค การกีฬา และนันทนาการ": ("arts_entertainment", "Arts, Entertainment & Recreation"),
+    "การผลิตภาพยนตร์ วีดิทัศน์ และรายการโทรทัศน์ การบันทึกเสียงลงบนสื่อ การออกอากาศทางวิทยุกระจายเสียง การจัดผังรายการและการแพร่ภาพกระจายเสียงทางโทรทัศน์ และกิจกรรมสำนักข่าว": ("media_broadcast", "Film, Media & Broadcasting"),
+    "การให้เช่าของใช้ส่วนบุคคลและของใช้ในครัวเรือน และกิจกรรมการคัดเลือกนักแสดงภาพยนตร์ โทรทัศน์ และการแสดงอื่นๆ": ("rental_leasing", "Personal & Household Rental"),
+}
+
+
 def load_nso_restaurant_analytics(local_drop_dir: Path) -> dict[str, Any] | None:
     """
-    Load official NSO Thailand Quarterly Sales Survey Restaurant Receipts & Establishments by type
-    from data/local_drop/nso_qrs_receipts.csv (QRS_ADD_0504_14_0013_01) and
-    data/local_drop/nso_qrs_establishments.csv (QRS_ADD_0504_14_0012_01).
+    Load official NSO Thailand Quarterly Sales Survey Receipts & Establishments by service/retail type
+    from data/local_drop/QRS_ADD_0504_14_0013_01.csv (or nso_qrs_receipts.csv) and
+    data/local_drop/QRS_ADD_0504_14_0012_01.csv (or nso_qrs_establishments.csv).
+    Converts TOTAL_RECEIPTS from Thousand THB ('พันบาท') to THB Millions (÷ 1,000).
     Returns None cleanly if neither CSV is present (zero fabricated data).
     """
-    rec_path = local_drop_dir / "nso_qrs_receipts.csv"
-    est_path = local_drop_dir / "nso_qrs_establishments.csv"
-    if not rec_path.exists() and not est_path.exists():
+    rec_path = next(
+        (p for p in [local_drop_dir / "QRS_ADD_0504_14_0013_01.csv", local_drop_dir / "nso_qrs_receipts.csv"] if p.exists()),
+        None,
+    )
+    est_path = next(
+        (p for p in [local_drop_dir / "QRS_ADD_0504_14_0012_01.csv", local_drop_dir / "nso_qrs_establishments.csv"] if p.exists()),
+        None,
+    )
+    if not rec_path and not est_path:
         return None
 
-    def _parse_qrs_csv(fpath: Path) -> dict[str, dict[str, float]]:
-        if not fpath.exists():
+    def _parse_qrs_csv(fpath: Path | None, is_receipts: bool) -> dict[str, dict[str, float]]:
+        if not fpath or not fpath.exists():
             return {}
         out: dict[str, dict[str, float]] = {}
         with fpath.open("r", encoding="utf-8-sig", errors="replace") as fh:
@@ -1714,57 +1732,58 @@ def load_nso_restaurant_analytics(local_drop_dir: Path) -> dict[str, Any] | None
                 return {}
             cols = {c.lower().strip(): c for c in reader.fieldnames}
             yr_col = cols.get("year") or reader.fieldnames[0]
-            q_col = cols.get("quarter") or cols.get("qtr")
-            act_col = cols.get("activity") or cols.get("industry") or cols.get("tsic") or cols.get("type") or reader.fieldnames[2]
-            val_col = cols.get("value") or cols.get("val") or reader.fieldnames[-2]
+            q_col = cols.get("qtr") or cols.get("quarter")
+            act_col = cols.get("industry_tsic") or cols.get("activity") or cols.get("industry") or reader.fieldnames[2]
+            val_col = cols.get("total_receipts") or cols.get("total") or cols.get("value") or reader.fieldnames[3]
+            unit_col = cols.get("unit")
             for row in reader:
-                act = (row.get(act_col) or "").strip()
-                if not act:
+                act_th = (row.get(act_col) or "").strip()
+                if not act_th or act_th == "รวม":
                     continue
-                # Match food & beverage / restaurant subcategories (Thai or English)
-                if not any(k in act.lower() for k in ("อาหาร", "ภัตตาคาร", "เครื่องดื่ม", "restaurant", "beverage", "food", "catering", "cafe", "561", "562", "563")):
-                    continue
+                meta = _NSO_QRS_ACTIVITY_MAP.get(act_th)
+                code = meta[0] if meta else f"qrs_{abs(hash(act_th)) % 10000}"
                 yr_s = (row.get(yr_col) or "").strip()
                 q_s = (row.get(q_col) or "").strip() if q_col else ""
                 v_s = (row.get(val_col) or "").strip().replace(",", "")
+                unit_s = (row.get(unit_col) or "").strip() if unit_col else ""
                 if not yr_s or not v_s:
                     continue
                 try:
-                    yr_i = int(re.search(r"\d{4}", yr_s).group(0))  # type: ignore[union-attr]
+                    m_yr = re.search(r"\d{4}", yr_s)
+                    if not m_yr:
+                        continue
+                    yr_i = int(m_yr.group(0))
                     yr_ce = yr_i - 543 if yr_i > 2400 else yr_i
                     val = float(v_s)
                 except Exception:
                     continue
                 if val <= 0:
                     continue
+                # Convert Thousand THB ('พันบาท') -> THB Millions
+                if is_receipts and "พันบาท" in unit_s:
+                    val = val / 1000.0
                 m_q = re.search(r"([1-4])", q_s)
                 period = f"{yr_ce}-Q{m_q.group(1)}" if m_q else str(yr_ce)
-                out.setdefault(act, {})[period] = round(val, 2)
+                out.setdefault(code, {})[period] = round(val, 2)
         return out
 
-    rec_map = _parse_qrs_csv(rec_path)
-    est_map = _parse_qrs_csv(est_path)
-    all_types = sorted(set(rec_map.keys()) | set(est_map.keys()))
+    code_to_en = {code: en for code, en in _NSO_QRS_ACTIVITY_MAP.values()}
+    rec_map = _parse_qrs_csv(rec_path, is_receipts=True)
+    est_map = _parse_qrs_csv(est_path, is_receipts=False)
+    all_codes = sorted(set(rec_map.keys()) | set(est_map.keys()))
     all_periods = sorted(
         {p for d in list(rec_map.values()) + list(est_map.values()) for p in d.keys()}
     )
-    if not all_types or not all_periods:
+    if not all_codes or not all_periods:
         return None
 
     latest_p = all_periods[-1]
     prev_yr_p = f"{int(latest_p[:4]) - 1}{latest_p[4:]}"
 
     by_type = []
-    rec_by_code: dict[str, dict[str, float]] = {}
-    est_by_code: dict[str, dict[str, float]] = {}
-    for idx, tname in enumerate(all_types):
-        code = f"rest_{idx + 1}"
-        rm = rec_map.get(tname, {})
-        em = est_map.get(tname, {})
-        if rm:
-            rec_by_code[code] = rm
-        if em:
-            est_by_code[code] = em
+    for code in all_codes:
+        rm = rec_map.get(code, {})
+        em = est_map.get(code, {})
         rv = rm.get(latest_p)
         rp = rm.get(prev_yr_p)
         ev = em.get(latest_p)
@@ -1772,7 +1791,7 @@ def load_nso_restaurant_analytics(local_drop_dir: Path) -> dict[str, Any] | None
         by_type.append(
             {
                 "code": code,
-                "name": tname,
+                "name": code_to_en.get(code, code),
                 "receiptsThbMn": rv,
                 "receiptsYoyPct": round(((rv - rp) / rp) * 100.0, 2) if (rv is not None and rp and rp > 0) else None,
                 "establishments": int(round(ev)) if ev is not None else None,
@@ -1781,16 +1800,17 @@ def load_nso_restaurant_analytics(local_drop_dir: Path) -> dict[str, Any] | None
         )
 
     by_type.sort(key=lambda x: (x["receiptsThbMn"] or 0.0, x["establishments"] or 0), reverse=True)
-    tot_rec = sum(x["receiptsThbMn"] for x in by_type if x["receiptsThbMn"] is not None)
-    tot_est = sum(x["establishments"] for x in by_type if x["establishments"] is not None)
+    fb_row = next((x for x in by_type if x["code"] == "food_beverage"), None)
+    tot_rec = fb_row["receiptsThbMn"] if (fb_row and fb_row["receiptsThbMn"] is not None) else sum(x["receiptsThbMn"] for x in by_type if x["receiptsThbMn"] is not None)
+    tot_est = fb_row["establishments"] if (fb_row and fb_row["establishments"] is not None) else sum(x["establishments"] for x in by_type if x["establishments"] is not None)
     return {
         "latestPeriod": latest_p,
         "sourceName": "National Statistical Office (NSO Thailand) — Quarterly Sales Survey",
         "origin": "Local ETL",
-        "totalReceiptsThbMn": round(tot_rec, 2) if tot_rec > 0 else None,
-        "totalEstablishments": int(tot_est) if tot_est > 0 else None,
+        "totalReceiptsThbMn": round(tot_rec, 2) if tot_rec is not None else None,
+        "totalEstablishments": int(tot_est) if tot_est is not None else None,
         "byType": by_type,
         "trendPeriods": all_periods,
-        "receiptsByTypePeriod": rec_by_code,
-        "establishmentsByTypePeriod": est_by_code,
+        "receiptsByTypePeriod": rec_map,
+        "establishmentsByTypePeriod": est_map,
     }

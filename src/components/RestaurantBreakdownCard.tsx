@@ -6,12 +6,22 @@ import { downloadChartPng, downloadCsv } from '../utils/export';
 import { useI18n, type Language } from '../i18n/I18nContext';
 import { ChartModalShell } from './ChartModalShell';
 
-type MetricView = 'receipts' | 'establishments';
+type MetricView = 'receipts' | 'establishments' | 'fb_trend';
 
 interface RestaurantBreakdownCardProps {
   data?: RestaurantAnalyticsData | null;
   onOpenDetail: () => void;
 }
+
+const QRS_TH: Record<string, string> = {
+  food_beverage: 'การบริการอาหารและเครื่องดื่ม',
+  retail_trade: 'การขายปลีก',
+  accommodation: 'ที่พักแรมและโรงแรม',
+  personal_services: 'บริการส่วนบุคคลและซ่อมแซม',
+  arts_entertainment: 'ศิลปะ บันเทิง และนันทนาการ',
+  media_broadcast: 'ภาพยนตร์ สื่อ และกระจายเสียง',
+  rental_leasing: 'การให้เช่าของใช้ส่วนบุคคล',
+};
 
 function buildRestOption(
   data: RestaurantAnalyticsData,
@@ -19,6 +29,62 @@ function buildRestOption(
   isCompact: boolean,
   lang: Language
 ): echarts.EChartsOption {
+  if (metric === 'fb_trend') {
+    const periods = data.trendPeriods;
+    const fbRec = data.receiptsByTypePeriod.food_beverage ?? {};
+    const fbEst = data.establishmentsByTypePeriod.food_beverage ?? {};
+    return {
+      animationDuration: 350,
+      grid: { top: 40, right: isCompact ? 50 : 64, bottom: 26, left: isCompact ? 52 : 66 },
+      legend: { top: 2, textStyle: { color: '#475569', fontSize: isCompact ? 10 : 11 } },
+      tooltip: {
+        trigger: 'axis',
+        confine: true,
+        backgroundColor: 'rgba(15, 23, 42, 0.94)',
+        textStyle: { color: '#f8fafc', fontSize: 12 },
+      },
+      xAxis: {
+        type: 'category',
+        data: periods,
+        axisLabel: { color: '#64748b', fontSize: isCompact ? 10 : 11 },
+      },
+      yAxis: [
+        {
+          type: 'value',
+          name: lang === 'th' ? 'พันล้านบาท' : 'THB Bn',
+          splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } },
+          axisLabel: { color: '#ea580c', fontSize: 10, formatter: (v: number) => `฿${v}B` },
+        },
+        {
+          type: 'value',
+          name: lang === 'th' ? 'พันแห่ง' : 'K Stores',
+          scale: true,
+          splitLine: { show: false },
+          axisLabel: { color: '#0f766e', fontSize: 10, formatter: (v: number) => `${v}K` },
+        },
+      ],
+      series: [
+        {
+          name: lang === 'th' ? 'รายรับธุรกิจอาหารและเครื่องดื่ม (พันล้านบาท)' : 'F&B Receipts (THB Bn)',
+          type: 'bar',
+          barMaxWidth: 26,
+          itemStyle: { color: '#ea580c', borderRadius: [4, 4, 0, 0] },
+          data: periods.map((p) => (fbRec[p] !== undefined ? Number((fbRec[p] / 1000).toFixed(1)) : null)),
+        },
+        {
+          name: lang === 'th' ? 'จำนวนสถานประกอบการ (พันแห่ง)' : 'F&B Establishments (Thousands)',
+          type: 'line',
+          yAxisIndex: 1,
+          smooth: 0.2,
+          symbolSize: 6,
+          lineStyle: { width: 2.5, color: '#0f766e' },
+          itemStyle: { color: '#0f766e' },
+          data: periods.map((p) => (fbEst[p] !== undefined ? Number((fbEst[p] / 1000).toFixed(1)) : null)),
+        },
+      ],
+    };
+  }
+
   const items = [...data.byType]
     .filter((i) => (metric === 'receipts' ? i.receiptsThbMn !== null : i.establishments !== null))
     .sort((a, b) =>
@@ -30,7 +96,7 @@ function buildRestOption(
 
   return {
     animationDuration: 350,
-    grid: { top: 20, right: isCompact ? 68 : 96, bottom: 24, left: isCompact ? 130 : 210 },
+    grid: { top: 20, right: isCompact ? 68 : 100, bottom: 24, left: isCompact ? 130 : 210 },
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
@@ -53,7 +119,7 @@ function buildRestOption(
     },
     yAxis: {
       type: 'category',
-      data: items.map((i) => i.name),
+      data: items.map((i) => (lang === 'th' ? QRS_TH[i.code] ?? i.name : i.name)),
       axisLine: { show: false },
       axisTick: { show: false },
       axisLabel: { color: '#334155', fontSize: isCompact ? 10 : 11, fontWeight: 500, width: isCompact ? 120 : 200, overflow: 'truncate' },
@@ -63,14 +129,35 @@ function buildRestOption(
         name:
           metric === 'receipts'
             ? lang === 'th' ? 'รายรับ (ล้านบาท)' : 'Receipts (THB Mn)'
-            : lang === 'th' ? 'จำนวนสถานประกอบการ' : 'Establishments',
+            : lang === 'th' ? 'จำนวนสถานประกอบการ (แห่ง)' : 'Establishments',
         type: 'bar',
         barMaxWidth: 22,
-        itemStyle: {
-          color: metric === 'receipts' ? '#ea580c' : '#d97706',
-          borderRadius: [0, 6, 6, 0],
+        data: items.map((i) => ({
+          value: metric === 'receipts' ? i.receiptsThbMn : i.establishments,
+          itemStyle: {
+            color: i.code === 'food_beverage' ? '#ea580c' : metric === 'receipts' ? '#94a3b8' : '#cbd5e1',
+            borderRadius: [0, 6, 6, 0],
+          },
+        })),
+        label: {
+          show: true,
+          position: 'right',
+          color: '#0f172a',
+          fontSize: isCompact ? 10 : 11,
+          fontWeight: 600,
+          formatter: (p: unknown) => {
+            const idx = (p as { dataIndex?: number }).dataIndex ?? 0;
+            const it = items[idx];
+            if (!it) return '';
+            if (metric === 'receipts' && it.receiptsThbMn !== null) {
+              return `฿${(it.receiptsThbMn / 1000).toFixed(1)}B`;
+            }
+            if (it.establishments !== null) {
+              return `${Math.round(it.establishments / 1000).toLocaleString()}K`;
+            }
+            return '';
+          },
         },
-        data: items.map((i) => (metric === 'receipts' ? i.receiptsThbMn : i.establishments)),
       },
     ],
   };
@@ -81,9 +168,9 @@ export const RestaurantBreakdownCard: React.FC<RestaurantBreakdownCardProps> = (
   onOpenDetail,
 }) => {
   const { lang, t } = useI18n();
-  const [metric, setMetric] = useState<MetricView>('receipts');
+  const [metric, setMetric] = useState<MetricView>('fb_trend');
   const [expanded, setExpanded] = useState(false);
-  const [modalMetric, setModalMetric] = useState<MetricView>('receipts');
+  const [modalMetric, setModalMetric] = useState<MetricView>('fb_trend');
   const [isCompact, setIsCompact] = useState(false);
   const [modalCompact, setModalCompact] = useState(false);
 
@@ -149,6 +236,13 @@ export const RestaurantBreakdownCard: React.FC<RestaurantBreakdownCardProps> = (
 
   const renderToggle = (active: MetricView, onChange: (v: MetricView) => void) => (
     <div className="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+      <button
+        type="button"
+        onClick={() => onChange('fb_trend')}
+        className={`rounded-lg px-2.5 py-1 transition-all ${active === 'fb_trend' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`}
+      >
+        {lang === 'th' ? 'แนวโน้ม F&B' : 'F&B Trend'}
+      </button>
       <button
         type="button"
         onClick={() => onChange('receipts')}
@@ -246,17 +340,17 @@ export const RestaurantBreakdownCard: React.FC<RestaurantBreakdownCardProps> = (
             <div className="mt-3.5 grid grid-cols-2 gap-2 sm:grid-cols-3">
               <div className="rounded-xl bg-orange-50/70 px-3 py-2">
                 <div className="text-[11px] font-medium text-orange-800">
-                  {lang === 'th' ? `รายรับรวม (${data.latestPeriod})` : `Total Receipts (${data.latestPeriod})`}
+                  {lang === 'th' ? `รายรับ F&B (${data.latestPeriod})` : `F&B Receipts (${data.latestPeriod})`}
                 </div>
                 <div className="text-sm font-extrabold text-orange-950">
                   {data.totalReceiptsThbMn !== null
-                    ? `฿${data.totalReceiptsThbMn.toLocaleString('en-US', { maximumFractionDigits: 1 })} Mn`
+                    ? `฿${(data.totalReceiptsThbMn / 1000).toFixed(1)} Bn`
                     : '—'}
                 </div>
               </div>
               <div className="rounded-xl bg-amber-50/70 px-3 py-2">
                 <div className="text-[11px] font-medium text-amber-800">
-                  {lang === 'th' ? 'จำนวนสถานประกอบการ' : 'Active Establishments'}
+                  {lang === 'th' ? 'สถานประกอบการ F&B' : 'F&B Establishments'}
                 </div>
                 <div className="text-sm font-extrabold text-amber-950">
                   {data.totalEstablishments !== null ? data.totalEstablishments.toLocaleString('en-US') : '—'}
@@ -264,9 +358,13 @@ export const RestaurantBreakdownCard: React.FC<RestaurantBreakdownCardProps> = (
               </div>
               <div className="col-span-2 rounded-xl bg-slate-50 px-3 py-2 sm:col-span-1">
                 <div className="text-[11px] font-medium text-slate-500">
-                  {lang === 'th' ? 'ประเภทธุรกิจที่ติดตาม' : 'Tracked Sub-Sectors'}
+                  {lang === 'th' ? 'เฉลี่ยรายรับ/แห่ง (ไตรมาส)' : 'Avg Quarterly Receipts / Store'}
                 </div>
-                <div className="text-sm font-extrabold text-slate-900">{data.byType.length}</div>
+                <div className="text-sm font-extrabold text-slate-900">
+                  {data.totalReceiptsThbMn && data.totalEstablishments
+                    ? `฿${Math.round((data.totalReceiptsThbMn * 1_000_000) / data.totalEstablishments).toLocaleString('en-US')}`
+                    : '—'}
+                </div>
               </div>
             </div>
             <div ref={chartElRef} className="mt-3 h-[340px] w-full sm:h-[390px]" />
